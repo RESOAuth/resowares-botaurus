@@ -1,0 +1,98 @@
+# Assembly and first power
+
+[Assembly guide with full-size template](native/Assembly.pdf) · [Circuit](native/Schematic.pdf) · [All parts](parts.csv) · [SMT BOM](native/BOM.csv) · [SMT placements](native/Placement.csv) · [Top drawing](native/Top.pdf)
+
+[Read the rear pin map](../docs/renders/rear-map.png) with USB at the top. Use the XIAO name closest to each socket pad in the MCU column. The EXP P0 and EXP P1 rows show the expander ports. The `-/-` symbol marks the normally closed 5 V link. The `-R-` symbol marks the NSS pull-up. R1 connects NSS to 3.3 V and the signal goes straight to D1/A1. Long dashes mark the other direct connections.
+
+## Assembly files
+
+The [SMT review ZIP](native/RESOWares_Botaurus_0.1_PCBWay_SMD_REVIEW.zip) includes the nine front placements, their specifications, top paste and assembly drawings. Confirm the exact order codes and radio variant with the assembler. The [full KiCad positions](native/Footprints.csv) include the hand-fitted sockets and headers for reference. Use the [complete package](../manufacturing/packages/RESOWares_Botaurus_0.1_SMD.zip) for both PCB and assembly review.
+
+## Parts for one carrier
+
+| Fit | Quantity | Notes |
+| --- | ---: | --- |
+| U1 | 1 | Seeed XIAO ESP32S3 or Adafruit QT Py ESP32-S3 with two 1×7 male strips, USB pointing out |
+| U1 sockets | 2 | 1×7, 2.54 mm female, nominal 8.5 mm body, accepts 0.64 mm square posts |
+| U2 | 1 | NiceRF LoRa2021F33-2G4, appropriate sub-GHz band, both onboard coax ports active |
+| U3 | 1 | [TI TCA9536DGKR](https://www.ti.com/product/TCA9536), DGK VSSOP-8, 0.65 mm pitch, address 0x41 |
+| J1 to J4 | 4 | Identical 1×8 male, 2.54 mm pitch, 0.64 mm square, long pins towards breadboard |
+| J5 | 1 | JST SM04B-SRSS-TB, horizontal 4-pin JST-SH, 1 mm pitch |
+| C1, C3 | 2 | 100 nF 0805 X7R ceramic rated for at least 16 V |
+| C2 | 1 | 47 µF 1210 16 V X5R MLCC, e.g. [Murata GRM32ER61C476KE15](https://ds.murata.com/simsurfing/mlcc.html?partnumbers=%5B%22GRM32ER61C476KE15%22%5D) |
+| R1 | 1 | 100 kΩ, 0805, 1%, NSS pull-up |
+| R2, R3 | 2 | 4.7 kΩ, 0805, 1%, SDA and SCL pull-ups to 3V3 |
+
+All capacitors are non-polar. Check C2's effective capacitance at 5 V and measure supply droop under transmit load. Fit the two U1 socket strips by hand after reflow. JP1 is etched rear copper and takes no purchased part. J3.1 carries 5 V between layers even if the outer pins are omitted.
+
+## Component markings
+
+The front legend uses compact value markings. Keep the schematic references when ordering or placing parts.
+
+| Part | Function and location | Value | Front legend | Three-digit code |
+| --- | --- | --- | --- | --- |
+| R1 | NSS pull-up above Qwiic | 100 kΩ | `100K` | 104 |
+| R2, R3 | SDA and SCL pull-ups between the modules | 4.7 kΩ each | `4K7` below each resistor | 472 |
+| C1 | Radio bypass beside U2 pin 1 | 100 nF | `0.1uF` | 104 |
+| C3 | Expander bypass beside EXP | 100 nF | `0.1uF` | 104 |
+| C2 | Bulk capacitor immediately above C1 | 47 µF | `47uF` | 476 |
+
+The [IEC 60062 marking standard](https://webstore.iec.ch/en/publication/65655) covers letter and numeric codes. In a three-digit code the first two digits give the significant figures and the last digit gives the power of ten. The base units are ohms for resistors and picofarads for capacitors. Both R1 and the two bypass capacitors have the code 104. Use the locations above to distinguish them. Physical parts may carry other markings or none at all.
+
+## Fitted SMD parts
+
+[![R1, TCA9536 and the two spare GPIO pins](../docs/renders/pullups.png)](native/Assembly.pdf#page=3)
+
+Looking at the front with USB up, R1 sits vertically between the upper left mounting hole and Qwiic. In the gap between the MCU and radio, the components from left to right are R2, R3, C3 and U3. Each resistor has its own 4K7 marking. C1 and C3 both use a 100 nF 0805 marked on the board as 0.1uF. The label is horizontal at C1 and vertical at C3. [See the close-up](../docs/renders/components.png). EXP identifies U3. **U3 pin 1 is the lower left lead indicated by the [white triangle](../docs/renders/detail.png).** Fit the DGK part without an address suffix. The A, B and C variants use different bus addresses. The passives and U3 remain accessible with either MCU plugged in.
+
+## Mounting hardware
+
+Use H1 to H4 for M3 fasteners. The holes are unplated, 3.2 mm in diameter and 3.5 mm from the two nearest edges, on 33 × 62 mm centres. The corner radius is 3.5 mm. For an enclosure, choose standoffs that clear all leads and downward-facing pins, with screw heads and support faces no larger than 6 mm. Keep the antenna leads clear of the screws. The holes do not provide a chassis ground.
+
+For a breadboard, leave the mounting hardware out. The board covers both banks of terminal holes. Prewire jumpers before insertion, or use stacking headers for access. Check for clearance at the power rails.
+
+## Header identification
+
+With USB at the top and the components facing you, J1 is the upper left strip and J2 is the upper right. J3 is the lower left strip and J4 is the lower right. Use the printed pin names to align the strips. The rear view reverses left and right.
+
+## Assembly order
+
+1. Compare the radio to the [footprint notes](../manufacturing/#radio-footprint) and print the [fit template](native/Assembly.pdf) at actual size. Check USB access, the three header spans and RF port locations.
+2. Fit U3, C1–C3, R1–R3 and J5 on F. J5 opens to the left. Verify J5 pin 1 to GND and pin 2 to U1.12.
+3. On the **radio side (F)** with the USB end up, U2 pin 1 sits at the upper left. The horizontal VCC label is to its right, just past the ground via. Align both castellated edges and the coax connectors at the bottom. Tack diagonally opposite corners. Inspect all 18 joints after soldering. Check CE continuity to J3 pin 5. Keep isolated antenna lands 9 and 10 separate from ground.
+4. Use the unpowered MCU as an alignment jig for the two inner sockets. Remove U1 before finishing. Tack J1 to J4 on B with the long ends down. Check the [fit diagram](native/Assembly.pdf) before completing the joints. Trim other leads to clear the breadboard.
+5. With U1 removed and no power attached, check J1.1 to U1.1, J2.1 to J3.1 and U2.1, and J2.2 to U1.13 and all radio grounds. Verify continuity through intact JP1 from U1.14 to J2.1. Check for shorts to ground.
+6. Choose a power configuration below. Before connecting power fit U1, secure suitable antennas or loads, and support the board. Start with transmit disabled. Measure U2 VCC under load.
+
+## Power choices
+
+**Shared supply, JP1 closed, XIAO.** The XIAO 5 V pin is USB VBUS. USB feeds both modules directly. Use a source and cable suitable for the combined load. The [700 mA rating](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/#power-pins) applies to 3V3. Confirm 5 V performance separately. Leave J2.1 and J3.1 undriven while USB is connected. There is no onboard reverse-current protection. If feeding the entire board from a header instead, unplug USB and provide the series diode Seeed specifies in the external positive lead, cathode towards the board.
+
+**QT Py ESP32-S3.** The onboard USB diode has a [recommended load of about 500 mA and a 1 A peak limit](https://learn.adafruit.com/adafruit-qt-py-esp32-s3/pinouts). This includes MCU and accessory demand. Use separate regulated power for the radio for full-power transmission. Leave the QT Py protection diode intact. Only cut the carrier JP1.
+
+**Separate supplies, JP1 cut.** Disconnect USB, any battery and all external supplies. Remove the carrier and U1. With the rear facing you and USB uppermost, find JP1 at the top centre between the MCU socket rows. The [JP1 label](../docs/renders/detail.png) sits just below the bridge, which is centred 1.35 mm from the USB edge. Secure the board and keep your hands out of the cutting path. Cut only across the exposed neck, working towards the USB edge. The [main 5 V rail](../docs/routing/Botaurus-Layout.png) runs 2.34 mm inboard of the neck. Clear debris and verify an open circuit between U1.14 and J2.1. Confirm that J2.1, J3.1 and U2.1 remain connected. All grounds must stay common. To restore shared power, remove power, bridge JP1 with solder and recheck continuity.
+
+With JP1 open, power the MCU through USB or its supported battery input. Connect a regulated 5 V radio supply to J2 or J3, positive on pin 1 and return on pin 2. Use a single radio supply with short rated leads directly at the pins. Avoid routing transmit current through ordinary breadboard strips. Power both modules before driving signals. JP1 separates only the positive supplies. The SPI wiring and NSS pull-up remain connected.
+
+**Battery operation.** [Seeed confirms](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/#battery-usage) that the XIAO supplies no 5 V from its battery pads alone. Use a suitable USB power bank with the XIAO and JP1 closed to power both modules from one battery source.
+
+## First firmware checks
+
+1. With power off, verify J1.8 to U3.3, J2.8 to U3.5, CE to U3.1 and RESET to U3.2. Check for bridges between adjacent 0.65 mm pitch leads. Use the [pin map](../README.md#pinout) for your specific host.
+2. Set IRQ and BUSY as inputs. Keep NSS high on D1/A1 during startup. Probe it at J4.6 or U2.13 during a cold start and MCU-only reset. The [Semtech LR20xx digital specification](https://files.seeedstudio.com/products/100039980/v2/LR20xxDatasheet_V2_2.pdf#page=71) gives a high threshold of 0.7 times the chip supply. At 3.3 V a 100 kΩ pull-up has about 9.9 µA of total sinking leakage budget at that threshold. Verify adequate margin on the actual module and host. Reduce R1 if required and remeasure shutdown current.
+3. Initialise the main Wire bus at 100 kHz. Check for an ACK at 7-bit address 0x41 with accessories removed. Recheck after adding accessories and verify rise times. The QT Py’s built-in STEMMA QT port is a separate bus.
+4. Treat CE and RESET as **drive-low or release** controls. Use masked read-modify-write operations on U3. Preload bits 0 and 1 of output register `0x01` to zero. Then use direction register `0x03` as below. Preserve the other bits every time. Keep P3 in GPIO mode. The P-port pull-ups are separate from R2/R3. [TI register map, sections 8.3 and 8.6](https://www.ti.com/lit/ds/symlink/tca9536.pdf#page=19)
+5. To start from shutdown, release P0 with P1 still low, let the internal regulator settle and drive NSS high. Maintain RESET low for at least 100 µs after the supply stabilises. Release P1 and wait for boot calibration and BUSY low with a timeout. [Semtech reset procedure, section 4.2](https://files.seeedstudio.com/products/100039980/v2/LR20xxDatasheet_V2_2.pdf#page=75)
+6. Bind the driver reset operation to P1. Do not use D0 as a reset output. Begin at a low SPI clock such as 1 MHz. Verify a status read, BUSY and IRQ before enabling TX. Use the module-specific TCXO and RF front-end settings.
+
+| U3 direction bits 1,0 | P1 / RESET | P0 / CE | Use |
+| --- | --- | --- | --- |
+| `11` | Released | Released | Normal operation and power-on default |
+| `01` | Low | Released | Radio held in reset |
+| `00` | Low | Low | Radio regulator off |
+
+**Shutdown.** Stop SPI and RF activity. Assert RESET, set host-driven radio signals including NSS, MOSI and SCK low, then pull CE low. Keep RESET and the host outputs low through sleep. Disable MCU pull-ups on MISO, IRQ and BUSY and avoid driving against radio outputs. Verify the states on the unpowered module and during MCU sleep transitions. The expander needs a live 3.3 V rail to hold CE down. If U3 resets, the ports return to inputs and CE can rise. See [NiceRF’s CE guidance on page 6](https://www.nicerf.com/pdf/lora2021f33-2g4-2w-high-power-high-speed-multi-band-lr2021-wireless-communication-module-v1.3.pdf#page=6).
+
+Measure **both supply currents** on the prototype. R1 contributes about 33 µA with NSS low. Verify module leakage, CE bias, any enabled pull-ups and host standby demand separately. Do not drive a disconnected supply through the signal lines.
+
+For the first RF test use a correctly rated load or antenna on the active port. Start with short, low-power bursts, observe U2 VCC and check module heating. Avoid continuous maximum-power transmission. Confirm band and transmit settings for the installation before any over-the-air operation.
