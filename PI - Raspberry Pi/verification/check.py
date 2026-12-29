@@ -69,3 +69,45 @@ print('Four M2.5 centres with 58 x 49 mm spacing. Antenna end at left.')
 print('Checked radio, switch, ID, Qwiic and isolated CE test pad assignments.')
 print(f'SPI clock {pathclk.length:.2f} mm F.Cu, zero vias. Centreline over filled In1 ground outside 1.14 mm header radius.')
 print('14 front placements match PCB centres. Physical and electrical behaviour require bench testing.')
+
+# Check the full trace envelope on the adjacent plane. Remove only the launch
+# clearance of the same net, never an unrelated obstruction or plane split.
+def plane(name):
+ parts = [z for z in kids(pcb,'zone') if v(z,'layer')=='In2.Cu' and v(z,'net')=='/'+name]
+ assert len(parts)==1
+ return unary_union([Polygon([xy[1:] for xy in kids(g(poly,'pts'),'xy')]).buffer(0)
+                     for poly in kids(parts[0],'filled_polygon')])
+rails = {'3V3':plane('3V3'), 'PI_5V':plane('PI_5V')}
+assert all(p.geom_type=='Polygon' for p in rails.values())
+for signal in ['SCK','NSS','MOSI','MISO','BUSY','IRQ','RESET','RF_EN','ID_SC','ID_SD','RF_5V']:
+ name = '/'+signal
+ traces = [t for t in kids(pcb,'segment') if v(t,'net')==name]
+ vias = [t for t in kids(pcb,'via') if v(t,'net')==name]
+ assert traces
+ excludes = [Point(pt).buffer(1.14) for r,(pt,n) in pts.items() if n==name and r.startswith('J1.')]
+ excludes.extend(Point(g(t,'at')[1:3]).buffer(.61) for t in vias)
+ reference = 'PI_5V' if signal=='RF_EN' else '3V3'
+ total = 0.
+ layers = []
+ for side, base in [('F.Cu',ground),('B.Cu',rails[reference])]:
+  lines = [t for t in traces if v(t,'layer')==side]
+  if not lines:continue
+  layers.append('L1/GND' if side=='F.Cu' else 'L4/'+reference)
+  for t in lines:
+   line = LineString([g(t,'start')[1:],g(t,'end')[1:]])
+   total+=line.length
+   gap = line.buffer(v(t,'width')/2).difference(unary_union(excludes)).difference(base)
+   assert gap.area<1e-6,(signal,side,gap.bounds,gap.area)
+ print(f'{signal:7s} {total:6.2f} mm   vias {len(vias)}   {", ".join(layers)}   continuous outside own launches')
+assert {r for r in fp if r.startswith('R')}=={'R1','R2','R3','R4','R5','R6'}
+for r,val,a,b in [('R1','4k7','3V3','NSS'),('R2','4k7','3V3','RF_EN'),('R3','100k','RF_EN','GND'),
+                  ('R4','3k9','3V3','ID_SD'),('R5','3k9','3V3','ID_SC'),('R6','1k','3V3','WP')]:
+ assert next(t[2] for t in kids(fp[r],'property') if t[1]=='Value')==val
+ assert [pts[r+'.'+i][1] for i in '12']==['/'+a,'/'+b]
+for r in ['9','10']:
+ antenna=pts['U2.'+r][1]
+ assert antenna.startswith('unconnected-') and sum(n==antenna for xy,n in pts.values())==1
+ assert all(v(t,'net')!=antenna for t in kids(pcb,'segment')+kids(pcb,'via'))
+for a in placements:
+ assert float(a['Rot'])==float((g(fp[a['Ref']],'at')[3:] or [0])[0]) and a['Side']=='top'
+print('Bias resistors, separate ID bus, antenna isolation and front rotations checked.')

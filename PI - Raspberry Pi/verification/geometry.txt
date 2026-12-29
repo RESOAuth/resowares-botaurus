@@ -2,9 +2,21 @@ SDA 68.91 mm, 0.22 mm wide, F.Cu, no vias. In1 ground under trace beyond header 
 SCL 61.51 mm, 0.22 mm wide, F.Cu, no vias. In1 ground under trace beyond header clearance.
 J2 faces right, 7.5 mm centre-to-centre from U1. ID EEPROM bus is separate.
 Checked RESOWares Botaurus-PI v0.1
-SHA256 d7f231e272f4c01569da2caa1e3c3fb2302aad7bca18d41b4fb972e3730cd3d7
+SHA256 fc53504bd7d86c2a30cf99c0c42d143bb8724e5c679b67d845ebb038faf9e517
 J1 pin 1 on inner row at (8.37, 4.77) from upper left. Checked all 40 holes and assigned nets.
 Four M2.5 centres with 58 x 49 mm spacing. Antenna end at left.
 Checked radio, switch, ID, Qwiic and isolated CE test pad assignments.
-SPI clock 54.20 mm F.Cu, zero vias. Centreline over filled In1 ground outside 1.14 mm header radius.
+SPI clock 53.84 mm F.Cu, zero vias. Centreline over filled In1 ground outside 1.14 mm header radius.
 14 front placements match PCB centres. Physical and electrical behaviour require bench testing.
+SCK      53.84 mm   vias 0   L1/GND   continuous outside own launches
+NSS      57.05 mm   vias 0   L1/GND   continuous outside own launches
+MOSI     38.03 mm   vias 1   L1/GND, L4/3V3   continuous outside own launches
+MISO     37.89 mm   vias 1   L1/GND, L4/3V3   continuous outside own launches
+BUSY     44.22 mm   vias 1   L1/GND, L4/3V3   continuous outside own launches
+IRQ      39.25 mm   vias 1   L1/GND, L4/3V3   continuous outside own launches
+RESET    39.83 mm   vias 1   L1/GND, L4/3V3   continuous outside own launches
+RF_EN    29.07 mm   vias 2   L1/GND, L4/PI_5V   continuous outside own launches
+ID_SC    23.14 mm   vias 0   L1/GND   continuous outside own launches
+ID_SD    17.03 mm   vias 0   L1/GND   continuous outside own launches
+RF_5V    13.30 mm   vias 0   L1/GND   continuous outside own launches
+Bias resistors, separate ID bus, antenna isolation and front rotations checked.

@@ -12,6 +12,8 @@ here = Path(__file__).resolve().parent
 root = here.parent
 pcb, = (root / "design").glob("*.kicad_pcb")
 name = "RESOWares_Botaurus_OL_0.1"
+with (root.parent / "panel/parts.csv").open() as f:
+    sourcing = {ref: item for item in csv.DictReader(f) for ref in item["OL"].split()}
 parts = {
     "C1": ("100 nF", "0805 X7R 16 V minimum"),
     "C2": ("47 uF / 16 V", "1210 X5R 16 V ceramic, check DC bias at 5 V"),
@@ -76,10 +78,11 @@ def build(d):
     check_paste(paste, mask)
     with (d/"pos.csv").open() as fp:
         rows = list(csv.DictReader(fp))
+    check(set(sourcing) == set(parts), "Check the shared OL sourcing list")
     check(Counter(r["Ref"] for r in rows) == Counter([*parts, "U2"]), "SMD references")
     with (d/"BOM.csv").open("w", newline="") as bom, (d/"Placement.csv").open("w", newline="") as pos:
         b, p = csv.writer(bom), csv.writer(pos)
-        b.writerow(["Designator", "Quantity", "Value", "Package", "Process", "Specification"])
+        b.writerow(["Designator", "Quantity", "Value", "Package", "Process", "Specification", "Manufacturer", "MPN", "LCSC"])
         p.writerow(["Designator", "Mid X (mm)", "Mid Y (mm)", "Layer", "Rotation (deg CCW)", "Value"])
         for r in rows:
             ref = r["Ref"]
@@ -89,7 +92,9 @@ def build(d):
             check(val == r["Val"] and r["Side"] == "top", ref)
             if ref in {"U3", "J3"}:
                 check(float(r["Rot"]) == (90 if ref == "U3" else -90), "Confirm orientation")
-            b.writerow([ref, 1, val, r["Package"], "SMT", spec])
+            item = sourcing[ref]
+            b.writerow([ref, 1, val, r["Package"], "SMT", spec,
+                        item["Manufacturer"], item["MPN"], item["LCSC"]])
             p.writerow([ref, r["PosX"], r["PosY"], "Top", r["Rot"], val])
     fab_zip = d / (name + "_PCBWay_Fab_REVIEW.zip")
     with ZipFile(fab_zip, "w", ZIP_DEFLATED) as z:

@@ -1,8 +1,9 @@
 # Prototype v0.1. Generate a separate ID per unit and archive the UUID.
-# Zero requests automatic UUID generation. No kernel overlay assumed.
+# Zero requests automatic UUID generation. SPI0 with CE0 on GPIO8.
 product_uuid 00000000-0000-0000-0000-000000000000
 product_id 0x0000
 product_ver 0x0001
 vendor "RESOAuth"
 product "RESOWares Botaurus-PI"
 current_supply 0
+dt_blob "spi0-1cs"

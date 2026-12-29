@@ -84,6 +84,8 @@ Use the [portable C/C++ header](firmware/botaurus_p4.h) with two I²C register c
 3. Stop SPI and hold NSS, MOSI and SCK low before `botaurus_disable(bus)`. Keep radio-driven inputs high impedance with internal pulls off. The helper asserts RESET before pulling CE low. U3 needs 3.3 V to keep CE low. Check leakage before relying on sleep current.
 4. Stop on an I²C error and reinitialise after recovery. The [host test](verification/control_test.c) covers the control sequence, preservation of P2/P3 and bus failures during enable. It simulates registers only.
 
+Ground stitching beside the J3 anchors and the two outer U2 ground lands keeps the via bores clear of the solder pads. The closest bore to any front SMD land is 0.33 mm away. See the [family fabrication review](../panel/fabrication.md).
+
 J3 pins 1–4 are GND, 3V3, SDA and SCL. Rev F R22 and R23 are 2.2 kΩ pull-ups shared with pUEXT and the display/camera interfaces. Check any sensor pull-ups in parallel. Do not drive 5 V onto Qwiic.
 
 [View all four copper layers](docs/routing/Copper.html) · [Aligned layers](docs/routing/Copper-Light.png) · [4 × 4 grid](docs/routing/4x4.png)

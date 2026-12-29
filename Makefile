@@ -6,3 +6,4 @@ setup open check previews review pcbway:
 .PHONY: family-check
 family-check:
 	$(PYTHON) panel/check.py
+	$(PYTHON) panel/dfm.py

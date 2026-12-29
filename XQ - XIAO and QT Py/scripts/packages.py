@@ -31,6 +31,9 @@ def main():
     packages.mkdir(exist_ok=True)
     drill = holes(fab / (NAME + "-PTH.drl")) + holes(fab / (NAME + "-NPTH.drl"))
     parts = {p["Reference"]: p for p in rows(ROOT / "assembly/parts.csv")}
+    sourcing = {ref: item for item in rows(ROOT.parent / "panel/parts.csv")
+                for ref in item["XQ"].split()}
+    require(set(sourcing) == SMT, "Check the shared XQ sourcing list")
     placements = [p for p in rows(assy / "Footprints.csv") if p["Ref"] in SMT]
     require(len(placements) == len(SMT) and {p["Ref"] for p in placements} == SMT
             and all(p["Side"] == "top" for p in placements), "Check front SMT placements")
@@ -41,10 +44,12 @@ def main():
             writer.writerow([p["Ref"], p["PosX"], p["PosY"], "Top", p["Rot"], p["Val"]])
     with (assy / "BOM.csv").open("w", newline="") as stream:
         writer = csv.writer(stream)
-        writer.writerow(["Designator", "Quantity", "Value", "Package", "Process", "Specification"])
+        writer.writerow(["Designator", "Quantity", "Value", "Package", "Process", "Specification", "Manufacturer", "MPN", "LCSC"])
         for ref in sorted(SMT):
             p = parts[ref]
-            writer.writerow([ref, p["Quantity"], p["Value"], p["Package"], "SMT", p["Fit"]])
+            item = sourcing[ref]
+            writer.writerow([ref, p["Quantity"], p["Value"], p["Package"], "SMT", p["Fit"],
+                             item["Manufacturer"], item["MPN"], item["LCSC"]])
     paste = fab / (NAME + "-F_Paste.gtp")
     require("U2" not in SMT and len(SMT) == 10, "Pre-tin U2 without placing it")
     drawings(fab, assy, drill, placements, radio_stencil(paste.read_text()))

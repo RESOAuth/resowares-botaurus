@@ -6,7 +6,7 @@ R6,1,1 kOhm 1% 0.125 W,0805,Front,Pi only,EEPROM write protect
 J1,1,Tall 2x20 GPIO female socket,2.54 mm plated through holes,Rear,Pi only,Match to 16 mm PCB spacing and 1.05 mm drills
 U2,1,NiceRF LoRa2021F33-2G4,39x21 mm,Front,Shared,Choose band and confirm both coax outputs active
 J2,1,JST SM04B-SRSS-TB,SH 1 mm side entry,Front,Shared,Qwiic at 3.3 V
-C1 C4,2,100 nF X7R 16 V,0805,Front,Shared,Radio and ID EEPROM decoupling
+C1 C4,2,100 nF X7R 16 V minimum,0805,Front,Shared,Radio and ID EEPROM decoupling
 C2 C3,2,47 uF X5R 16 V,1210,Front,Shared,One each on switch output and input
 R1 R2,2,4.7 kOhm 1% 0.125 W,0805,Front,Shared,NSS and switch enable pull-ups
 R3,1,100 kOhm 1% 0.125 W,0805,Front,Shared,Switch enable pull-down

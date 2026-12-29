@@ -4,6 +4,8 @@ The compact 194 × 221.8 mm study fits three of each model. All three use the sa
 
 [![Compact nine-board layout](compact.png)](compact.png)
 
+[Fabrication and sourcing review](fabrication.md) · [Shared parts](parts.csv) · [Copper and thermal-pad checks](checks.md)
+
 ## Before panelisation
 
 1. Review Botaurus-XQ, Botaurus-OL and Botaurus-PI individually. Check the 13 mm radio ground window against the physical module and confirm the assembly process.

@@ -1,0 +1,17 @@
+RESOWares Botaurus-PI v0.1
+Prototype review, front SMT only
+
+65 x 56 mm, four layers, FR4, 1.6 mm, ENIG, black mask and white silk.
+Confirm the 35 / 18 / 18 / 35 um copper stack. Tent both sides of vias.
+Retain the routed left notch and both internal cable slots.
+Keep the 13 x 13 mm exposed ground square free of paste and solder.
+
+Fit only the 13 entries in Placement.csv. Coordinates are mm from the
+lower left in front view, with the GPIO header at the top. J2 opens right.
+Check U1 pin 1 lower right, U3 pin 1 upper left, and rotations against
+the assembly drawing and tape. Keep the ID EEPROM blank for per-unit
+programming. No substitutions without review.
+
+Confirm reflow of the 18 U2 lands empty for hand soldering later.
+Preserve all 58 stencil openings, including both isolated antenna lands.
+Do not place U2 or J1. TP1 and TP2 are bare probe pads. No hardware fitted.
