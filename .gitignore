@@ -2,7 +2,7 @@
 .venv/
 __pycache__/
 *.py[cod]
-/build/
+build/
 *.kicad_prl
 *.kicad_pcb-bak
 *.kicad_sch-bak
@@ -11,7 +11,5 @@ __pycache__/
 _autosave-*
 ~*.tmp
 fp-info-cache
-
-/firmware/.pio/
-
+.pio/
 .history/

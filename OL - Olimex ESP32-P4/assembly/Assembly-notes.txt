@@ -1,0 +1,18 @@
+RESOWares Botaurus-OL v0.1
+Prototype review, top assembly only
+
+40 x 138 mm, 4 layers, 1.6 mm FR4. Black mask, white silkscreen,
+ENIG. 35 / 18 / 18 / 35 um copper. Tent vias on both sides.
+Confirm separate mask openings on U3 and retain the exposed 13 x 13 mm
+ground square under U2. Keep that square free of solder and paste.
+JP1 is a normally closed rear copper bridge. Do not cut.
+
+Fit only the eight parts in Placement.csv. J3 opens to the left with
+the Ethernet end at the top. U3 pin 1 is at the lower left at the
+triangle. The origin is the lower left in the top view. Units are mm.
+Confirm orientation and stencil before release.
+
+Please keep all 46 stencil apertures. Reflow the 18 U2 edge pads empty
+for hand soldering later. Confirm this pre-tinning operation explicitly.
+Do not source or place U1, U2, J1, J2 or J4.
+Keep U2 pads 9 and 10 isolated. The other 28 apertures serve the eight fitted parts.

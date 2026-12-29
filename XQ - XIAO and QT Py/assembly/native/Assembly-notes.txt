@@ -1,0 +1,14 @@
+RESOWares Botaurus-XQ v0.1
+Top assembly only
+
+Please confirm the U2 pre-tinning operation before cutting the stencil.
+Use Top-paste.gtp with all 50 openings. Keep the 18 openings on U2 even
+though the radio is absent from BOM.csv and Placement.csv.
+
+Print and reflow all 18 U2 edge pads empty, including pads 9 and 10.
+Do not place or supply U2. The customer will hand solder the radio.
+Keep the exposed 13 x 13 mm ground square under U2 free of paste and solder.
+
+Place the ten parts in Placement.csv using the other 32 apertures.
+J5 opens left. U3 pin 1 faces the lower left in Top.pdf.
+Please flag any aperture changes before production.

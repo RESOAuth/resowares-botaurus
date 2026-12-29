@@ -1,0 +1,20 @@
+PYTHON ?= python3
+PY = $(if $(wildcard .venv/bin/python),.venv/bin/python,$(PYTHON))
+PROJECT = design/RESOWares-Botaurus-XQ.kicad_pro
+
+.PHONY: setup open check previews review pcbway
+setup:
+	$(PYTHON) -m venv .venv
+	.venv/bin/python -m pip install -r scripts/requirements.txt
+	kicad-cli version
+
+open:
+	@if [ "$$(uname)" = Darwin ]; then open "$(PROJECT)"; else kicad "$(PROJECT)"; fi
+
+check previews review:
+	$(PY) scripts/botaurus.py $@
+
+pcbway: review
+	$(PY) scripts/packages.py
+	$(PY) scripts/copper.py
+	$(PY) scripts/expander.py

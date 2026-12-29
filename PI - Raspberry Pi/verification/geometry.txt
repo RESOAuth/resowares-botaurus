@@ -1,0 +1,10 @@
+SDA 68.91 mm, 0.22 mm wide, F.Cu, no vias. In1 ground under trace beyond header clearance.
+SCL 61.51 mm, 0.22 mm wide, F.Cu, no vias. In1 ground under trace beyond header clearance.
+J2 faces right, 7.5 mm centre-to-centre from U1. ID EEPROM bus is separate.
+Checked RESOWares Botaurus-PI v0.1
+SHA256 d7f231e272f4c01569da2caa1e3c3fb2302aad7bca18d41b4fb972e3730cd3d7
+J1 pin 1 on inner row at (8.37, 4.77) from upper left. Checked all 40 holes and assigned nets.
+Four M2.5 centres with 58 x 49 mm spacing. Antenna end at left.
+Checked radio, switch, ID, Qwiic and isolated CE test pad assignments.
+SPI clock 54.20 mm F.Cu, zero vias. Centreline over filled In1 ground outside 1.14 mm header radius.
+14 front placements match PCB centres. Physical and electrical behaviour require bench testing.

@@ -1,0 +1,5 @@
+v0.1 CAD check using nominal 16 mm spacing and the simplified Pi 5 reference.
+J2 to U1, including leads   2.02 mm
+J2 to Pi 5 model   6.60 mm
+Straight 25 x 8 x 4 mm exit volume at carrier top height to Pi 5 model   1.70 mm
+Dimensions are nominal. Physical plug fit, cable bend and manufacturing tolerances remain unverified.

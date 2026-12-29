@@ -1,0 +1,506 @@
+<svg viewBox="0 0 1030 1640" width="1030" height="1640" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="1030" height="1640" rx="0" fill="white"/>
+<text x="48" y="67" font-family="Helvetica" font-size="42" font-weight="bold" text-anchor="start" fill="#163047">RESOWares Botaurus-OL</text>
+<text x="50" y="109" font-family="Helvetica" font-size="26" font-weight="bold" text-anchor="start" fill="#007567">Olimex ESP32-P4   /   v0.1   /   Breadboard pinout</text>
+<text x="49" y="148" font-family="Helvetica" font-size="22" font-weight="normal" text-anchor="start" fill="#526879">Top view with Ethernet at the top. Use a 63-row board with a centre channel.</text>
+<rect x="48" y="176" width="935" height="2" rx="0" fill="#163047"/>
+<text x="48" y="225" font-family="Helvetica" font-size="24" font-weight="bold" text-anchor="start" fill="#163047">DevKit     EXT1 and EXT2</text>
+<text x="350" y="250" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">A</text>
+<text x="380" y="250" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">B</text>
+<text x="410" y="250" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">C</text>
+<text x="440" y="250" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">D</text>
+<text x="470" y="250" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">E</text>
+<text x="560" y="250" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">F</text>
+<text x="590" y="250" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">G</text>
+<text x="620" y="250" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">H</text>
+<text x="650" y="250" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">I</text>
+<text x="680" y="250" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">J</text>
+<rect x="46" y="257" width="939" height="30" rx="0" fill="#f2f6f8"/>
+<text x="59" y="279" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO19</text>
+<text x="714" y="279" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">USB D−</text>
+<text x="297" y="279" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">5</text>
+<rect x="345.5" y="267.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="262" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="377" y="269" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="267.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="267.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="267.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="267.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="267.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="267.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="267.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="262" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="269" width="6" height="6" rx="1" fill="white"/>
+<text x="59" y="309" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#007567">GPIO18   IRQ</text>
+<text x="714" y="309" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">USB D+</text>
+<text x="297" y="309" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">6</text>
+<rect x="345.5" y="297.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="292" width="20" height="20" rx="4" fill="#007567"/>
+<rect x="377" y="299" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="297.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="297.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="297.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="297.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="297.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="297.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="297.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="292" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="299" width="6" height="6" rx="1" fill="white"/>
+<rect x="46" y="317" width="939" height="30" rx="0" fill="#f2f6f8"/>
+<text x="59" y="339" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO17</text>
+<text x="714" y="339" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GND</text>
+<text x="297" y="339" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">7</text>
+<rect x="345.5" y="327.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="322" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="377" y="329" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="327.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="327.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="327.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="327.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="327.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="327.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="327.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="322" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="329" width="6" height="6" rx="1" fill="white"/>
+<text x="59" y="369" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO16</text>
+<text x="714" y="369" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">USB1 N</text>
+<text x="297" y="369" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">8</text>
+<rect x="345.5" y="357.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="352" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="377" y="359" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="357.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="357.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="357.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="357.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="357.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="357.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="357.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="352" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="359" width="6" height="6" rx="1" fill="white"/>
+<rect x="46" y="377" width="939" height="30" rx="0" fill="#f2f6f8"/>
+<text x="59" y="399" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#007567">GPIO15   MISO</text>
+<text x="714" y="399" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">USB1 P</text>
+<text x="297" y="399" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">9</text>
+<rect x="345.5" y="387.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="382" width="20" height="20" rx="4" fill="#007567"/>
+<rect x="377" y="389" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="387.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="387.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="387.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="387.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="387.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="387.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="387.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="382" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="389" width="6" height="6" rx="1" fill="white"/>
+<text x="59" y="429" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#007567">GPIO14   MOSI</text>
+<text x="714" y="429" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GND</text>
+<text x="297" y="429" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">10</text>
+<rect x="345.5" y="417.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="412" width="20" height="20" rx="4" fill="#007567"/>
+<rect x="377" y="419" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="417.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="417.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="417.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="417.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="417.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="417.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="417.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="412" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="419" width="6" height="6" rx="1" fill="white"/>
+<rect x="46" y="437" width="939" height="30" rx="0" fill="#f2f6f8"/>
+<text x="59" y="459" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO13</text>
+<text x="714" y="459" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">EN</text>
+<text x="297" y="459" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">11</text>
+<rect x="345.5" y="447.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="442" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="377" y="449" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="447.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="447.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="447.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="447.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="447.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="447.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="447.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="442" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="449" width="6" height="6" rx="1" fill="white"/>
+<text x="59" y="489" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#007567">GPIO12   BUSY</text>
+<text x="714" y="489" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO20</text>
+<text x="297" y="489" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">12</text>
+<rect x="345.5" y="477.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="472" width="20" height="20" rx="4" fill="#007567"/>
+<rect x="377" y="479" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="477.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="477.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="477.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="477.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="477.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="477.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="477.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="472" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="479" width="6" height="6" rx="1" fill="white"/>
+<rect x="46" y="497" width="939" height="30" rx="0" fill="#f2f6f8"/>
+<text x="59" y="519" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#007567">GPIO11   NSS</text>
+<text x="714" y="519" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO21</text>
+<text x="297" y="519" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">13</text>
+<rect x="345.5" y="507.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="502" width="20" height="20" rx="4" fill="#007567"/>
+<rect x="377" y="509" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="507.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="507.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="507.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="507.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="507.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="507.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="507.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="502" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="509" width="6" height="6" rx="1" fill="white"/>
+<text x="59" y="549" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO10</text>
+<text x="714" y="549" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO22</text>
+<text x="297" y="549" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">14</text>
+<rect x="345.5" y="537.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="532" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="377" y="539" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="537.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="537.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="537.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="537.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="537.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="537.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="537.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="532" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="539" width="6" height="6" rx="1" fill="white"/>
+<rect x="46" y="557" width="939" height="30" rx="0" fill="#f2f6f8"/>
+<text x="59" y="579" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#007567">GPIO9   SCK</text>
+<text x="714" y="579" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO23   ETH</text>
+<text x="297" y="579" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">15</text>
+<rect x="345.5" y="567.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="562" width="20" height="20" rx="4" fill="#007567"/>
+<rect x="377" y="569" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="567.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="567.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="567.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="567.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="567.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="567.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="567.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="562" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="569" width="6" height="6" rx="1" fill="white"/>
+<text x="59" y="609" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#604399">GPIO8   SCL</text>
+<text x="714" y="609" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO32</text>
+<text x="297" y="609" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">16</text>
+<rect x="345.5" y="597.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="592" width="20" height="20" rx="4" fill="#604399"/>
+<rect x="377" y="599" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="597.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="597.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="597.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="597.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="597.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="597.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="597.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="592" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="599" width="6" height="6" rx="1" fill="white"/>
+<rect x="46" y="617" width="939" height="30" rx="0" fill="#f2f6f8"/>
+<text x="59" y="639" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#604399">GPIO7   SDA</text>
+<text x="714" y="639" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO33</text>
+<text x="297" y="639" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">17</text>
+<rect x="345.5" y="627.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="622" width="20" height="20" rx="4" fill="#604399"/>
+<rect x="377" y="629" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="627.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="627.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="627.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="627.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="627.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="627.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="627.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="622" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="629" width="6" height="6" rx="1" fill="white"/>
+<text x="59" y="669" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO6</text>
+<text x="714" y="669" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO46</text>
+<text x="297" y="669" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">18</text>
+<rect x="345.5" y="657.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="652" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="377" y="659" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="657.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="657.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="657.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="657.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="657.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="657.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="657.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="652" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="659" width="6" height="6" rx="1" fill="white"/>
+<rect x="46" y="677" width="939" height="30" rx="0" fill="#f2f6f8"/>
+<text x="59" y="699" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO5   UEXT CS</text>
+<text x="714" y="699" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO47</text>
+<text x="297" y="699" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">19</text>
+<rect x="345.5" y="687.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="682" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="377" y="689" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="687.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="687.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="687.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="687.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="687.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="687.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="687.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="682" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="689" width="6" height="6" rx="1" fill="white"/>
+<text x="59" y="729" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO4   UEXT SCK</text>
+<text x="714" y="729" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO48</text>
+<text x="297" y="729" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">20</text>
+<rect x="345.5" y="717.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="712" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="377" y="719" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="717.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="717.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="717.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="717.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="717.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="717.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="717.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="712" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="719" width="6" height="6" rx="1" fill="white"/>
+<rect x="46" y="737" width="939" height="30" rx="0" fill="#f2f6f8"/>
+<text x="59" y="759" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO3   SD detect</text>
+<text x="714" y="759" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO53   UEXT MOSI</text>
+<text x="297" y="759" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">21</text>
+<rect x="345.5" y="747.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="742" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="377" y="749" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="747.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="747.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="747.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="747.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="747.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="747.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="747.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="742" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="749" width="6" height="6" rx="1" fill="white"/>
+<text x="59" y="789" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO2   LED</text>
+<text x="714" y="789" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GPIO54   UEXT MISO</text>
+<text x="297" y="789" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">22</text>
+<rect x="345.5" y="777.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="772" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="377" y="779" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="777.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="777.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="777.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="777.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="777.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="777.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="777.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="772" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="779" width="6" height="6" rx="1" fill="white"/>
+<rect x="46" y="797" width="939" height="30" rx="0" fill="#f2f6f8"/>
+<text x="59" y="819" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GND</text>
+<text x="714" y="819" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GND</text>
+<text x="297" y="819" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">23</text>
+<rect x="345.5" y="807.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="802" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="377" y="809" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="807.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="807.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="807.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="807.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="807.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="807.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="807.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="802" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="809" width="6" height="6" rx="1" fill="white"/>
+<text x="59" y="849" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#aa3a27">3V3</text>
+<text x="714" y="849" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#aa3a27">P4 5V</text>
+<text x="297" y="849" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">24</text>
+<rect x="345.5" y="837.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="370" y="832" width="20" height="20" rx="4" fill="#aa3a27"/>
+<rect x="377" y="839" width="6" height="6" rx="1" fill="white"/>
+<rect x="405.5" y="837.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="837.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="837.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="837.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="837.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="837.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="837.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="832" width="20" height="20" rx="4" fill="#aa3a27"/>
+<rect x="677" y="839" width="6" height="6" rx="1" fill="white"/>
+<text x="48" y="944" font-family="Helvetica" font-size="24" font-weight="bold" text-anchor="start" fill="#163047">Expander     J4</text>
+<text x="350" y="969" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">A</text>
+<text x="380" y="969" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">B</text>
+<text x="410" y="969" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">C</text>
+<text x="440" y="969" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">D</text>
+<text x="470" y="969" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">E</text>
+<text x="560" y="969" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">F</text>
+<text x="590" y="969" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">G</text>
+<text x="620" y="969" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">H</text>
+<text x="650" y="969" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">I</text>
+<text x="680" y="969" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">J</text>
+<rect x="46" y="976" width="939" height="30" rx="0" fill="#f2f6f8"/>
+<text x="59" y="998" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#604399">TCA9537   P2</text>
+<text x="297" y="998" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">33</text>
+<rect x="340" y="981" width="20" height="20" rx="4" fill="#604399"/>
+<rect x="347" y="988" width="6" height="6" rx="1" fill="white"/>
+<rect x="375.5" y="986.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="405.5" y="986.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="986.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="986.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="986.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="986.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="986.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="986.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="675.5" y="986.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<text x="59" y="1028" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#604399">TCA9537   P3</text>
+<text x="297" y="1028" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">34</text>
+<rect x="340" y="1011" width="20" height="20" rx="4" fill="#604399"/>
+<rect x="347" y="1018" width="6" height="6" rx="1" fill="white"/>
+<rect x="375.5" y="1016.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="405.5" y="1016.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="1016.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="1016.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="1016.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="1016.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="1016.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="1016.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="675.5" y="1016.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<text x="48" y="1104" font-family="Helvetica" font-size="24" font-weight="bold" text-anchor="start" fill="#163047">NiceRF     J1 and J2</text>
+<text x="350" y="1129" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">A</text>
+<text x="380" y="1129" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">B</text>
+<text x="410" y="1129" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">C</text>
+<text x="440" y="1129" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">D</text>
+<text x="470" y="1129" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">E</text>
+<text x="560" y="1129" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">F</text>
+<text x="590" y="1129" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">G</text>
+<text x="620" y="1129" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">H</text>
+<text x="650" y="1129" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">I</text>
+<text x="680" y="1129" font-family="Helvetica" font-size="17" font-weight="bold" text-anchor="middle" fill="#526879">J</text>
+<rect x="46" y="1136" width="939" height="30" rx="0" fill="#f2f6f8"/>
+<text x="59" y="1158" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#aa3a27">RF 5V</text>
+<text x="714" y="1158" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#007567">IRQ</text>
+<text x="297" y="1158" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">42</text>
+<rect x="340" y="1141" width="20" height="20" rx="4" fill="#aa3a27"/>
+<rect x="347" y="1148" width="6" height="6" rx="1" fill="white"/>
+<rect x="375.5" y="1146.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="405.5" y="1146.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="1146.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="1146.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="1146.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="1146.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="1146.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="1146.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="1141" width="20" height="20" rx="4" fill="#007567"/>
+<rect x="677" y="1148" width="6" height="6" rx="1" fill="white"/>
+<text x="59" y="1188" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GND</text>
+<text x="714" y="1188" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#007567">RESET</text>
+<text x="297" y="1188" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">43</text>
+<rect x="340" y="1171" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="347" y="1178" width="6" height="6" rx="1" fill="white"/>
+<rect x="375.5" y="1176.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="405.5" y="1176.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="1176.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="1176.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="1176.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="1176.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="1176.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="1176.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="1171" width="20" height="20" rx="4" fill="#007567"/>
+<rect x="677" y="1178" width="6" height="6" rx="1" fill="white"/>
+<rect x="46" y="1196" width="939" height="30" rx="0" fill="#f2f6f8"/>
+<text x="59" y="1218" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GND</text>
+<text x="714" y="1218" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#007567">MISO</text>
+<text x="297" y="1218" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">44</text>
+<rect x="340" y="1201" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="347" y="1208" width="6" height="6" rx="1" fill="white"/>
+<rect x="375.5" y="1206.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="405.5" y="1206.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="1206.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="1206.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="1206.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="1206.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="1206.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="1206.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="1201" width="20" height="20" rx="4" fill="#007567"/>
+<rect x="677" y="1208" width="6" height="6" rx="1" fill="white"/>
+<text x="59" y="1248" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GND</text>
+<text x="714" y="1248" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#007567">MOSI</text>
+<text x="297" y="1248" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">45</text>
+<rect x="340" y="1231" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="347" y="1238" width="6" height="6" rx="1" fill="white"/>
+<rect x="375.5" y="1236.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="405.5" y="1236.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="1236.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="1236.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="1236.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="1236.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="1236.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="1236.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="1231" width="20" height="20" rx="4" fill="#007567"/>
+<rect x="677" y="1238" width="6" height="6" rx="1" fill="white"/>
+<rect x="46" y="1256" width="939" height="30" rx="0" fill="#f2f6f8"/>
+<text x="59" y="1278" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#007567">CE</text>
+<text x="714" y="1278" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#007567">BUSY</text>
+<text x="297" y="1278" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">46</text>
+<rect x="340" y="1261" width="20" height="20" rx="4" fill="#007567"/>
+<rect x="347" y="1268" width="6" height="6" rx="1" fill="white"/>
+<rect x="375.5" y="1266.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="405.5" y="1266.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="1266.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="1266.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="1266.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="1266.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="1266.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="1266.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="1261" width="20" height="20" rx="4" fill="#007567"/>
+<rect x="677" y="1268" width="6" height="6" rx="1" fill="white"/>
+<text x="59" y="1308" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GND</text>
+<text x="714" y="1308" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#007567">NSS</text>
+<text x="297" y="1308" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">47</text>
+<rect x="340" y="1291" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="347" y="1298" width="6" height="6" rx="1" fill="white"/>
+<rect x="375.5" y="1296.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="405.5" y="1296.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="1296.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="1296.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="1296.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="1296.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="1296.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="1296.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="1291" width="20" height="20" rx="4" fill="#007567"/>
+<rect x="677" y="1298" width="6" height="6" rx="1" fill="white"/>
+<rect x="46" y="1316" width="939" height="30" rx="0" fill="#f2f6f8"/>
+<text x="59" y="1338" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GND</text>
+<text x="714" y="1338" font-family="Helvetica" font-size="19" font-weight="bold" text-anchor="start" fill="#007567">SCK</text>
+<text x="297" y="1338" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">48</text>
+<rect x="340" y="1321" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="347" y="1328" width="6" height="6" rx="1" fill="white"/>
+<rect x="375.5" y="1326.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="405.5" y="1326.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="1326.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="1326.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="1326.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="1326.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="1326.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="1326.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="1321" width="20" height="20" rx="4" fill="#007567"/>
+<rect x="677" y="1328" width="6" height="6" rx="1" fill="white"/>
+<text x="59" y="1368" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GND</text>
+<text x="714" y="1368" font-family="Helvetica" font-size="19" font-weight="normal" text-anchor="start" fill="#163047">GND</text>
+<text x="297" y="1368" font-family="Helvetica" font-size="18" font-weight="normal" text-anchor="middle" fill="#526879">49</text>
+<rect x="340" y="1351" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="347" y="1358" width="6" height="6" rx="1" fill="white"/>
+<rect x="375.5" y="1356.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="405.5" y="1356.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="435.5" y="1356.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="465.5" y="1356.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="555.5" y="1356.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="585.5" y="1356.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="615.5" y="1356.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="645.5" y="1356.5" width="9" height="9" rx="1" fill="#c9d4da"/>
+<rect x="670" y="1351" width="20" height="20" rx="4" fill="#163047"/>
+<rect x="677" y="1358" width="6" height="6" rx="1" fill="white"/>
+<rect x="48" y="1428" width="935" height="2" rx="0" fill="#163047"/>
+<text x="48" y="1471" font-family="Helvetica" font-size="21" font-weight="bold" text-anchor="start" fill="#163047">U3 at 0x49 controls CE on P0 and RESET on P1. J4 provides two spare ports.</text>
+<text x="48" y="1507" font-family="Helvetica" font-size="20" font-weight="normal" text-anchor="start" fill="#526879">GPIO17 and GPIO19 are free. Leave USB contacts unwired on the breadboard.</text>
+<text x="48" y="1543" font-family="Helvetica" font-size="20" font-weight="normal" text-anchor="start" fill="#526879">Use the radio’s coax sockets. U2 pads 9 and 10 are isolated from the headers.</text>
+<text x="48" y="1579" font-family="Helvetica" font-size="20" font-weight="normal" text-anchor="start" fill="#526879">JP1 joins both 5 V rails. Cut it and verify isolation before applying a second supply.</text>
+</svg>
