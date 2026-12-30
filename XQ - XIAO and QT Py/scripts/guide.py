@@ -151,8 +151,8 @@ def guide(path, images, pads, drilled):
     for j, t in enumerate(["40 x 69 mm", "2.54 mm pitch", "", "Row spans", "U1    15.24 mm", "J1/2  22.86 mm", "J3/4  27.94 mm", "", "M3 holes", "3.2 mm drill", "33 x 62 mm", "centre spacing"]):
         text(164, 69+j*5.2, t, 8, AMBER if j >= 8 else SLATE, j in (0,3,8))
     for pin, (_, x, y) in pads.items():
-        sizes = {"R1":(1.4,1.025), "R2":(1.4,1.025), "R3":(1.4,1.025),
-                 "R4":(1.4,1.025), "R5":(1.4,1.025), "U3":(.27,1.45), "C3":(1.45,1),
+        sizes = {"R1":(.95,.8), "R2":(.95,.8), "R3":(.95,.8),
+                 "R4":(.95,.8), "R5":(.95,.8), "U3":(.27,1.45), "C3":(1.45,1),
                  "C1":(1,1.45),"C2":(1.15,2.7),"J5":(1.55,.60)}
         ref = pin.split(".")[0]
         if ref in sizes:
@@ -198,12 +198,12 @@ def guide(path, images, pads, drilled):
     text(15, 146, "The triangle marks pin 1 at the lower left of U3. P0 goes to CE and P1 to RESET. C3 bypasses pin 10.", 9.5)
     text(15, 153, "C1 and C3 both read 0.1uF and use the same 100 nF 0805. C2 (47uF) is 47 µF, 16 V, 1210.", 9.5)
     line(15, 161, 195, 161)
-    note(15, 171, "R1 and R5    /    100K    /    100 kOhm, 0805", [
+    note(15, 171, "R1 and R5    /    100K    /    100 kOhm, 0603", [
         "R1 biases NSS high. R5 pulls up radio RESET.",
         "Set D1 / A1 high before initiating SPI.",
         "Each resistor draws about 33 microamps",
         "while its line is low. Scope RESET on release."])
-    note(109, 171, "R2 to R4    /    4K7    /    4.7 kOhm, 0805", [
+    note(109, 171, "R2 to R4    /    4K7    /    4.7 kOhm, 0603", [
         "R2 biases SDA. R3 biases SCL. R4 holds",
         "the expander reset high. Pin 7 is unused.",
         "Start at 100 kHz. Check bus rise times with",

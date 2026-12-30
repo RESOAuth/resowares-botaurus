@@ -24,8 +24,8 @@ Dry-fit U2 with VCC at the top left. If the pre-tinned pads make the module rock
 | J5 | 1 | JST SM04B-SRSS-TB, horizontal 4-pin JST-SH, 1 mm pitch |
 | C1, C3 | 2 | 100 nF 0805 X7R ceramic rated for at least 16 V |
 | C2 | 1 | 47 µF 1210 16 V X5R MLCC, e.g. [Murata GRM32ER61C476KE15](https://ds.murata.com/simsurfing/mlcc.html?partnumbers=%5B%22GRM32ER61C476KE15%22%5D) |
-| R1, R5 | 2 | 100 kΩ, 0805, 1%, NSS and radio RESET pull-ups |
-| R2, R3, R4 | 3 | 4.7 kΩ, 0805, 1%, SDA, SCL and expander reset pull-ups to 3V3 |
+| R1, R5 | 2 | 100 kΩ, 0603, 1%, NSS and radio RESET pull-ups |
+| R2, R3, R4 | 3 | 4.7 kΩ, 0603, 1%, SDA, SCL and expander reset pull-ups to 3V3 |
 
 All capacitors are non-polar. Check C2's effective capacitance at 5 V and measure supply droop under transmit load. Fit the two U1 socket strips by hand after reflow. JP1 is etched rear copper and takes no purchased part. J3.1 carries 5 V between layers even if the outer pins are omitted.
 

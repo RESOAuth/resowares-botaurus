@@ -27,8 +27,8 @@ text(98,233,'NiceRF LoRa2021F33-2G4    /    Raspberry Pi 4 & 5    /    Prototype
 line(96,318,2744)
 add(part('mounted'),85,398,1610,1010)
 text(1810,432,'Pi-specific components',62,True)
-for i,(q,name,desc) in enumerate([('1 ×','CAT24C32WI-GT3','ID EEPROM  ·  SOIC-8'),('1 ×','TPS22919DCKR','5 V load switch  ·  SC70-6'),('2 ×','3.9 kΩ  ·  0805','ID bus pull-ups'),('1 ×','1 kΩ  ·  0805','EEPROM write protect'),('1 ×','2 × 20 GPIO socket','16 mm board spacing')]):
- y=574+i*175
+for i,(q,name,desc) in enumerate([('1 ×','CAT24C32WI-GT3','ID EEPROM  ·  SOIC-8'),('1 ×','TPS22919DCKR','5 V load switch  ·  SC70-6'),('2 ×','3.9 kΩ  ·  0603','ID bus pull-ups'),('1 ×','1 kΩ  ·  0603','EEPROM write protect'),('1 ×','100 µF  ·  1210','Switched 5 V supply'),('1 ×','2 × 20 GPIO socket','16 mm board spacing')]):
+ y=553+i*150
  line(1810,y-58,2744)
  text(1810,y,q,43,False,grey);text(1938,y,name,47,True,ink);text(1938,y+65,desc,39,False,grey)
 board.save(folder/'overview.png')

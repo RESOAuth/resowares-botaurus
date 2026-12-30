@@ -19,9 +19,9 @@ parts = {
     "C2": ("47 uF / 16 V", "1210 X5R 16 V ceramic, check DC bias at 5 V"),
     "C3": ("100 nF", "0805 X7R 16 V minimum"),
     "J3": ("Qwiic", "JST SM04B-SRSS-TB, 1 mm pitch, exits left"),
-    "R1": ("100k", "0805 1% 0.125 W"),
-    "R2": ("4.7k", "0805 1% 0.125 W"),
-    "R3": ("100k", "0805 1% 0.125 W"),
+    "R1": ("100k", "0603 1% 0.1 W"),
+    "R2": ("4.7k", "0603 1% 0.1 W"),
+    "R3": ("100k", "0603 1% 0.1 W"),
     "U3": ("TCA9537DGS", "TI TCA9537DGSR, pin 1 lower left"),
 }
 

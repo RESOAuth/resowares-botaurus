@@ -36,7 +36,7 @@ def check_paste(path, mask):
     check({k: v.count("D03*") for k, v in groups.items()} == expected, "Paste grouping")
     check(paste.count("D03*") == 58 and "G36*" not in paste and "D01*" not in paste, "Stencil")
     centers = [(int(x), int(y)) for x, y in re.findall(r"X(\d+)Y(\d+)D03", groups["U3"])]
-    expected = [(x, y) for x in (39662500, 41337500) for y in (43650000, 44300000, 44950000)]
+    expected = [(x, y) for x in (33775000, 34425000, 35075000) for y in (41112500, 42787500)]
     check(sorted(centers) == expected, "U3 centre coordinates")
     outlines = []
     for poly in re.findall(r"G36\*(.*?)G37\*", mask.read_text(), re.S):
@@ -45,7 +45,7 @@ def check_paste(path, mask):
             continue
         xx, yy = zip(*coords)
         if any(min(xx) < x < max(xx) and min(yy) < y < max(yy) for x, y in centers):
-            outlines.append((min(yy), max(yy)))
+            outlines.append((min(xx), max(xx)))
     check(
         len(outlines) == 6 and all(abs(b - a - 452000) < 1000 for a, b in outlines),
         "U3 needs six separate mask openings, nominal web 0.198 mm",
@@ -153,7 +153,7 @@ def build(d):
             val = r["Val"]
             check(r["Side"] == "top", ref)
             if ref in {"U1", "U3", "J2"}:
-                check(float(r["Rot"]) == {"U1": 180, "U3": 0, "J2": 90}[ref], "Confirm orientation")
+                check(float(r["Rot"]) == {"U1": 90, "U3": 90, "J2": 90}[ref], "Confirm orientation")
             b.writerow(
                 [
                     ref,

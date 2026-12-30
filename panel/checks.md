@@ -11,6 +11,6 @@ Distances from the window edge in mm. The module margin uses the two nominal F.F
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Botaurus-XQ | 0.879 | 0.325 | 0.318 | 0.619 | 50 |
 | Botaurus-OL | 0.575 | 0.475 | 0.318 | 0.314 | 46 |
-| Botaurus-PI | 0.945 | 0.425 | 0.318 | 0.684 | 58 |
+| Botaurus-PI | 0.945 | 0.430 | 0.318 | 0.684 | 58 |
 
 These checks cover the design files only. Confirm module fit, ground identity and thermal behaviour on hardware.

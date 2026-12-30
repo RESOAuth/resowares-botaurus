@@ -23,9 +23,9 @@ def net(item):
     return get(item, "net")[1].lstrip("/")
 
 
-def pt(f, p):
+def pt(f, p, key="at"):
     x, y, *angle = get(f, "at")[1:]
-    u, v = get(p, "at")[1:3]
+    u, v = get(p, key)[1:3]
     a = math.radians(-(angle or [0])[0])
     return x + u * math.cos(a) - v * math.sin(a), y + u * math.sin(a) + v * math.cos(a)
 
@@ -109,11 +109,12 @@ for i, line in enumerate(
         "Leave J1 and U2 for hand soldering.",
         "Pre-tin all 18 edge pads of U2.",
         "No paste on the 13 mm ground square.",
+        "Leave C5 and C6 empty.",
         "J2 opens to the right.",
         "Angles are CCW from KiCad zero.",
     )
 ):
-    d.text((w + 153, 1300 + 66 * i), line, fill=teal if i == 0 else ink, font=font(36, i == 0))
+    d.text((w + 153, 1295 + 60 * i), line, fill=teal if i == 0 else ink, font=font(36, i == 0))
 page.save(out / "placement.png")
 colors = dict(
     SCK="#ffce45",
@@ -138,7 +139,7 @@ d = ImageDraw.Draw(page)
 d.text((90, 60), "RESOWares Botaurus-PI    /    Routed tracks", fill=ink, font=font(80))
 d.text(
     (92, 171),
-    "Both layers viewed from above. Pads are shown at their centres. Ground fills and inner power planes are hidden.",
+    "Both layers viewed from above. U2 lands are numbered. Ground fills and inner power planes are hidden.",
     fill=teal,
     font=font(50, False),
 )
@@ -150,10 +151,19 @@ for i, (layer, title) in enumerate(
     x = 90 + i * (w + 92)
     d.text((x, 285), title, fill=ink, font=font(51))
     if i == 0:
+        mask, = [r for r in items(fp["U2"], "fp_rect") if get(r, "layer")[1] == "F.Mask"]
+        x0, y0 = pt(fp["U2"], mask, "start")
+        x1, y1 = pt(fp["U2"], mask, "end")
         q.rectangle(
-            (*xy((119.63, 94)), *xy((132.63, 107))), fill="#375a5c", outline="#89bbb2", width=3
+            (*xy((min(x0,x1), min(y0,y1))), *xy((max(x0,x1), max(y0,y1)))),
+            fill="#375a5c", outline="#89bbb2", width=3
         )
-        q.text(xy((126.13, 100.5)), "GND", anchor="mm", fill="#c4e2d8", font=font(45))
+        q.text(xy(((x0+x1)/2, (y0+y1)/2)), "GND", anchor="mm", fill="#c4e2d8", font=font(45))
+    for zone in items(pcb, "zone"):
+        if get(zone, "layer")[1] == layer and net(zone) in ("PI_5V", "RF_5V"):
+            for filled in items(zone, "filled_polygon"):
+                points = [xy(p[1:]) for p in items(get(filled, "pts"), "xy")]
+                q.polygon(points, fill=colors[net(zone)])
     for t in items(pcb, "segment"):
         if get(t, "layer")[1] != layer:
             continue
@@ -169,6 +179,22 @@ for i, (layer, title) in enumerate(
                 continue
             c = xy(pt(f, pad))
             col = colors.get(net(pad), "#667f89")
+            if f is fp["U2"]:
+                assert abs(get(pad, "at")[3]) % 180 == 90
+                height, width = [v * scale for v in get(pad, "size")[1:3]]
+                radius = min(width, height) * get(pad, "roundrect_rratio")[1]
+                ground = net(pad) == "GND"
+                if ground:
+                    col = "#426778"
+                elif net(pad).startswith("unconnected-"):
+                    col = "#96abb1"
+                q.rounded_rectangle(
+                    (c[0]-width/2, c[1]-height/2, c[0]+width/2, c[1]+height/2),
+                    radius, fill=col, outline="#d4eaf0" if ground else None, width=3,
+                )
+                q.text(c, pad[1], font=font(round(scale*1.06)), anchor="mm",
+                       fill="white" if ground else ink)
+                continue
             size = min(get(pad, "size")[1:3]) * scale * 0.47
             dot(q, c, size, col)
             if str(pad[2]) == "thru_hole":

@@ -23,12 +23,13 @@ with (here / "parts.csv").open() as f:
 allowed_values = {
     "CL21B104KBCNNNC": {"100 nF"},
     "CL32A476KOJNNNE": {"47 uF / 16 V"},
+    "CL32A107MPVNNNE": {"100 uF / 10 V"},
     "SM04B-SRSS-TB(LF)(SN)": {"Qwiic"},
-    "RC0805FR-074K7L": {"4.7k", "4k7"},
-    "RC0805FR-07100KL": {"100k"},
+    "RC0603FR-074K7L": {"4.7k", "4k7"},
+    "RC0603FR-07100KL": {"100k"},
     "TCA9537DGSR": {"TCA9537DGS"},
-    "RC0805FR-073K9L": {"3k9"},
-    "RC0805FR-071KL": {"1k"},
+    "RC0603FR-073K9L": {"3k9"},
+    "RC0603FR-071KL": {"1k"},
     "CAT24C32WI-GT3": {"CAT24C32WI-GT3"},
     "TPS22919DCKR": {"TPS22919DCKR"},
 }
@@ -148,6 +149,19 @@ def audit(key):
         next(p[2] for p in kids(f, "property") if p[1] == "Reference"): f
         for f in kids(b, "footprint")
     }
+    # Confirm the resistor library, body orientation and two stencil lands.
+    resistors = {r: f for r, f in refs.items() if re.fullmatch(r"R\d+", r)}
+    assert len(resistors) == {"XQ": 5, "OL": 3, "PI": 6}[key]
+    for ref, f in resistors.items():
+        assert f[1] == "Botaurus:R_0603_1608Metric", ref
+        assert v(f, "model").endswith("/R_0603_1608Metric.step"), ref
+        lands = {p[1]: p for p in kids(f, "pad")}
+        assert set(lands) == {"1", "2"} and len(kids(f, "pad")) == 2, ref
+        for n, x in (("1", -0.825), ("2", 0.825)):
+            pad = lands[n]
+            assert g(pad, "at")[1:3] == [x, 0] and g(pad, "size")[1:3] == [0.8, 0.95], ref
+            assert ((g(pad, "at")[3:] or [0])[0] - (g(f, "at")[3:] or [0])[0]) % 180 == 0, ref
+            assert {"F.Cu", "F.Mask", "F.Paste"} <= set(g(pad, "layers")[1:]), ref
     pads = [
         (r, p, padshape(f, p))
         for r, f in refs.items()

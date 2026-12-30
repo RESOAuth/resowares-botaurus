@@ -71,7 +71,7 @@ def board(c, holes, placements, radio_paste):
         for part in placements:
             ref = part["Ref"]
             x, y = float(part["PosX"]), float(part["PosY"])
-            w, h = sizes.get(ref, (2, 1.25))
+            w, h = (1.6, .825) if ref.startswith("R") else sizes.get(ref, (2, 1.25))
             if abs(float(part["Rot"])) == 90 and ref in ("R1", "R2", "R3", "R4", "R5", "C3"):
                 w, h = h, w
             panel(c, x-w/2, y-h/2, w, h, TEAL, .2)

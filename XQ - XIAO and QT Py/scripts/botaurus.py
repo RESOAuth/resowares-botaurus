@@ -201,10 +201,10 @@ def check_legend(fab):
         x0, y0, x1, y1 = bounds(front, x, y, 1.8, .8)
         require(abs((x0+x1)/2-3.2)<.005 and abs((y0+y1)/2-target)<.005,
                 "Check alignment of 100K and Qwiic")
-    # R2 copper starts at 12.05 - 1.40/2 = 11.35 mm. Centre the printed address in that gap.
-    a, b, c, d = bounds(front, 5.675, 24.05, 4.5, .75)
-    require(abs(a-(11.35-c))<.005 and abs((b+d)/2-24.05)<.005
-            and min(a,11.35-c)>2.0, "Check EXP address under Qwiic")
+    # R2 copper starts at 12.05 - 0.95/2 = 11.575 mm. Centre the printed address in that gap.
+    a, b, c, d = bounds(front, 5.7875, 24.05, 4.5, .75)
+    require(abs(a-(11.575-c))<.005 and abs((b+d)/2-24.05)<.005
+            and min(a,11.575-c)>2.0, "Check EXP address under Qwiic")
     for y in (22.14,24.62):
         a, _, b, _ = bounds(rear, 20, y, 6.45, 1.23)
         require(abs((a+b)/2-20)<.15 and b-a > 9, "Rear title alignment")
@@ -266,7 +266,7 @@ def check_rear_map(board, pads):
                  r'\(gr_text\s+"([^"]+)"\s+\(at\s+([\d.]+)\s+([\d.]+)[^)]*\)'
                  r'\s+\(layer\s+"F\.SilkS"\)', design)]
     for x,y,title in [(19.825,21.06,"EXP"),(3.2,8.54,"100K"),(3.200,19.219,"Qwiic"),
-                      (5.707,24.110,"TCA9537 0x49"),
+                      (5.820,24.110,"TCA9537 0x49"),
                       (1.65,29.08,"47uF"),(2.614,32.414,"0.1uF"),
                       (33.119,23.62,"RESOWares"),(32.213,26.12,"Botaurus-XQ"),(37.116,28.27,"v0.1")]:
         require((x,y,title) in front, f"Check front label {title}")
@@ -532,9 +532,9 @@ def plot(work, fab, pins):
         require({p for p, row in pads.items() if row[0] == net} == wanted, "Check " + net)
     # Reject any front SMT land that intrudes into the host envelope.
     # USB at top. Use a 19.2 x 21 mm rectangle, wider than the socket body.
-    half = {"J5":(.9,.6), "R1":(.70,.5125), "R2":(.70,.5125), "R3":(.70,.5125),
+    half = {"J5":(.9,.6), "R1":(.475,.40), "R2":(.475,.40), "R3":(.475,.40),
             "C1":(.50,.725), "C2":(.575,1.35), "C3":(.725,.50), "U3":(.135,.725),
-            "R4":(.70,.5125), "R5":(.70,.5125), "U2":(1.5,.8)}
+            "R4":(.475,.40), "R5":(.475,.40), "U2":(1.5,.8)}
     for pin, (_,x,y) in pads.items():
         part = pin.split(".")[0]
         if part in half:
@@ -551,7 +551,7 @@ def plot(work, fab, pins):
             "Check expander bypass placement")
     for num, net in enumerate(("GND","3V3","SDA","SCL"),1):
         require(pads[f"J5.{num}"] == (net,5.2,57.5-num), "Check Qwiic order and orientation")
-    require(pads["R1.1"]==("3V3",5.5,59.5875) and pads["R1.2"]==("NSS",5.5,61.4125),
+    require(pads["R1.1"]==("3V3",5.5,59.675) and pads["R1.2"]==("NSS",5.5,61.325),
             "Check rotated R1 pull-up")
     require(all(pads["J5.MP"+i][0] == "GND" for i in "12"), "Check J5 locking tabs")
     pth = {pin: val for pin, val in pads.items() if pin.startswith(("U1.","J1.","J2.","J3.","J4."))}

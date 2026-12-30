@@ -6,13 +6,15 @@
 
 ## Three PI passes
 
-1. **Interface, power and fit.** Kept U1, a CAT24C32 at 0x50. ID_SD and ID_SC have dedicated 3.9 kΩ pull-ups. TP1 controls write protection with a 1 kΩ pull-up. Qwiic uses BCM2 and BCM3 with the Pi’s existing pulls. SPI0, IRQ, BUSY and RESET use Pi pins directly. GPIO17 controls U3, so PI needs no expander. CE stays on the radio’s internal bias with access at TP2. Four 2.75 mm holes match the 58 × 49 mm pattern. At nominal 16 mm spacing the simplified [fit check](../PI%20-%20Raspberry%20Pi/verification/fit.txt) gives the plug exit volume 1.70 mm vertical clearance.
-2. **Routing and return paths.** SCK shortened from 54.20 to 53.84 mm and stays entirely above L2 ground. Moving BUSY to cross layers near J1 avoids the L3 split. BUSY increased from 37.22 to 44.22 mm and NSS from 53.99 to 57.05 mm. Short rear SPI sections use the contiguous L3 3.3 V region. The switched rail now widens to 1.15 mm near U2. The ground margin beyond the square increased from 0.343 to 0.684 mm. Rotating R6 eliminated one 3.3 V via. See the [signal checks](../PI%20-%20Raspberry%20Pi/verification/geometry.txt).
+1. **Interface, power and fit.** Kept U1, a CAT24C32 at 0x50. ID_SD and ID_SC have dedicated 3.9 kΩ pull-ups. TP1 controls write protection with a 1 kΩ pull-up. Qwiic uses BCM2 and BCM3 with the Pi’s existing pulls. SPI0, IRQ, BUSY and RESET use Pi pins directly. GPIO5 on physical pin 29 controls U3, so PI needs no expander. CE stays on the radio’s internal bias with access at TP2. Four 2.75 mm holes match the 58 × 49 mm pattern. At nominal 16 mm spacing the simplified [fit check](../PI%20-%20Raspberry%20Pi/verification/fit.txt) gives the plug exit volume 1.64 mm clearance after staggering the Qwiic socket and ID EEPROM. Their modelled separation is 5.53 mm.
+2. **Routing and return paths.** U2 and its thermal opening moved down 2 mm. SCK runs 56.80 mm over L2 ground. BUSY changes layers near J1 to avoid the L3 split. BUSY measures 44.33 mm and NSS measures 59.16 mm. Short rear SPI sections use the contiguous L3 3.3 V region. The 1.15 mm switched feed routes above C6 and through the bank to U2. The ground margin beyond the square increased from 0.343 to 0.684 mm. U1 faces the GPIO header. The two 3.9 kΩ pull-ups share a 3.3 V via midway between their supply pads. R6 sits beside C4 on the same local supply feed as the capacitor. Both ID traces stay on L1. Qwiic SDA and SCL run on L4 over 3.3 V copper, with one via each at the socket. The L3 5 V feed passes to the right of both GPIO pins. See the [signal checks](../PI%20-%20Raspberry%20Pi/verification/geometry.txt).
 3. **Manufacturing and verification.** Moved drills away from lettering and thickened the IC markings. Checked full trace widths on PI against adjacent plane fills outside the corresponding pin or via clearances. Corrected a small overlap at BUSY. Checked paste, switch and EEPROM orientation, ID isolation, radio pin map and the [assembly package](../PI%20-%20Raspberry%20Pi/manufacturing/packages/RESOWares_Botaurus_PI_0.1_SMD.zip). The 14-row design export includes the radio. The factory file has 13 rows.
 
 The [HAT+ specification](https://datasheets.raspberrypi.com/hat/hat_plus_specification.pdf) requires compatibility with 5 V present and 3.3 V absent and specifies the ID bus. Appendix A lists a Device Tree record. The [template](../PI%20-%20Raspberry%20Pi/firmware/id.txt) requests the [stock spi0-1cs overlay](https://github.com/raspberrypi/linux/blob/rpi-6.12.y/arch/arm/boot/dts/overlays/spi0-1cs-overlay.dts) for CE0 on GPIO8. It disables the second SPI0 device. Check the target OS before programming. Two 91-byte test images decoded and rebuilt identically with distinct UUIDs. Program each assembled board separately. Application software handles the radio controls and Qwiic needs I²C1 enabled.
 
-Why keep the switch and bias parts? The [TPS22919](https://www.ti.com/lit/ds/symlink/tps22919.pdf) disconnects the radio supply on loss of enable and discharges its output. R2 and R3 give ON a defined state. R1 holds NSS high at boot. C3 supplies the switch input, C2 the output. Only C2 benefits from controlled turn-on. The 1.5 A continuous switch rating does not guarantee the host supply can sustain TX. See [PI bring-up](../PI%20-%20Raspberry%20Pi/README.md) for the power sequence and checks.
+Why keep the switch and bias parts? The [TPS22919](https://www.ti.com/lit/ds/symlink/tps22919.pdf) disconnects the radio supply on loss of enable and discharges its output. R2 and R3 give ON a defined state. R1 holds NSS high at boot. Four vias in an L feed U3 pin 1 and the 47 µF input capacitor C3 through a shared copper fill. All other vias clear the L3 5 V region. The switch controls the ramp to C2 (100 µF). C5 and C6 are optional parallel pads with no paste or placements. The 1.5 A continuous switch rating does not guarantee the host supply can sustain TX. See [PI bring-up](../PI%20-%20Raspberry%20Pi/README.md) for the power sequence and checks.
+
+The [marked PI prototype](../PI%20-%20Raspberry%20Pi/README.md#appearance) needs a physical HAT+ check before product release. The four-layer Gerber files are available in the [offline copper viewer](../PI%20-%20Raspberry%20Pi/docs/routing/Copper.html).
 
 ## Three family passes
 
@@ -28,29 +30,30 @@ Dimensions in mm. Track is the narrowest routed segment. Clearance is the config
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | XQ | 0.220 | 0.200 | 0.230 | 0.128 | 0.295 | 51 | 10 | 50 |
 | OL | 0.230 | 0.200 | 0.230 | 0.128 | 0.330 | 60 | 8 | 46 |
-| PI | 0.220 | 0.200 | 0.300 | 0.198 | 0.435 | 84 | 13 | 58 |
+| PI | 0.220 | 0.200 | 0.300 | 0.198 | 0.370 | 82 | 13 | 58 |
 
 - **Copper.** The 6/6 mil target is 0.1524 mm. All three use at least 0.22 mm tracks and a 0.20 mm clearance rule. The 0.65/0.30 mm vias give a nominal 0.175 mm annulus. Ask for both sides tented. Confirm 1.60 mm FR-4, 35/18/18/35 µm copper, ENIG, black mask and white legend against the [PCBWay process table](https://www.pcbway.com/capabilities.html).
-- **Mask and print.** PCBWay lists a 4.5 mil (0.1143 mm) black mask bridge for this copper class. U3 on XQ and OL has only about 0.014 mm margin. Confirm separate openings with no automatic enlargement that eliminates the web. Board text meets the [0.15 mm stroke and 0.8 mm height guidance](https://www.pcbway.com/helpcenter/design_instruction/How_to_make_my_silkscreen_clear_and_beautiful_on_PCB__.html). Check small graphics in the CAM proof.
+- **Mask and print.** PCBWay lists a 4.5 mil (0.1143 mm) black mask bridge for this copper class. U3 on XQ and OL has only about 0.014 mm margin. Confirm separate openings with no automatic enlargement that eliminates the web. Board text meets the [0.15 mm stroke and 0.8 mm height guidance](https://www.pcbway.com/helpcenter/design_instruction/How_to_make_my_silkscreen_clear_and_beautiful_on_PCB__.html). Check small graphics in the CAM proof. Four XQ via locations intended for tenting overlap the rear title and instruction lettering. Check that the text remains legible after CAM processing.
 - **Assembly.** Use the board-specific BOM and Placement.csv in each package per [PCBWay’s assembly requirements](https://www.pcbway.com/assembly-file-requirements.html). Confirm the 18 U2 edge pads are printed and reflowed empty for later hand soldering, including the two isolated antenna lands. Keep the 13 × 13 mm ground square free of paste, solder and adhesive. Check the real module’s underside and gap before selecting a thermal interface. Leave hosts, radio, headers and fasteners off the SMT order.
 
 ## Procurement
 
-The ten candidates below had distributor listings at review. These are sourcing references. Request a [PCBWay sourcing quote](https://www.pcbway.com/pcb_prototype/Electronic_Components.html) to confirm current stock, lead time, packaging, attrition and allowed substitutions. The counts exclude spares, host boards, radio, sockets, headers and mounting hardware. For PI the four extra SMT types are U1, U3, the 3.9 kΩ pair and the 1 kΩ resistor. Check the effective 47 µF capacitance at 5 V and the connector’s side-entry orientation.
+The eleven candidates below had distributor listings at review. These are sourcing references. Request a [PCBWay sourcing quote](https://www.pcbway.com/pcb_prototype/Electronic_Components.html) to confirm current stock, lead time, packaging, attrition and allowed substitutions. The counts exclude spares, host boards, radio, sockets, headers and mounting hardware. For PI the five extra SMT types are U1, U3, C2, the 3.9 kΩ pair and the 1 kΩ resistor. Check effective bulk capacitance at 5 V and the connector’s side-entry orientation.
 
 | Part | Manufacturer part number | China distributor | XQ | OL | PI | Three of each |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
 | 100 nF 50 V X7R 0805 | Samsung Electro-Mechanics CL21B104KBCNNNC | [C1711](https://www.lcsc.com/product-detail/C1711.html) | 2 | 2 | 2 | 18 |
-| 47 uF 16 V X5R 1210 | Samsung Electro-Mechanics CL32A476KOJNNNE | [C2932477](https://www.lcsc.com/product-detail/C2932477.html) | 1 | 1 | 2 | 12 |
+| 47 uF 16 V X5R 1210 | Samsung Electro-Mechanics CL32A476KOJNNNE | [C2932477](https://www.lcsc.com/product-detail/C2932477.html) | 1 | 1 | 1 | 9 |
+| 100 uF 10 V X5R 1210 | Samsung Electro-Mechanics CL32A107MPVNNNE | [C23742](https://www.lcsc.com/product-detail/C23742.html) | 0 | 0 | 1 | 3 |
 | SH four-pin side entry | JST SM04B-SRSS-TB(LF)(SN) | [C160404](https://www.lcsc.com/product-detail/C160404.html) | 1 | 1 | 1 | 9 |
-| 4.7 kOhm 1% 0805 | Yageo RC0805FR-074K7L | [C60816](https://www.lcsc.com/product-detail/C60816.html) | 3 | 1 | 2 | 18 |
-| 100 kOhm 1% 0805 | Yageo RC0805FR-07100KL | [C96346](https://www.lcsc.com/product-detail/C96346.html) | 2 | 2 | 1 | 15 |
+| 4.7 kOhm 1% 0603 | Yageo RC0603FR-074K7L | [C99782](https://www.lcsc.com/product-detail/C99782.html) | 3 | 1 | 2 | 18 |
+| 100 kOhm 1% 0603 | Yageo RC0603FR-07100KL | [C14675](https://www.lcsc.com/product-detail/C14675.html) | 2 | 2 | 1 | 15 |
 | VSSOP-10 DGS | TI TCA9537DGSR | [C3194597](https://www.lcsc.com/product-detail/C3194597.html) | 1 | 1 | 0 | 6 |
-| 3.9 kOhm 1% 0805 | Yageo RC0805FR-073K9L | [C114221](https://www.lcsc.com/product-detail/chip-resistor-surface-mount_yageo-rc0805fr-073k9l_C114221.html) | 0 | 0 | 2 | 6 |
-| 1 kOhm 1% 0805 | Yageo RC0805FR-071KL | [C95781](https://www.lcsc.com/product-detail/C95781.html) | 0 | 0 | 1 | 3 |
+| 3.9 kOhm 1% 0603 | Yageo RC0603FR-073K9L | [C114616](https://www.lcsc.com/product-detail/C114616.html) | 0 | 0 | 2 | 6 |
+| 1 kOhm 1% 0603 | Yageo RC0603FR-071KL | [C22548](https://www.lcsc.com/product-detail/C22548.html) | 0 | 0 | 1 | 3 |
 | 32 Kbit SOIC-8 | onsemi CAT24C32WI-GT3 | [C81193](https://www.lcsc.com/product-detail/C81193.html) | 0 | 0 | 1 | 3 |
 | SC70-6 DCK | TI TPS22919DCKR | [C2149796](https://www.lcsc.com/product-detail/C2149796.html) | 0 | 0 | 1 | 3 |
-| **Total** | **10 types** | | **10** | **8** | **13** | **93** |
+| **Total** | **11 types** | | **10** | **8** | **13** | **93** |
 
 ## Before committing to a run
 

@@ -8,7 +8,7 @@ J4,1,2.54 mm straight male breakaway strip,1x02,Rear
 J3,1,JST SM04B-SRSS-TB,SH 1 mm,Front
 C1 C3,2,100 nF 16 V X7R,0805,Front
 C2,1,47 uF 16 V X5R,1210,Front
-R1 R3,2,100 kOhm 1%,0805,Front
-R2,1,4.7 kOhm 1%,0805,Front
+R1 R3,2,100 kOhm 1% 0.1 W,0603,Front
+R2,1,4.7 kOhm 1% 0.1 W,0603,Front
 U3,1,TI TCA9537DGSR,VSSOP-10 DGS 0.50 mm pitch,Front
 JP1,0,Normally closed copper link,PCB,Rear

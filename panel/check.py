@@ -18,7 +18,7 @@ sys.path.insert(0, str(root / "XQ - XIAO and QT Py" / "scripts"))
 from planes import children, node, net, value, fills, check
 
 # Centres in the fabrication plots, from the bottom-left origin.
-models = {"XQ": (20.0, 16.0, 50), "OL": (20.0, 18.88, 46), "PI": (21.13, 25.5, 58)}
+models = {"XQ": (20.0, 16.0, 50), "OL": (20.0, 18.88, 46), "PI": (21.13, 23.5, 58)}
 
 
 def run(work, *args):

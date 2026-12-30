@@ -8,9 +8,11 @@ Keep the 13 x 13 mm exposed ground square free of paste and solder.
 
 Fit only the 13 entries in Placement.csv. Coordinates are mm from the
 lower left in front view, with the GPIO header at the top. J2 opens right.
-Check U1 pin 1 lower right, U3 pin 1 upper left, and rotations against
-the assembly drawing and tape. Keep the ID EEPROM blank for per-unit
-programming. No substitutions without review.
+Fit C2 (100 uF) nearest the radio and C3 (47 uF) at the switch input.
+Leave C5 and C6 empty. These two positions have no stencil openings.
+Pin 1 on both U1 and U3 is at the lower left in front view. Check
+rotations against the assembly drawing and tape. Keep the ID EEPROM
+blank for per-unit programming. No substitutions without review.
 
 Confirm reflow of the 18 U2 lands empty for hand soldering later.
 Preserve all 58 stencil openings, including both isolated antenna lands.

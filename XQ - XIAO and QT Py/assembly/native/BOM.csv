@@ -1,11 +1,11 @@
-Designator,Quantity,Value,Package,Process,Specification
-C1,1,100 nF,C_0805_2012Metric,SMT,0805 ceramic X7R 16 V minimum
-C2,1,47 uF / 16 V,C_1210_3225Metric,SMT,1210 ceramic X5R 16 V non-polar - check DC bias at 5 V
-C3,1,100 nF,C_0805_2012Metric,SMT,0805 ceramic X7R 16 V minimum - same as C1
-J5,1,Qwiic,JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal,SMT,JST SM04B-SRSS-TB side-entry 1 mm pitch
-R1,1,100k,R_0805_2012Metric,SMT,0805 1 percent 0.125 W - NSS pull-up beside J1.2
-R2,1,4.7k,R_0805_2012Metric,SMT,0805 1 percent 0.125 W - SDA pull-up to 3V3
-R3,1,4.7k,R_0805_2012Metric,SMT,0805 1 percent 0.125 W - SCL pull-up to 3V3
-R4,1,4.7k,R_0805_2012Metric,SMT,0805 1 percent 0.125 W - expander reset pull-up to 3V3 - same as R2
-R5,1,100k,R_0805_2012Metric,SMT,0805 1 percent 0.125 W - radio RESET pull-up to 3V3 - same as R1
-U3,1,TCA9537DGS,VSSOP-10_DGS_3x3mm_P0.50mm,SMT,TI TCA9537DGSR - fixed 0x49 - pin 1 at triangle on lower left (EXP)
+Designator,Quantity,Value,Package,Process,Specification,Manufacturer,MPN,LCSC
+C1,1,100 nF,C_0805_2012Metric,SMT,0805 ceramic X7R 16 V minimum,Samsung Electro-Mechanics,CL21B104KBCNNNC,C1711
+C2,1,47 uF / 16 V,C_1210_3225Metric,SMT,1210 ceramic X5R 16 V non-polar - check DC bias at 5 V,Samsung Electro-Mechanics,CL32A476KOJNNNE,C2932477
+C3,1,100 nF,C_0805_2012Metric,SMT,0805 ceramic X7R 16 V minimum - same as C1,Samsung Electro-Mechanics,CL21B104KBCNNNC,C1711
+J5,1,Qwiic,JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal,SMT,JST SM04B-SRSS-TB side-entry 1 mm pitch,JST,SM04B-SRSS-TB(LF)(SN),C160404
+R1,1,100k,R_0603_1608Metric,SMT,0603 1 percent 0.1 W - NSS pull-up beside J1.2,Yageo,RC0603FR-07100KL,C14675
+R2,1,4.7k,R_0603_1608Metric,SMT,0603 1 percent 0.1 W - SDA pull-up to 3V3,Yageo,RC0603FR-074K7L,C99782
+R3,1,4.7k,R_0603_1608Metric,SMT,0603 1 percent 0.1 W - SCL pull-up to 3V3,Yageo,RC0603FR-074K7L,C99782
+R4,1,4.7k,R_0603_1608Metric,SMT,0603 1 percent 0.1 W - expander reset pull-up to 3V3 - same as R2,Yageo,RC0603FR-074K7L,C99782
+R5,1,100k,R_0603_1608Metric,SMT,0603 1 percent 0.1 W - radio RESET pull-up to 3V3 - same as R1,Yageo,RC0603FR-07100KL,C14675
+U3,1,TCA9537DGS,VSSOP-10_DGS_3x3mm_P0.50mm,SMT,TI TCA9537DGSR - fixed 0x49 - pin 1 at triangle on lower left (EXP),TI,TCA9537DGSR,C3194597

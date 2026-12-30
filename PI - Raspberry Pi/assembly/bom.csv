@@ -1,14 +1,16 @@
 Reference,Quantity,Part,Package,Location,Inventory,Function
 U1,1,onsemi CAT24C32WI-GT3,SOIC-8 3.9x4.9 mm,Front,Pi only,32 Kbit identification EEPROM at 0x50
-U3,1,TI TPS22919DCKR,SC70-6 DCK,Front,Pi only,GPIO17 controlled 5 V radio supply
-R4 R5,2,3.9 kOhm 1% 0.125 W,0805,Front,Pi only,ID_SD and ID_SC pull-ups
-R6,1,1 kOhm 1% 0.125 W,0805,Front,Pi only,EEPROM write protect
+U3,1,TI TPS22919DCKR,SC70-6 DCK,Front,Pi only,GPIO5 controlled 5 V radio supply
+R4 R5,2,3.9 kOhm 1% 0.1 W,0603,Front,Pi only,ID_SD and ID_SC pull-ups
+R6,1,1 kOhm 1% 0.1 W,0603,Front,Pi only,EEPROM write protect
 J1,1,Tall 2x20 GPIO female socket,2.54 mm plated through holes,Rear,Pi only,Match to 16 mm PCB spacing and 1.05 mm drills
 U2,1,NiceRF LoRa2021F33-2G4,39x21 mm,Front,Shared,Choose band and confirm both coax outputs active
 J2,1,JST SM04B-SRSS-TB,SH 1 mm side entry,Front,Shared,Qwiic at 3.3 V
 C1 C4,2,100 nF X7R 16 V minimum,0805,Front,Shared,Radio and ID EEPROM decoupling
-C2 C3,2,47 uF X5R 16 V,1210,Front,Shared,One each on switch output and input
-R1 R2,2,4.7 kOhm 1% 0.125 W,0805,Front,Shared,NSS and switch enable pull-ups
-R3,1,100 kOhm 1% 0.125 W,0805,Front,Shared,Switch enable pull-down
+C2,1,100 uF X5R 10 V,1210,Front,Pi only,Switched radio bulk nearest U2 (Samsung CL32A107MPVNNNE)
+C3,1,47 uF X5R 16 V,1210,Front,Shared,Pi 5 V switch input
+C5 C6,0,100 uF X5R 10 V,1210,Front,DNP,Optional hand-fit on switched radio supply. No paste or placement.
+R1 R2,2,4.7 kOhm 1% 0.1 W,0603,Front,Shared,NSS and switch enable pull-ups
+R3,1,100 kOhm 1% 0.1 W,0603,Front,Shared,Switch enable pull-down
 H1 H2 H3 H4,4,16 mm standoff,M2.5,Mechanical,Pi hardware,Match to J1
 Fasteners,8,Machine screws,M2.5,Mechanical,Pi hardware,Match thread depth of standoffs

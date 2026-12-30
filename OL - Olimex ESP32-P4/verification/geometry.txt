@@ -1,5 +1,5 @@
 File RESOWares-Botaurus-OL.kicad_pcb
-SHA256 25408f303dc30045f8c9344fa177241f82a3510e5942e8d102879986868344a1
+SHA256 11551a0c0fce215a0c73e32211d839b76ede6ee70d04223f240cee4c50f90300
 Reference ESP32-P4-DevKit_Rev_F.kicad_pcb
 SHA256 c55e8206a445bc9fc373da87ebae092b8b2ed21df0858a3e26b682e6c2c64d03
 Matched all 40 EXT1/EXT2 pad centres and four DevKit mounting centres to Rev F.

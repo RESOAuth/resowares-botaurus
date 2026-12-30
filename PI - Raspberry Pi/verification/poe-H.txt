@@ -1,0 +1,10 @@
+Waveshare PoE HAT (H) for Pi 5. Optional two-board CAD check in mm.
+242 vendor solids. Max offset across 4 mounting holes 0.011 and 40 GPIO holes 0.004.
+Minimum upper component clearance to spacer envelopes 1.100.
+Upper spacing   PCB clearance lower bound   J1 clearance   J1 entrance above PoE
+        16.00                      12.987          0.121                    2.54
+        17.00                      13.987          0.630                    3.54
+        17.50                      14.487          1.093                    4.04
+Subtract J1 entrance height from measured exposed pin length to obtain insertion.
+Check actual socket, pin engagement, lower mounting, airflow, cable access and temperatures.
+No male extension pins, screws, solder fillets, host, cooler or case in the vendor collision check.

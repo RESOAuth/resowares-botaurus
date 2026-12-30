@@ -40,7 +40,7 @@
   },
   "routing": {
     "track_segments": 161,
-    "track_length_mm": 616.638,
+    "track_length_mm": 617.034,
     "vias_by_net": {
       "3V3": 3,
       "GND": 40,
@@ -189,5 +189,5 @@
     "QT_Py_ESP32_S3": 17,
     "pullup_ohms": 100000
   },
-  "pcb_sha256": "e5f7d1e8728a5fbed3067d932db4d5abf79ddd8b025670519485a1d0b1188828"
+  "pcb_sha256": "c8326481a156b2af8a39130fa1bb0aa24496d583b946b21ae0b535186e96689b"
 }

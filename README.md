@@ -28,6 +28,8 @@ Use **Qwiic** with a capital Q and lowercase wiic on all Botaurus silkscreens, s
 
 ## Development
 
+All three models use 0603 (1608 metric) resistors rated at 100 mW with 1% tolerance. The 100 nF capacitors use 0805 and the 47 µF and PI-only 100 µF capacitors use 1210. See the [shared parts list](panel/parts.csv).
+
 Each folder contains its own design, libraries, assembly notes and checks. The individual root Make targets still build Botaurus-XQ. Run `make family-check` with KiCad 10, Python, sexpdata and Shapely to check all three designs. See the [shared verification results](panel/checks.md), [nine-board fit study](panel/) and [licence](LICENSE).
 
 Use v0.1 for the first run of each model. Advance the version only for a changed design going to fabrication. Development edits and identical reorders keep the current version.

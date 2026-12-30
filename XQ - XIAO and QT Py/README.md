@@ -52,7 +52,7 @@ The rectangular board covers A to J along both modules. Prewire low jumpers befo
 
 J5 is a side-entry [Qwiic](https://www.sparkfun.com/qwiic) connector. With USB at the top, the cable exits left. From the USB end, pins 1–4 are **GND, 3.3 V, SDA, SCL**. The fitted MCU supplies 3.3 V even when JP1 is cut. Keep accessory current within the regulator's remaining capacity. Do not inject power through J5 or connect a sensor with pull-ups to 5 V.
 
-**R2 and R3 are fitted 4.7 kΩ 0805 resistors** to 3.3 V. The expander works without any accessory pull-ups. Start at 100 kHz. Using [TI’s rise-time formula](https://www.ti.com/lit/an/slva689/slva689.pdf), a single 4.7 kΩ ±1% pull-up per line allows about 248 pF at 100 kHz or 74 pF at 400 kHz at the high end of its tolerance. These are calculated limits. Include all cable, device and board capacitance. Check rise time and sink current with the intended accessories because their pull-ups add in parallel. Reserve 0x49 on this bus.
+**R2 and R3 are fitted 4.7 kΩ 0603 resistors** to 3.3 V. The expander works without any accessory pull-ups. Start at 100 kHz. Using [TI’s rise-time formula](https://www.ti.com/lit/an/slva689/slva689.pdf), a single 4.7 kΩ ±1% pull-up per line allows about 248 pF at 100 kHz or 74 pF at 400 kHz at the high end of its tolerance. These are calculated limits. Include all cable, device and board capacitance. Check rise time and sink current with the intended accessories because their pull-ups add in parallel. Reserve 0x49 on this bus.
 
 [![U3 copper and black solder mask dimensions](docs/routing/U3.png)](docs/routing/U3.svg)
 
@@ -60,7 +60,7 @@ U3 is the **TI TCA9537DGSR** in VSSOP-10. R4 holds its reset input high through 
 
 ![Fitted SMD pull-ups, expander and header ends](docs/renders/pullups.png)
 
-**R1 biases NSS high at boot** above Qwiic. A 100 kΩ 0805 draws about 33 µA at 3.3 V when NSS is held low. Holding RESET low adds about 33 µA through R5. Using 4.7 kΩ here would draw about 702 µA during the [NiceRF CE shutdown sequence](https://www.nicerf.com/pdf/lora2021f33-2g4-2w-high-power-high-speed-multi-band-lr2021-wireless-communication-module-v1.3.pdf#page=6). The larger value is a prototype choice. Verify the high level at the radio during reset, especially with a breadboard attached. Firmware must drive NSS actively during SPI.
+**R1 biases NSS high at boot** above Qwiic. A 100 kΩ 0603 draws about 33 µA at 3.3 V when NSS is held low. Holding RESET low adds about 33 µA through R5. Using 4.7 kΩ here would draw about 702 µA during the [NiceRF CE shutdown sequence](https://www.nicerf.com/pdf/lora2021f33-2g4-2w-high-power-high-speed-multi-band-lr2021-wireless-communication-module-v1.3.pdf#page=6). The larger value is a prototype choice. Verify the high level at the radio during reset, especially with a breadboard attached. Firmware must drive NSS actively during SPI.
 
 [Inspect the socket area with U1 removed](docs/renders/expander.png). Reflow the small parts and pre-tin the radio edge pads together. Hand solder U2 before adding sockets. C3 beside U3 uses the same 100 nF 0805 part as C1. C2 retains the radio's 47 µF bulk capacitance.
 

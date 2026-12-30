@@ -17,7 +17,7 @@ For a later run with U2 populated, keep the same top paste artwork, add the exac
 | Routing rules | 0.20 mm minimum track and clearance, 0.35 mm minimum copper to edge |
 | Header holes | 46 × 1.05 mm for MCU sockets and outer strips |
 | Mounting | 4 × 3.2 mm unplated for M3, 33 × 62 mm centres, 6.5 mm copper clearance diameter |
-| Small components | U3 VSSOP-10 DGS. C1, C3 and R1–R5 in 0805. C2 in 1210. |
+| Small components | U3 VSSOP-10 DGS. R1–R5 in 0603. C1 and C3 in 0805. C2 in 1210. |
 | U3 lands | 0.50 mm pitch, 0.27 × 1.45 mm, 0.23 mm between adjacent copper pads |
 | Vias | 51 × 0.30 mm drill, 0.65 mm pad. 40 ground, two VBUS, four RF_5V, three 3V3, one P3 and one RESET. |
 | Plot coordinates | Millimetres from the lower left on F, USB at the top, Y positive upwards |

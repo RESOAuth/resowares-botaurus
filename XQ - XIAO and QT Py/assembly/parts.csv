@@ -5,13 +5,13 @@ J1,D0 - D6 + P2,1,Header_1x08,bottom,Straight 2.54 mm male 0.64 mm posts toward 
 J2,5V - D7 + P3,1,Header_1x08,bottom,Straight 2.54 mm male 0.64 mm posts toward breadboard - rate for load
 C1,100 nF,1,C_0805_2012Metric,top,0805 ceramic X7R 16 V minimum
 C2,47 uF / 16 V,1,C_1210_3225Metric,top,1210 ceramic X5R 16 V non-polar - check DC bias at 5 V
-R1,100k,1,R_0805_2012Metric,top,0805 1 percent 0.125 W - NSS pull-up beside J1.2
+R1,100k,1,R_0603_1608Metric,top,0603 1 percent 0.1 W - NSS pull-up beside J1.2
 J3,U2 LEFT,1,Header_1x08,bottom,2.54 mm straight male pins down - match installed height of J1 and J2
 J4,U2 RIGHT,1,Header_1x08,bottom,2.54 mm straight male pins down - match installed height of J1 and J2
 J5,Qwiic,1,JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal,top,JST SM04B-SRSS-TB side-entry 1 mm pitch
-R2,4.7k,1,R_0805_2012Metric,top,0805 1 percent 0.125 W - SDA pull-up to 3V3
-R3,4.7k,1,R_0805_2012Metric,top,0805 1 percent 0.125 W - SCL pull-up to 3V3
-R4,4.7k,1,R_0805_2012Metric,top,0805 1 percent 0.125 W - expander reset pull-up to 3V3 - same as R2
-R5,100k,1,R_0805_2012Metric,top,0805 1 percent 0.125 W - radio RESET pull-up to 3V3 - same as R1
+R2,4.7k,1,R_0603_1608Metric,top,0603 1 percent 0.1 W - SDA pull-up to 3V3
+R3,4.7k,1,R_0603_1608Metric,top,0603 1 percent 0.1 W - SCL pull-up to 3V3
+R4,4.7k,1,R_0603_1608Metric,top,0603 1 percent 0.1 W - expander reset pull-up to 3V3 - same as R2
+R5,100k,1,R_0603_1608Metric,top,0603 1 percent 0.1 W - radio RESET pull-up to 3V3 - same as R1
 U3,TCA9537DGS,1,VSSOP-10_DGS_3x3mm_P0.50mm,top,TI TCA9537DGSR - fixed 0x49 - pin 1 at triangle on lower left (EXP)
 C3,100 nF,1,C_0805_2012Metric,top,0805 ceramic X7R 16 V minimum - same as C1

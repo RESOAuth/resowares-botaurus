@@ -131,7 +131,8 @@ def draw(data, dims):
         put(f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" rx="{r}" '
             f'fill="{colour.get(n,"#a4b2c3")}" stroke="#f1ffff" stroke-width=".009"/>')
     # Continue P3 over the R4 shadow, leaving the front pad and its label legible.
-    put('<clipPath id="r4"><rect x="21.9" y="21.45" width="1.4" height="1.025" rx=".22"/></clipPath>')
+    _, _, px, py, pw, ph, pr = next(pad for pad in front["pads"] if pad[1] == "R4.2")
+    put(f'<clipPath id="r4"><rect x="{px-pw/2}" y="{py-ph/2}" width="{pw}" height="{ph}" rx="{pr}"/></clipPath>')
     put('<g clip-path="url(#r4)">')
     for n,x,y,u,v,w in data["layers"][-1]["lines"]:
         if n == "P3":
@@ -153,12 +154,12 @@ def draw(data, dims):
             text(X(x)+5,Y(y),pin+"  "+function,15,"#0a1b26",True,"middle",-90)
         elif p.split(".")[0] in ("R2","R3","R4","R5","C3"):
             if n == "EXP_RST":
-                text(X(x-.12),Y(y-.09),"EXP RST",15,"#0a1b26",True,"middle")
+                text(X(x),Y(y-.055),"EXP RST",13,"#0a1b26",True,"middle")
             else:
-                text(X(x),Y(y)+6,n,17,"#0a1b26",True,"middle")
-    for x,y,name,value in [(12.05,22.10,"R2","4K7"),(14.15,22.10,"R3","4K7"),
-                           (16.6,22.10,"C3","100 nF"),(22.6,21.9625,"R4","4K7"),
-                           (22.6,27.55,"R5","100K")]:
+                text(X(x),Y(y)+5,n,15,"#0a1b26",True,"middle")
+    for x,y,name,value in [(12.05,22.225,"R2","4K7"),(14.15,22.225,"R3","4K7"),
+                           (16.6,22.10,"C3","100 nF"),(22.6,22.05,"R4","4K7"),
+                           (22.6,27.4625,"R5","100K")]:
         ty = {"R4":21.05, "R5":28.87}.get(name,26.49)
         text(X(x),Y(ty),name+"  "+value,19,paper,True,"middle")
     text(X(19.825),Y(21.26),"U3",24,paper,True,"middle")
