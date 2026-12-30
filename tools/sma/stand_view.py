@@ -1,6 +1,6 @@
 """Orthographic KiCad view of the XQ bare-post mounting study. Requires straight.py first."""
 from views import *
-from generate import g,ref
+from boardio import g,ref
 def scene(model):
     src=sources['XQ']
     b=sx.loads(src.read_text().replace('(color "Black")','(color "#092229F9")'))

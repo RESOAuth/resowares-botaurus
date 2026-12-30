@@ -3,7 +3,7 @@ import os,sys
 from pathlib import Path
 from math import hypot
 root=Path(os.environ.get('R',Path(__file__).resolve().parents[2]))
-pi=next(root.glob('PI - *'))/'options'/'SMA'
+pi=next(root.glob('PI - *'))/'docs'/'sma'
 sys.path.insert(0,str(pi))
 # Load just the component definition section. No writes to the original PI project.
 src=(pi/'assembly.py').read_text().split("make_edge(component['edge'])")[0]

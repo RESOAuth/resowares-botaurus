@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 import planes
 from collections import Counter
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
@@ -36,31 +36,6 @@ def cli(work, *args):
                 detail = report.read_text()
         raise SystemExit(f"{process.args} failed\n{process.stdout}\n{process.stderr}\n{detail}")
     return process.stdout.strip()
-
-
-def previews(work, dest):
-    # Keep solder paste out of the illustrations. Source footprints are unchanged.
-    src = (work / PCB).read_text().replace(' "F.Mask" "F.Paste")', ' "F.Mask")')
-    src = src.replace('(color "Black")', '(color "#092229F9")')
-    for label, side in [("bare-modules", "top"), ("bare-headers", "bottom"),
-                        ("modules", "top"), ("headers", "bottom"), ("assembly", "top"), ("qtpy", "top"),
-                        ("expander", "top")]:
-        bare = label.startswith("bare")
-        board = work / (label + ".kicad_pcb")
-        board.write_text(re.sub(r'\(model ".*?\n\t\t\)', '', src, flags=re.S) if bare else src)
-        if label == "qtpy":
-            board.write_text(src.replace("XIAO-socketed.step", "QTPy-S3-socketed.step"))
-        if label == "expander":
-            # Remove only the plug-in module to show the SMT parts between the sockets.
-            board.write_text(re.sub(r'\(model "[^"]*XIAO-socketed.step".*?\n\t\t\)', '', src, flags=re.S))
-        w, h, zoom, extra = 1436, 2048, ".90", []
-        if label == "assembly":
-            w, h, zoom = 2090, 1960, ".785"
-            extra = ["--rotate", "-13,15,-26", "--perspective"]
-        cli(work, "pcb", "render", "--side", side, "--use-board-stackup-colors",
-            "--quality", "basic", "--background", "transparent", "--zoom", zoom,
-            "-w", str(w), "-h", str(h), "--light-camera", ".11", "--light-top", ".40",
-            "--light-bottom", ".40", "--light-side", ".28", *extra, "-o", dest / (label + ".png"), board)
 
 
 def rules(work, checks):
@@ -122,7 +97,7 @@ def check_legend(fab):
             if m := re.fullmatch(r"D(\d+)\*",line):
                 pen = pens.get(int(m[1]))
             if m := re.fullmatch(r"X(-?\d+)Y(-?\d+)D0([12])\*",line):
-                x,y = int(m[1])/1e6,69-int(m[2])/1e6
+                x,y = int(m[1])/1e6,88.5-int(m[2])/1e6
                 if pen and m[3] == "1":
                     yield (min(px,x)-pen/2, min(py,y)-pen/2, max(px,x)+pen/2, max(py,y)+pen/2, pen)
                 px,py = x,y
@@ -151,7 +126,7 @@ def check_legend(fab):
     def fills(ext):
         silk = next(fab.glob("*." + ext)).read_text()
         for region in re.findall(r"G36\*(.*?)G37\*", silk, re.S):
-            yield [(int(x)/1e6, 69-int(y)/1e6)
+            yield [(int(x)/1e6, 88.5-int(y)/1e6)
                    for x,y in re.findall(r"X(\d+)Y(\d+)D0[12]\*", region)]
     points = [(40-x, y) for contour in fills("gbo") for x,y in contour]
     marks = {}
@@ -164,15 +139,15 @@ def check_legend(fab):
         inner = max(xs) if cx < 20 else min(xs)
         require(abs(abs(inner-20)-8.4) < .01, "Check spacing to rear text")
         marks[name] = [round(max(xs)-min(xs), 2), round(max(ys)-min(ys), 2)]
-    # Fulmar's six WEEE polygons sit on the rear above the lower right M3 hole.
+    # Fulmar's six WEEE polygons sit on the rear between the lower mounting holes.
     weee = [[(40-x, y) for x,y in contour] for contour in fills("gbo")
-            if contour and all(x < 8 and y > 54 for x,y in contour)]
+            if contour and all(17 < x < 23 and y > 61 for x,y in contour)]
     require(len(weee) == 6, "Check all six WEEE shapes, including the lower bar")
     xs, ys = zip(*(point for contour in weee for point in contour))
-    require(abs((min(xs)+max(xs))/2 - 36.5) < .01 and abs(max(xs)-min(xs)-5.24) < .01
-            and abs(min(ys)-55.1) < .01 and abs(max(ys)-61.6) < .01,
-            "Check WEEE alignment above the rear mounting hole")
-    require(any(min(y for x,y in part) > 60.8 and len(part) == 5 for part in weee),
+    require(abs((min(xs)+max(xs))/2 - 20) < .01 and abs(max(xs)-min(xs)-5.084) < .01
+            and abs(min(ys)-61.347) < .01 and abs(max(ys)-67.653) < .01,
+            "Check WEEE alignment between the rear mounting holes")
+    require(any(min(y for x,y in part) > 66.9 and len(part) == 5 for part in weee),
             "Check the bar below the crossed-out bin")
     marks["WEEE"] = [round(max(xs)-min(xs), 2), round(max(ys)-min(ys), 2)]
     # The triangle points towards U3.1 on the lower left of the expander.
@@ -219,9 +194,9 @@ def check_legend(fab):
     require(gap_top > 2.8 and abs(gap_top-gap_bottom) < .01, "Centre the rear inscription")
     require(not any(a[1] < 55 and a[3]-a[1]>15 for a in rear),
             "Remove rear header outline strokes")
-    # Rear rectangle X=8..32, Y=56..68 from the USB edge is reserved for the factory.
-    require(not any(a<32 and b<68 and c>8 and d>56 for a,b,c,d,_ in rear)
-            and not any(8<x<32 and 56<y<68 for x,y in points), "Keep the factory legend area clear")
+    # Rear rectangle X=9..31, Y=56..60 from the USB edge is reserved for the factory.
+    require(not any(a<31 and b<60 and c>9 and d>56 for a,b,c,d,_ in rear)
+            and not any(9<x<31 and 56<y<60 for x,y in points), "Keep the factory legend area clear")
     for i in (1, 2, 4, 5, 6, 7, 8, 9):
         y = 36.0 + 2.04*i
         a, b, c, d = bounds(rear, 20, y, 2.05, .25)
@@ -260,7 +235,7 @@ def check_rear_map(board, pads):
     require(not re.search(r'\(gr_text\s+"EXT(?: P[01])?"',design), "Check the EXP legend")
     expect(20, 22.14, "RESOWares")
     expect(19.941, 24.62, "Botaurus-XQ")
-    require(not any(y > 55.56 for _,y,_ in labels), "Remove text below rear table")
+    require(not any(y > 55.56 and name != "GND" for _,y,name in labels), "Remove text below rear table")
     front = [(round(float(x)-102.7, 3), round(float(y)-65, 3), name)
              for name,x,y in re.findall(
                  r'\(gr_text\s+"([^"]+)"\s+\(at\s+([\d.]+)\s+([\d.]+)[^)]*\)'
@@ -330,7 +305,7 @@ def check_routing(board, pads, drilled):
     by_net = Counter(n for _, _, n in vias)
     require(by_net == {"GND": 40, "RESET": 1, "P3": 1, "VBUS": 2, "RF_5V": 4, "3V3": 3} and len(vias) == source.count("(via\n"),
             "Check 40 ground stitches, two expander vias and nine supply vias")
-    xy = Counter((round(float(x)-102.7, 3), round(134-float(y), 3)) for x, y, _ in vias)
+    xy = Counter((round(float(x)-102.7, 3), round(153.5-float(y), 3)) for x, y, _ in vias)
     require(xy == Counter((x, y) for x, y, d in drilled if d == .30), "Check 0.30 mm via drill positions")
     guards = {(round(float(x)-102.7, 3), round(float(y)-65, 3)) for x,y,n in vias if n == "GND"}
     require({(33,14), (34.84,14), (36.6,14), (36.6,17), (36.5,54.25), (36.60, 36.83), (36.60, 46.73)} <= guards, "Check SCK ground strip")
@@ -360,9 +335,9 @@ def check_routing(board, pads, drilled):
     require(rail, "Check 2.34 mm from the inner edge of the bridge to the 5 V trunk")
     require(all(abs(float(x)-122.7) >= .625 or float(y) >= 69.325 for x,y,_ in vias),
             "Via in JP1 cut path")
-    require(pads["C1.1"] == ("RF_5V", 6.75, 36.5856) and pads["C2.1"] == ("RF_5V", 6.75, 39.92)
+    require(pads["C1.1"] == ("RF_5V", 6.75, 56.0856) and pads["C2.1"] == ("RF_5V", 6.75, 59.42)
             and pads["J3.1"][1] == 6.03, "Check the aligned supply lands and header offset")
-    require(pads["C1.2"] == ("GND",4.85,36.5856) and pads["C2.2"] == ("GND",3.8,39.92),
+    require(pads["C1.2"] == ("GND",4.85,56.0856) and pads["C2.2"] == ("GND",3.8,59.42),
             "Check radio capacitor returns")
     require({(4.50,31.08),(4.50,34.50),(3.80,27.08),(15.43,24),(12.85,32.414)} <= guards
             and (3.08,32.414) not in guards, "Check the radio and expander ground vias")
@@ -380,7 +355,7 @@ def check_routing(board, pads, drilled):
                 and float(y)==float(v)==97.4144 for x,y,u,v,_,face,n in segments), "Check U2 VCC feed")
     edges = {}
     def point(x, y):
-        return round(float(x)-102.7, 6), round(134-float(y), 6)
+        return round(float(x)-102.7, 6), round(153.5-float(y), 6)
     for x, y, u, v, width, face, name in segments:
         if name in ("SCK", "MISO", "MOSI", "CE", "P2", "SCL", "SDA"):
             require(face == "F", f"{name} should stay on the front")
@@ -439,22 +414,26 @@ def plot(work, fab, pins):
     profile = next(fab.glob("*.gm1")).read_text()
     xy = re.findall(r"X(-?\d+)Y(-?\d+)", profile)
     bounds = [(min(v), max(v)) for v in (list(map(int, a)) for a in zip(*xy))]
-    require(bounds == [(0, 40000000), (0, 69000000)], "Profile or plot origin changed")
+    require(bounds == [(0, 40000000), (0, 88500000)], "Profile or plot origin changed")
     top = next(fab.glob("*.gtl"))
     pads = copper(top)
     back = copper(next(fab.glob("*.gbl")))
     require(not any(p.startswith("JP1.") for p in pads), "JP1 should be on the rear")
     pads.update({p: row for p, row in back.items() if p.startswith("JP1.")})
+    for layer in (pads, back):
+        for p in list(layer):
+            if p.startswith("MP"):
+                require(layer.pop(p)[0] == "GND", "Check breakaway contact net")
     require({p: row[0] for p, row in pads.items()} == pins, "Gerber pin nets differ from schematic")
     rear = next(fab.glob("*.gbl")).read_text()
     link = re.findall(r"%TO.C,JP1\*%\s+G36\*(.*?)G37\*", rear, re.S)
     require(len(link) == 1 and "%TO.C,JP1*%" not in top.read_text(), "JP1 bridge must be on B only")
     corners = {(int(x), int(y)) for x, y in re.findall(r"X(\d+)Y(\d+)D0[12]\*", link[0])}
-    require(corners == {(x, y) for x in (19460000, 20540000) for y in (67340000, 67960000)},
+    require(corners == {(x, y) for x in (19460000, 20540000) for y in (86840000, 87460000)},
             "Unexpected 0.62 mm rear bridge geometry")
     # Check all four copper plots at the centre of the JP1 cut.
     for copper_file in (top, next(fab.glob("*.g1")), next(fab.glob("*.g2")), next(fab.glob("*.gbl"))):
-        limit = 65000000 if copper_file.suffix in (".g1", ".g2") else 64200000
+        limit = 84500000 if copper_file.suffix in (".g1", ".g2") else 83700000
         for region in re.findall(r"G36\*(.*?)G37\*", copper_file.read_text(), re.S):
             if copper_file.suffix == ".gbl" and region == link[0]:
                 continue
@@ -470,27 +449,27 @@ def plot(work, fab, pins):
             for (x, y), (u, v) in zip(points, points[1:] + points[:1]):
                 if min(x, u) <= 20000000 < max(x, u):
                     y_hit = round(y + (v-y)*(20000000-x)/(u-x))
-                    if 66600000 < y_hit < 68600000:
+                    if 86100000 < y_hit < 88100000:
                         hits.append(y_hit)
         return sorted(hits)
-    require(window_edges("*.gbs") == [67250000, 68050000] and window_edges("*.gts") == [],
+    require(window_edges("*.gbs") == [86750000, 87550000] and window_edges("*.gts") == [],
             "Check the rear mask opening at the JP1 bridge")
     # F.Mask exposes an exact square in the ground pour without adding a paste land.
     mask = next(fab.glob("*.gts")).read_text()
     regions = re.findall(r"G36\*(.*?)G37\*", mask, re.S)
     openings = [planes.Polygon([(int(x)/1e6, int(y)/1e6)
                   for x,y in re.findall(r"X(\d+)Y(\d+)D0[12]\*", r)]) for r in regions]
-    require(sum(p.equals(planes.box(13.5, 9.5, 26.5, 22.5)) for p in openings) == 1,
+    require(sum(p.equals(planes.box(13.5, 29, 26.5, 42)) for p in openings) == 1,
             "Expected the 13 mm U2 ground opening on F.Mask")
     # Independent expectations in the view looking at the radio, USB uppermost.
     for i in range(7):
-        y = round(66.46 - 2.54*i, 2)
+        y = round(85.96 - 2.54*i, 2)
         for pin, x in [(f"J1.{i+1}", 8.57), (f"J2.{i+1}", 31.43),
                        (f"U1.{i+1}", 12.38), (f"U1.{14-i}", 27.62)]:
             require(pads[pin][1:] == (x, y), f"Check USB orientation and spacing of {pin}")
     for i in range(1, 19):
         x, y = ((9.5, 5-i) if i <= 9 else (30.5, i-14))
-        require(pads[f"U2.{i}"][1:] == (x, round(20.87 + 3.9289*y, 5)), f"Radio land {i} changed")
+        require(pads[f"U2.{i}"][1:] == (x, round(40.37 + 3.9289*y, 5)), f"Radio land {i} changed")
     # Model both banks on a standard A-E / F-J board. No two pins may
     # share a five-hole contact. Count the first occupied position as 1.
     contacts = set()
@@ -499,7 +478,7 @@ def plot(work, fab, pins):
         index = "ABCDE..FGHIJ".index(col)
         for i in range(count):
             pin = f"{ref}.{i+1}"
-            want = (round(6.03+2.54*index, 2), round(69-2.54*(start+i), 2))
+            want = (round(6.03+2.54*index, 2), round(88.5-2.54*(start+i), 2))
             require(pads[pin][1:] == want, f"Check breadboard grid of {pin}")
             bank = (index > 4, start+i)
             require(bank not in contacts, f"Shared terminal strip at {pin}")
@@ -508,7 +487,7 @@ def plot(work, fab, pins):
     for i in range(8):
         for ref, land in [("J3", i+1), ("J4", 18-i)]:
             require(pads[f"{ref}.{i+1}"][0] == pads[f"U2.{land}"][0], f"Check U2 land {land}")
-    require(pads["JP1.1"] == ("VBUS", 21, 67.65) and pads["JP1.2"] == ("RF_5V", 19, 67.65),
+    require(pads["JP1.1"] == ("VBUS", 21, 87.15) and pads["JP1.2"] == ("RF_5V", 19, 87.15),
             "Check JP1 placement and direction")
     for name, nodes in [("VBUS", {"U1.14", "JP1.1"}),
                         ("RF_5V", {"J2.1", "J3.1", "JP1.2", "U2.1", "C1.1", "C2.1"})]:
@@ -516,9 +495,10 @@ def plot(work, fab, pins):
     drilled = holes(fab / (NAME + "-PTH.drl"))
     nonplated = fab / (NAME + "-NPTH.drl")
     mounts = holes(nonplated)
-    require("NonPlated" in nonplated.read_text() and len(mounts) == 4 and
-            set(mounts) == {(x, y, 3.2) for x in (3.5, 36.5) for y in (3.5, 65.5)},
-            "Check the four M3 mounting holes and 33 x 62 mm pattern")
+    require("NonPlated" in nonplated.read_text() and len(mounts) == 13 and
+            {hit for hit in mounts if hit[2] == 3.2} == {(x, y, 3.2) for x in (3.5, 36.5) for y in (26.7, 85)} and (20, 8.25, 2.75) in mounts and
+            sum(d == .55 for x, y, d in mounts) == 8,
+            "Check the four M3 mounting holes and 33 x 58.3 mm pattern")
     for net, wanted in {
         "SDA": {"J5.3","J1.5","U1.5","R2.2","U3.9"},
         "SCL": {"J5.4","J1.6","U1.6","R3.2","U3.8"},
@@ -539,26 +519,27 @@ def plot(work, fab, pins):
         part = pin.split(".")[0]
         if part in half:
             dx,dy = half[part]
-            require(x+dx<=10.4 or x-dx>=29.6 or 69-y-dy>=21.0, "SMT land below MCU at "+pin)
+            require(x+dx<=10.4 or x-dx>=29.6 or 88.5-y-dy>=21.0, "SMT land below MCU at "+pin)
             if part in ("C3","U3","R2","R3","R4","R5"):
-                require(21.0 < 69-y-dy and 69-y+dy < 28.38, "Check inter-module spacing for "+pin)
+                require(21.0 < 88.5-y-dy and 88.5-y+dy < 28.38, "Check inter-module spacing for "+pin)
     # DGS top view rotated counterclockwise. Pin 1 is at bottom left.
     for i, name in enumerate(["CE","RESET","P2","P3","GND","EXP_RST",
                               "unconnected-(U3-~{INT}-Pad7)","SCL","SDA","3V3"]):
         x = round(18.825 + .50*min(i,9-i), 3)
-        require(pads[f"U3.{i+1}"] == (name,x,42.0 if i<5 else 46.4), "Check U3 pinout and pitch")
+        require(pads[f"U3.{i+1}"] == (name,x,61.5 if i<5 else 65.9), "Check U3 pinout and pitch")
     require(pads["C3.2"][0]=="GND" and math.dist(pads["C3.1"][1:],pads["U3.10"][1:])<2.6,
             "Check expander bypass placement")
     for num, net in enumerate(("GND","3V3","SDA","SCL"),1):
-        require(pads[f"J5.{num}"] == (net,5.2,57.5-num), "Check Qwiic order and orientation")
-    require(pads["R1.1"]==("3V3",5.5,59.675) and pads["R1.2"]==("NSS",5.5,61.325),
+        require(pads[f"J5.{num}"] == (net,5.2,77-num), "Check Qwiic order and orientation")
+    require(pads["R1.1"]==("3V3",5.5,79.175) and pads["R1.2"]==("NSS",5.5,80.825),
             "Check rotated R1 pull-up")
     require(all(pads["J5.MP"+i][0] == "GND" for i in "12"), "Check J5 locking tabs")
     pth = {pin: val for pin, val in pads.items() if pin.startswith(("U1.","J1.","J2.","J3.","J4."))}
     require(back == {p: row for p, row in pads.items() if p in pth or p.startswith("JP1.")}, "Through pads differ across layers")
     hits = Counter((x, y, size) for x, y, size in drilled if size != .3)
     sizes = {"U1": 1.05, "J1": 1.05, "J2": 1.05, "J3": 1.05, "J4": 1.05}
-    require(hits == Counter((x, y, sizes[p.split(".")[0]]) for p, (_, x, y) in pth.items()),
+    contacts = Counter((x, y, 1.05) for x in (2.22, 7.3, 32.7, 37.78) for y in (21.75, 13.96))
+    require(hits == contacts + Counter((x, y, sizes[p.split(".")[0]]) for p, (_, x, y) in pth.items()),
             "Check plated drills against header and component lands")
     paste = next(fab.glob("*.gtp")).read_text()
     apertures = Counter((int(x)/1e6, int(y)/1e6) for x,y in re.findall(r"X(\d+)Y(\d+)D03\*",paste))
@@ -593,7 +574,7 @@ def parts(work, dest):
     for ref, row in spec.items():
         require(row["Quantity"] == "1", "Check population of " + ref)
         require(bom[ref]["Value"] == pos[ref]["Val"] == row["Value"] and
-                bom[ref]["Footprint"] == "Botaurus:" + row["Package"] and
+                bom[ref]["Footprint"] == ("SMA:" if ref == "U2" else "Botaurus:") + row["Package"] and
                 pos[ref]["Package"] == row["Package"] and pos[ref]["Side"] == row["Side"],
                 "Check side, part or footprint of " + ref)
     require(all(pos[r]["Package"]=="Header_1x08" for r in ("J1","J2","J3","J4")), "Match outer strips")
@@ -601,11 +582,11 @@ def parts(work, dest):
         require(pos[ref]["Side"]=="top" and pos[ref]["Val"]==value, "Check SMT population of " + ref)
     require(pos["C1"]["Val"]==pos["C3"]["Val"] and pos["C1"]["Package"]==pos["C3"]["Package"],
             "Use the same bypass capacitor")
-    for ref, expected in [("R1",(5.5,60.5,90)), ("J5",(3.2,55,-90)), ("U3",(19.825,44.2,90)), ("C1", (5.80,36.5856,180)), ("C2", (5.275,39.92,180))]:
+    for ref, expected in [("R1",(5.5,80,90)), ("J5",(3.2,74.5,-90)), ("U3",(19.825,63.7,90)), ("C1", (5.80,56.0856,180)), ("C2", (5.275,59.42,180))]:
         require(tuple(float(pos[ref][k]) for k in ("PosX","PosY","Rot")) == expected,
                 "Check placement for " + ref)
     require((float(pos["U2"]["PosX"]), float(pos["U2"]["PosY"]), float(pos["U2"]["Rot"])) ==
-            (20, 20.87, 0), "Check module orientation and centroid")
+            (20, 40.37, 0), "Check module orientation and centroid")
 
 
 def check_open_link(work, checks):
@@ -633,19 +614,15 @@ def check_open_link(work, checks):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["check", "previews", "review"])
-    action = parser.parse_args().action
+    parser.add_argument("action", choices=["check"])
+    parser.parse_args()
     BUILD.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=BUILD) as tmp:
         work = Path(tmp) / "design"
         shutil.copytree(ROOT / "design", work, ignore=shutil.ignore_patterns(".history", "*.kicad_prl", "*.lck", "*-backups"))
-        checks, fab, assy, images = [Path(tmp)/s for s in ("verification", "manufacturing", "assembly", "previews")]
-        for folder in (checks, fab, assy, images):
+        checks, fab, assy = [Path(tmp)/s for s in ("verification", "manufacturing", "assembly")]
+        for folder in (checks, fab, assy):
             folder.mkdir()
-        if action == "previews":
-            previews(work, images)
-            shutil.copytree(images, BUILD / images.name, dirs_exist_ok=True)
-            return
         pins = rules(work, checks)
         drilled, pads = plot(work, fab, pins)
         saved = planes.verify(ROOT / "design" / PCB, pads)
@@ -653,12 +630,12 @@ def main():
         require(saved == refilled, "Saved copper does not match the refill checks")
         refilled.update(planes.stack_check(fab))
         parts(work, assy)
-        summary = {"kicad": cli(work, "version"), "board_mm": [40, 69],
+        summary = {"kicad": cli(work, "version"), "board_mm": [40, 88.5],
                    "four_layer_checks": refilled,
                    "routing": check_routing(work / PCB, pads, drilled),
                    "legend": check_legend(fab),
                    "rear_map": check_rear_map(work / PCB, pads),
-                   "mounting": {"npth_mm": 3.2, "count": 4, "centres_mm": [33, 62]},
+                   "mounting": {"npth_mm": 3.2, "count": 4, "centres_mm": [33, 58.3]},
                     "xiao_rows_mm": 22.86, "radio_rows_mm": 27.94,
                    "inner_rows_mm": 15.24, "pitch_mm": 2.54,
                    "breadboard": {"J1": "B1-B8", "J2": "I1-I8", "J3": "A14-A21", "J4": "J14-J21",
@@ -675,28 +652,9 @@ def main():
                    "NSS": {"XIAO_ESP32S3": 2, "QT_Py_ESP32_S3": 17, "pullup_ohms":100000},
                    "pcb_sha256": hashlib.sha256((ROOT / "design" / PCB).read_bytes()).hexdigest()}
         (checks / "checks.json").write_text(json.dumps(summary, indent=2) + "\n")
-        publish = [checks]
-        if action == "review":
-            from guide import guide, overview
-            cli(work, "sch", "export", "pdf", "--exclude-pdf-property-popups", "--exclude-pdf-metadata",
-                "-o", assy / "Schematic.pdf", SCH)
-            previews(work, images)
-            guide(assy / "Assembly.pdf", images, pads, drilled)
-            overview(assy / "Power.pdf", images)
-            layers = sorted(f for f in fab.iterdir() if f.suffix in
-                            {".gtl", ".g1", ".g2", ".gbl", ".gto", ".gbo", ".gts", ".gbs", ".gm1", ".drl"})
-            require(len(layers) == 11, "Check Gerber or drill file set")
-            archive = fab / "RESOWares_Botaurus_XQ_0.1_PCBWay_Fab_REVIEW.zip"
-            with ZipFile(archive, "w", ZIP_DEFLATED) as z:
-                for path in layers:
-                    z.write(path, path.name)
-            with ZipFile(archive) as z:
-                require(z.testzip() is None, "Damaged archive")
-            publish.extend([assy, fab, images])
         # Destructive only inside TemporaryDirectory, after all production plots.
         check_open_link(work, checks)
-        for folder in publish:
-            shutil.copytree(folder, BUILD / folder.name, dirs_exist_ok=True)
+        shutil.copytree(checks, BUILD / "verification", dirs_exist_ok=True)
         print("Passed ERC, DRC, parity, L2 / L3 reference coverage, four copper X2 layers, copper net and footprint checks, header fit, plated drills, M3 mounting holes, Qwiic, U3 pinout and SMD pull-ups, legend spacing, rear pin map, routing and via counts, DNP, paste, BOM, rear link and cut simulation.")
 
 

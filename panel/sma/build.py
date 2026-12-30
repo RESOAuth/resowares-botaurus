@@ -19,7 +19,7 @@ import sexpdata as sx
 from shapely import LineString, box
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCES = {k: next(ROOT.glob(k + " - */options/SMA/*.kicad_pcb")) for k in ("OL", "XQ", "PI")}
+SOURCES = {k: next(ROOT.glob(k + " - */design/*.kicad_pcb")) for k in ("OL", "XQ", "PI")}
 SIZE = {"OL": (154.62, 40), "XQ": (88.5, 40), "PI": (83.5, 56)}
 LANDS = {"OL": [40, 94, 138], "XQ": [36, 65], "PI": [34, 61]}
 GAP = 2

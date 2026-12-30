@@ -36,14 +36,14 @@ Each 3.30 × 1.60 mm carrier land extends 1.80 mm under the module, matching the
 
 | Item | PI design | PCBWay guidance |
 |---|---:|---:|
-| Minimum routed track / clearance rule | 0.220 / 0.200 mm | 0.127 / 0.1524 mm at 35 µm |
+| Minimum routed track / clearance rule | 0.200 / 0.200 mm | 0.127 / 0.1524 mm at 35 µm |
 | Via drill / annulus | 0.300 / 0.175 mm | 0.200 / 0.127 mm |
 | U3 black mask bridge | 0.198 mm | 0.1143 mm |
 | Text stroke / nominal height | 0.15 / 0.85 mm | 0.15 / 0.80 mm |
 
 The [capability table](https://www.pcbway.com/capabilities.html) and [legend guidance](https://www.pcbway.com/helpcenter/design_instruction/How_to_make_my_silkscreen_clear_and_beautiful_on_PCB__.html) support a 6/6 mil order. Check small graphics at CAM review.
 
-J2's anchor lands come within 0.425 mm of the edge. Ask PCBWay to provide 5 mm breakaway rails, panel fiducials and tooling holes, or confirm equivalent fixturing. Keep J2 clear of tabs. The single PCB has no dedicated fiducials. See [machine assembly](https://www.pcbway.com/helpcenter/pcb_assembly_ordering/What_are_the_requests_on_pcb_for_assembly_by_machine_.html) and [panel guidance](https://www.pcbway.com/helpcenter/design_instruction/PCB_Panelization__Breakaway_Rails__Fiducial_Marks__Tooling_Holes.html).
+J2's anchor lands come within 0.425 mm of the edge. Use the [factory rails and tabs](../../panel/sma/) for the mixed panel. For an individual order, agree separate rails, fiducials and tooling with PCBWay. Retain the SMA tabs and both exposed rear links. Keep J2 clear of tabs. The single PCB has no dedicated fiducials. See [machine assembly](https://www.pcbway.com/helpcenter/pcb_assembly_ordering/What_are_the_requests_on_pcb_for_assembly_by_machine_.html) and [panel guidance](https://www.pcbway.com/helpcenter/design_instruction/PCB_Panelization__Breakaway_Rails__Fiducial_Marks__Tooling_Holes.html).
 
 The [package](../manufacturing/packages/RESOWares_Botaurus_PI_0.1_SMD.zip) includes the [required files](https://www.pcbway.com/assembly-file-requirements.html). Confirm 13 SMT placements and 58 paste apertures. Ask explicitly for the 18 unpopulated U2 lands to be reflowed for pre-tinning. Check level seating before soldering U2. Keep the large ground window and C5/C6 paste-free.
 

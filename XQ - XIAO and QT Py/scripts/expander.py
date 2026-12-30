@@ -9,9 +9,12 @@ from pathlib import Path
 from shapely.geometry import LineString, Point, Polygon, box
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / "build"
-OUT = BUILD / "routing"
-FAB = BUILD / "manufacturing"
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'tools/sma'))
+from copper import geometry
+BUILD = ROOT
+OUT = BUILD / "docs/routing"
+FAB = BUILD / "manufacturing/native"
 SIX_MIL = 6 * .0254
 
 
@@ -21,7 +24,7 @@ def measure(geo):
     pins = {p: (x, y, w, h) for n, p, x, y, w, h, r in top["pads"] if p.startswith("U3.")}
     mask = next(FAB.glob("*.gts")).read_text()
     openings = [
-        Polygon([(int(x)/1e6, 69-int(y)/1e6)
+        Polygon([(int(x)/1e6, 88.5-int(y)/1e6)
                  for x, y in re.findall(r"X(\d+)Y(\d+)D0[12]\*", region)])
         for region in re.findall(r"G36\*(.*?)G37\*", mask, re.S)
     ]
@@ -45,7 +48,7 @@ def measure(geo):
     assert round(max(map(abs, a[:-1:2])) + r, 6) == .135
     assert round(max(map(abs, a[1:-1:2])) + r, 6) == .725
     flashes = re.findall(r"X(\d+)Y(\d+)D03\*", paste.split("%TO.C,U3*%")[1].split("%TD*%")[0])
-    assert sorted((int(x)/1e6, round(69-int(y)/1e6, 6)) for x,y in flashes) == sorted(
+    assert sorted((int(x)/1e6, round(88.5-int(y)/1e6, 6)) for x,y in flashes) == sorted(
         (x,y) for x,y,*_ in pins.values()
     )
     # Compare actual flash and stroke edges. Only L1 GND zones use region polygons.
@@ -80,7 +83,7 @@ def main():
     board, = (ROOT / "design").glob("*.kicad_pcb")
     checks = json.loads((BUILD / "verification/checks.json").read_text())
     assert hashlib.sha256(board.read_bytes()).hexdigest() == checks["pcb_sha256"]
-    data = json.loads((OUT / "Botaurus-Copper.html").read_text().split("const geo=")[1].split(";")[0])
+    data = geometry("XQ")
     dims = measure(data)
     print("U3 Gerber checks (mm)", dims)
     (BUILD / "verification/U3-mm.json").write_text(json.dumps(dims, indent=2) + "\n")

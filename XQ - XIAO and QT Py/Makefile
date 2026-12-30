@@ -11,10 +11,13 @@ setup:
 open:
 	@if [ "$$(uname)" = Darwin ]; then open "$(PROJECT)"; else kicad "$(PROJECT)"; fi
 
-check previews review:
-	$(PY) scripts/botaurus.py $@
+check:
+	$(PY) scripts/botaurus.py check
 
-pcbway: review
-	$(PY) scripts/packages.py
-	$(PY) scripts/copper.py
+previews:
+	$(PY) ../tools/sma/gallery.py
+
+review pcbway: check
+	$(PY) ../tools/sma/packages.py XQ
+	cp build/verification/checks.json verification/
 	$(PY) scripts/expander.py

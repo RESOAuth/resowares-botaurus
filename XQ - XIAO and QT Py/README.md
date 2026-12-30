@@ -1,18 +1,22 @@
 # RESOWares Botaurus-XQ v0.1
 
-A 40 × 69 mm breadboard carrier for a [NiceRF LoRa2021F33-2G4](https://www.nicerf.com/lora-module/lora2021f33-2g4.html) and either a **Seeed Studio XIAO ESP32S3** or an **Adafruit QT Py ESP32-S3**. Both modules face up. A TCA9537 controls CE and RESET over the shared 3.3 V Qwiic bus, leaving D2, TX and RX available.
+A four-layer breadboard carrier for a [NiceRF LoRa2021F33-2G4](https://www.nicerf.com/lora-module/lora2021f33-2g4.html) and either a **Seeed Studio XIAO ESP32S3** or an **Adafruit QT Py ESP32-S3**. Both modules face up. A TCA9537 controls CE and RESET over the shared 3.3 V Qwiic bus, leaving D2, TX and RX available.
 
 [KiCad project](design/) · [Schematic](assembly/native/Schematic.pdf) · [Fabrication drawing](manufacturing/native/Fabrication.pdf) · [Top assembly](assembly/native/Top.pdf) · [Fit template](assembly/native/Assembly.pdf#page=2) · [RadioLib probe](firmware/)
 
-[![Bare front and rear, XIAO and QT Py assemblies](docs/renders/Botaurus-XQ.png)](docs/renders/Botaurus-XQ.png)
+[![Botaurus-XQ bare and fitted views](docs/SMA-Overview-preview.png)](docs/SMA-Overview.png)
 
-[Angled assembly](docs/renders/assembly.png) · [Rear with headers](docs/renders/headers.png) · [Bare front and rear](docs/renders/bare-pcb.png)
+[Angled assembly](docs/SMA-Assembly.png) · [Rear with headers](docs/renders/headers.png) · [Bare front](docs/renders/bare-modules.png) · [Bare rear](docs/renders/bare-headers.png)
+
+**Supplied with the [SMA breakaway](docs/SMA.md) attached.** The PCB measures 40 × 88.50 mm overall and 40 × 70 mm after separation and edge dressing. The bracket contacts carry ground only. Fit a coax lead for each antenna.
 
 ## Four-layer board
 
-The [aligned copper plots](docs/routing/) show the new L2 ground plane and L3 power distribution. This revision preserves the outline, components, pin assignments, header positions and rear JP1 link of the [original two-layer layout](https://github.com/RESOAuth/resowares-botaurus/tree/v0.1). SPI clock, MOSI and MISO stay on the top layer. The 5 V region is on the radio side of JP1. A 13 × 13 mm opening in the front solder mask exposes ground beneath the radio. The stencil leaves the square clear.
+The [copper plots](docs/routing/) show L2 ground and L3 power distribution. SPI clock, MOSI and MISO stay on the top layer. The 5 V region is on the radio side of JP1. A 13 × 13 mm opening in the front solder mask exposes ground beneath the radio. The stencil leaves the square clear.
 
-[![Top, ground, power and rear copper](docs/routing/Preview.png)](docs/routing/Botaurus-Aligned-Light.png)
+[![Four aligned layers](docs/routing/Copper-preview.png)](docs/routing/Copper.png)
+
+[Offline layer viewer](docs/routing/Copper.html) · [Inverted copper](docs/routing/Copper-Inverted.png) · [4 × 4 grid](docs/routing/4x4.png) · [Inverted grid](docs/routing/4x4-Inverted.png)
 
 ## PCBWay package
 
@@ -28,15 +32,15 @@ This package covers one XIAO carrier. See the [separate nine-board panel plan](.
 
 Connect SCK, MISO and MOSI through the MCU hardware SPI peripheral. Use D1/A1 for NSS, D0/A0 for IRQ and D3/A3 for BUSY. The expander at 0x49 controls CE on P0 and RESET on P1. J1 and J2 bring out the spare ports P2 and P3. Start with the [reset probe](firmware/) and [first-power checks](assembly/#first-firmware-checks).
 
-[Bare front and rear](docs/renders/bare-pcb.png) · [QT Py option](docs/renders/qtpy.png) · [Component values](docs/renders/components.png) · [Copper and ground](docs/routing/) · [Pinout](#pinout)
+[Bare front and rear](docs/SMA-Overview.png) · [QT Py option](docs/renders/qtpy.png) · [Component values](docs/renders/components.png) · [Copper and ground](docs/routing/) · [Pinout](#pinout)
 
 ## Mounting
 
-The four 3.2 mm unplated holes take M3 fasteners on a **33 × 62 mm** rectangular pattern. Each centre is 3.5 mm from the adjacent edges. Allow up to 6 mm for the head and standoff diameter. Use standoffs high enough to clear the header tails. Leave screws and standoffs off when using the breadboard. Print [page 2 of the guide](assembly/native/Assembly.pdf) at actual size and measure its 50 mm scale bar before using the template.
+The four 3.2 mm unplated holes take M3 fasteners on a **33 × 58.30 mm** rectangular pattern. Both pairs sit 3.50 mm from the sides. The top pair sits 3.50 mm from USB and the bottom pair 8.20 mm from the dressed radio edge. Allow up to 6 mm for the head and standoff diameter. Use standoffs high enough to clear the header tails. Leave screws and standoffs off when using the breadboard. Print [page 2 of the guide](assembly/native/Assembly.pdf) at actual size and measure its 50 mm scale bar before using the template.
 
 ## Breadboard fit
 
-[![Both sides and radio pinout](docs/renders/power.png)](assembly/native/Power.pdf)
+[Power and breadboard connections](assembly/native/Power.pdf)
 
 Place the modules up, with USB at the top. Use a [standard breadboard](https://www.sparkfun.com/breadboard-full-size-bare.html) with five holes per bank, 2.54 mm pitch and a 7.62 mm centre gap. Count from the first occupied row. All four strips fit together without sharing a five-hole contact.
 
@@ -62,7 +66,7 @@ U3 is the **TI TCA9537DGSR** in VSSOP-10. R4 holds its reset input high through 
 
 **R1 biases NSS high at boot** above Qwiic. A 100 kΩ 0603 draws about 33 µA at 3.3 V when NSS is held low. Holding RESET low adds about 33 µA through R5. Using 4.7 kΩ here would draw about 702 µA during the [NiceRF CE shutdown sequence](https://www.nicerf.com/pdf/lora2021f33-2g4-2w-high-power-high-speed-multi-band-lr2021-wireless-communication-module-v1.3.pdf#page=6). The larger value is a prototype choice. Verify the high level at the radio during reset, especially with a breadboard attached. Firmware must drive NSS actively during SPI.
 
-[Inspect the socket area with U1 removed](docs/renders/expander.png). Reflow the small parts and pre-tin the radio edge pads together. Hand solder U2 before adding sockets. C3 beside U3 uses the same 100 nF 0805 part as C1. C2 retains the radio's 47 µF bulk capacitance.
+Reflow the small parts and pre-tin the radio edge pads together. Hand solder U2 after checking alignment. C3 beside U3 uses the same 100 nF 0805 part as C1. C2 retains the radio's 47 µF bulk capacitance.
 
 ## Power
 
@@ -131,6 +135,6 @@ Read both strips from the USB end. Pins are direct taps. Avoid a second SPI mast
 | `make open` | Open the project in KiCad |
 | `make check` | Check the schematic, saved and refilled boards, pin map, copper, silkscreen and JP1 |
 | `make previews` | Render bare and fitted boards |
-| `make pcbway` | Generate the review files and packages in `build/` |
+| `make pcbway` | Update the XQ review package and native plots |
 
 This is a new circuit and layout organised after [RESOAuth's RESOWares Fulmar v0.1](https://github.com/RESOAuth/resowares-fulmar/tree/v0.1). The project settings, workflow and documentation structure are adapted from that work, © 2026 RESOAuth. Shared under [CC BY-SA 4.0](../LICENSE). See [credits and third-party files](docs/development.md#credits).

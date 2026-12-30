@@ -1,5 +1,5 @@
 File RESOWares-Botaurus-OL.kicad_pcb
-SHA256 11551a0c0fce215a0c73e32211d839b76ede6ee70d04223f240cee4c50f90300
+SHA256 09b1c3df559d1f657743fee8906725b21844f8958e7e5b712815a105c8d8d112
 Reference ESP32-P4-DevKit_Rev_F.kicad_pcb
 SHA256 c55e8206a445bc9fc373da87ebae092b8b2ed21df0858a3e26b682e6c2c64d03
 Matched all 40 EXT1/EXT2 pad centres and four DevKit mounting centres to Rev F.
@@ -27,5 +27,5 @@ P2              2.39 mm    Outside ground and own pad clearances  0.000 mm
 P3              5.92 mm    Outside ground and own pad clearances  0.000 mm
 RESET          15.96 mm    Outside ground and own pad clearances  0.000 mm
 RESET on L4  36.39 mm    Outside L3 RF_5V and own clearances  0.000 mm
-Minimum track 0.230 mm. U3 copper gap 0.230 mm. Via drill >= 0.30 mm.
+Minimum track 0.200 mm. U3 copper gap 0.230 mm. Via drill >= 0.30 mm.
 Completed geometric and net checks only. No electrical, mechanical, timing or RF tests on hardware.

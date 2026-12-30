@@ -1,12 +1,14 @@
 # RESOWares Botaurus-OL v0.1
 
-A 40 × 138 mm breadboard carrier for the [Olimex ESP32-P4-DevKit Rev F](https://www.olimex.com/Products/IoT/ESP32-P4/ESP32-P4-DevKit/open-source-hardware) and [NiceRF LoRa2021F33-2G4](https://www.nicerf.com/lora-module/lora2021f33-2g4.html). Six direct GPIOs carry SPI, IRQ and BUSY. A TCA9537 controls CE and RESET over the shared 3.3 V Qwiic bus. GPIO17 and GPIO19 are available at the breadboard.
+A four-layer breadboard carrier for the [Olimex ESP32-P4-DevKit Rev F](https://www.olimex.com/Products/IoT/ESP32-P4/ESP32-P4-DevKit/open-source-hardware) and [NiceRF LoRa2021F33-2G4](https://www.nicerf.com/lora-module/lora2021f33-2g4.html). Six direct GPIOs carry SPI, IRQ and BUSY. A TCA9537 controls CE and RESET over the shared 3.3 V Qwiic bus. GPIO17 and GPIO19 are available at the breadboard.
 
 [KiCad 10 project](design/RESOWares-Botaurus-OL.kicad_pro) · [Board](design/RESOWares-Botaurus-OL.kicad_pcb) · [Schematic](docs/RESOWares-Botaurus-OL.svg) · [Parts](assembly/bom.csv) · [Pin map](assembly/pinout.csv) · [Firmware controls](firmware/botaurus_p4.h) · [Checks](verification/)
 
-[![Front, rear and breadboard views](docs/summary.png)](docs/overview.png)
+[![Botaurus-OL bare and fitted views](docs/SMA-Overview-preview.png)](docs/SMA-Overview.png)
 
-[Front](docs/assembly.png) · [Rear](docs/rear.png) · [Breadboard](docs/breadboard.png)
+[Angled assembly](docs/SMA-Assembly.png) · [Front](docs/assembly.png) · [Rear](docs/rear.png) · [Breadboard](docs/breadboard.png)
+
+**Supplied with the [SMA breakaway](docs/SMA.md) attached.** The PCB measures 40 × 154.62 mm overall and 40 × 136.12 mm after separation and edge dressing. The bracket contacts carry ground only. Fit a coax lead for each antenna.
 
 [Silkscreen detail](docs/silkscreen.png) · [Expander detail](docs/expander.png) · [Interactive copper](docs/routing/Copper.html) · [PCBWay review package](manufacturing/packages/RESOWares_Botaurus_OL_0.1_SMD.zip) · [Assembly notes](assembly/Assembly-notes.txt)
 
@@ -32,8 +34,8 @@ The carrier covers the middle contacts. Install thin, flat jumpers first, clear 
 
 - Use two 1×20 **long-tail** sockets at U1. Plain short-tail sockets cannot reach the breadboard. The model uses 8.50 mm plastic above and 10.14 mm tails from the socket seating face, including 1.60 mm of PCB. Match the final tip height of the rear 1×8 strips, nominally 8.54 mm below the PCB. Select solderable breadboard-compatible posts and check your parts before trimming. Solder the sockets square with a jig. Keep the contact length clean.
 - Fit two 1×20 male strips pointing down on the DevKit if absent. The Olimex board file marks these positions NA. The model assumes 2.54 mm of male plastic above the sockets for 11.04 mm nominal clearance below the DevKit. Check microSD access before final assembly.
-- J1, J2 and J4 face down. Match the tails on all three strips. Place U2 with VCC at the upper left and both coax sockets facing the far end, away from the USB cable. The PCB has six 3.2 mm unplated mounting holes. Four follow the 23 × 65 mm DevKit pattern. The other two are 33 mm apart.
-- The PCB is 138 mm long. The modelled Ethernet nose adds 6.92 mm. On a centred 163 mm breadboard, row 5 at the top sockets puts the Ethernet nose about 4.87 mm beyond the end. The USB face is 72.75 mm from the PCB top and the radio begins at 94.75 mm. This leaves 22.00 mm from the port face and 22.75 mm from the DevKit PCB edge. A right-exit [StarTech RUSB31CCxxMBR CN.2](https://media.startech.com/downloads/image/RUSB31CCxxMBR_Diagram.pdf) envelope extends 19.5 mm from the shoulder at maximum depth. With its shoulder at the socket face the model has 2.50 mm of clearance to the radio. The modelled plug starts 14.92 mm from the left edge. The expander and its passives sit to its left. A deeper or wider plug may interfere. Qwiic exits left beside the DevKit I²C pins. Verify the actual cable, standoffs and pigtails.
+- J1, J2 and J4 face down. Match the tails on all three strips. Place U2 with VCC at the upper left and both coax sockets facing the far end, away from the USB cable. The PCB has six 3.2 mm unplated mounting holes. Four follow the 23 × 65 mm DevKit pattern. The radio-end pair is 33 mm apart and 8.20 mm from the dressed edge. The strip has its own 2.75 mm M2.5 hole.
+- The attached PCB is 154.62 mm long. The modelled Ethernet nose adds 6.92 mm. On a centred 163 mm breadboard, row 5 at the top sockets puts the Ethernet nose about 4.87 mm beyond the end. The breakaway finishes about 6.33 mm inside the opposite end. The USB face is 72.75 mm from the PCB top and the radio begins at 94.75 mm. This leaves 22.00 mm from the port face and 22.75 mm from the DevKit PCB edge. A right-exit [StarTech RUSB31CCxxMBR CN.2](https://media.startech.com/downloads/image/RUSB31CCxxMBR_Diagram.pdf) envelope extends 19.5 mm from the shoulder at maximum depth. With its shoulder at the socket face the model has 2.50 mm of clearance to the radio. The modelled plug starts 14.92 mm from the left edge. The expander and its passives sit to its left. A deeper or wider plug may interfere. Qwiic exits left beside the DevKit I²C pins. Verify the actual cable, standoffs and pigtails.
 
 ### Radio header order
 
@@ -88,7 +90,9 @@ Ground stitching beside the J3 anchors and the two outer U2 ground lands keeps t
 
 J3 pins 1–4 are GND, 3V3, SDA and SCL. Rev F R22 and R23 are 2.2 kΩ pull-ups shared with pUEXT and the display/camera interfaces. Check any sensor pull-ups in parallel. Do not drive 5 V onto Qwiic.
 
-[View all four copper layers](docs/routing/Copper.html) · [Aligned layers](docs/routing/Copper-Light.png) · [4 × 4 grid](docs/routing/4x4.png)
+[![Four aligned layers](docs/routing/Copper-preview.png)](docs/routing/Copper.png)
+
+[Offline layer viewer](docs/routing/Copper.html) · [Inverted copper](docs/routing/Copper-Inverted.png) · [4 × 4 grid](docs/routing/4x4.png) · [Inverted grid](docs/routing/4x4-Inverted.png)
 
 SCK stays on the front over L2 ground and measures 100.90 mm including the J2 tap. NSS, BUSY and SCK pass between the 13 mm ground window and U2’s signal pads. RESET uses the single signal via, then follows L4 over the L3 radio supply to J2.2. CE, SDA and SCL stay on L1 over L2 ground. Including the Qwiic branches, SDA and SCL measure 45.37 mm and 44.54 mm. The six original direct traces retain their geometry. Use short jumpers and check ringing at U2 before increasing clock speed.
 
@@ -119,6 +123,6 @@ Compare against the [Olimex DevKit Rev F hardware files](https://github.com/OLIM
 
 Adapted from [RESOWares Botaurus v0.1](https://github.com/RESOAuth/resowares-botaurus/tree/v0.1) and [Fulmar v0.1](https://github.com/RESOAuth/resowares-fulmar/tree/v0.1), © 2026 RESOAuth. Changes include DevKit sockets, a TCA9537 control circuit, routing, board outline, legends and project documentation. [CC BY-SA 4.0](LICENSE). The RESOAuth mark and crossed bin derive from Fulmar. The [open hardware gear](https://oshwa.org/resources/open-source-hardware-logo/) is by Macklin Chaffee. No certification is implied. Standard parts and their adaptations credit the [KiCad library contributors](https://www.kicad.org/libraries/license/) under CC BY-SA 4.0 with the library exception. Names and marks belong to their owners.
 
-The [fit scene](docs/fit/) is separate from the editable PCB. Run `python3 docs/fit/render.py` with KiCad 10 and sexpdata to regenerate both cable views. Add the --boards option with Pillow installed to render the front, rear and expander detail using the saved copper viewer. The breadboard is a reference grid with illustrative contact openings. Run `python3 verification/draw_pinout.py .` with PyMuPDF to regenerate the diagram from the checked CSV.
+Run `make previews` from the repository root for the board views. The [breadboard and plug models](docs/fit/) illustrate fit. Run `python3 verification/draw_pinout.py .` from this project with PyMuPDF to regenerate the diagram from the checked CSV.
 
 Run `python3 docs/fit/overview.py` with Pillow to assemble the three views and crop the two legends.

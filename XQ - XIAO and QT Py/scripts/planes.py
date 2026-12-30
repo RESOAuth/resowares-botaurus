@@ -42,9 +42,22 @@ def fills(board):
             for poly in children(z, "filled_polygon")
         ]
         key = layer, net(z)
-        check(key not in regions and pieces, f"Check saved zone {key}")
+        check(pieces, f"Check saved zone {key}")
+        if key in regions:
+            check(key[1] == "GND", f"Duplicate power region {key}")
+            pieces.append(regions[key])
         regions[key] = unary_union(pieces)
     return regions
+
+
+def carrier_ground(zones):
+    # Only the two sacrificial L4 traces join the two separate ground pours.
+    parts = zones["In1.Cu", "GND"]
+    check(parts.geom_type == "MultiPolygon" and len(parts.geoms) == 2, "Expected carrier and strip ground")
+    strip, main = sorted(parts.geoms, key=lambda shape: shape.area)
+    check(strip.symmetric_difference(zones["In2.Cu", "GND"]).area < .00001,
+          "Breakaway ground differs on the inner layers")
+    return main
 
 
 def stack_check(fab):
@@ -74,7 +87,7 @@ def stack_check(fab):
         check(f"%TF.FileFunction,Copper,{role}*%" in data, f"Incorrect X2 layer {role}")
         if ext in ("g1", "g2"):
             regions = re.findall(r"%TO.N,/([^*]+)\*%\s+G36\*", data)
-            expected = ["GND"] if ext == "g1" else ["3V3", "RF_5V"]
+            expected = ["GND"] if ext == "g1" else ["3V3", "GND", "RF_5V"]
             check(
                 sorted(set(regions)) == expected and len(regions) == data.count("G36*"),
                 f"Unexpected net in {role} pours",
@@ -90,6 +103,7 @@ def verify(board_path, pads, fab=None):
         == {
             ("F.Cu", "GND"),
             ("In1.Cu", "GND"),
+            ("In2.Cu", "GND"),
             ("In2.Cu", "RF_5V"),
             ("In2.Cu", "3V3"),
             ("B.Cu", "GND"),
@@ -100,6 +114,7 @@ def verify(board_path, pads, fab=None):
         zones[key]
         for key in [("In1.Cu", "GND"), ("In2.Cu", "3V3"), ("In2.Cu", "RF_5V")]
     )
+    ground = carrier_ground(zones)
     check(
         all(p.geom_type == "Polygon" and p.is_valid for p in (ground, logic, radio)),
         "A reference or power pour is split into islands",
@@ -139,7 +154,7 @@ def verify(board_path, pads, fab=None):
             for ref, (name, x, y) in pads.items():
                 if name != n or ref.split(".")[0] not in ("U1", "J1", "J2", "J3", "J4"):
                     continue
-                x, y = 102.7 + x, 134 - y
+                x, y = 102.7 + x, 153.5 - y
                 masks.append(
                     box(x - 1.12, y - 1.12, x + 1.12, y + 1.12)
                     if ref.endswith(".1")

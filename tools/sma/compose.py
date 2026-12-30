@@ -1,6 +1,6 @@
 """KiCad orthographic views. Common scale within each row. Run after views.py."""
 from views import *
-sys.path.insert(0,str(next(ROOT.glob('PI - *'))/'options/SMA'))
+sys.path.insert(0,str(next(ROOT.glob('PI - *'))/'docs/sma'))
 from strip import CENTRES,SOCKET,OUTER,INNER,DEPTH,WIDTH,HALF_PITCH
 ink='#152f3b'
 muted='#486571'

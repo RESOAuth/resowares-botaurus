@@ -1,6 +1,7 @@
 # Botaurus v0.1 family checks
 
 Each model passed ERC, saved and refilled DRC, schematic parity and stack checks.
+Every v0.1 board includes the [SMA breakaway](../tools/sma/). See the [nine pairing checks](../tools/sma/checks.txt).
 All three boards use the Qwiic spelling and the GND, 3.3 V, SDA, SCL pin order.
 SCK stays on L1 over L2 ground outside the clock header clearances. No SCK vias.
 The front mask plot has one 13 × 13 mm window over solid GND. No paste touches it.

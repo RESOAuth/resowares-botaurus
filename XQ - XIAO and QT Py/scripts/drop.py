@@ -1,10 +1,8 @@
 """DC sheet model of the XIAO supply and return. No contacts or source impedance.
 
-The input is the X2 / Excellon geometry produced by copper.py. Pass its HTML path
-or use the committed map. Set AREA (mm²) and PLATING (µm) for sensitivity checks.
+The input is the saved KiCad board, read by tools/sma/copper.py. Set AREA (mm²) and PLATING (µm) for sensitivity checks.
 """
 
-import json
 import os
 import re
 import sys
@@ -17,13 +15,9 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
 from shapely.geometry import LineString, Point, Polygon, box
 
-source = (
-    Path(sys.argv[1])
-    if len(sys.argv) > 1
-    else Path(__file__).resolve().parents[1] / "docs/routing/Botaurus-Copper.html"
-)
-h = source.read_text().split("const geo=")[1].split(";")[0]
-g = json.loads(h)
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'tools/sma'))
+from copper import geometry
+g=geometry("XQ")
 keys = "FGPB" if len(g["layers"]) == 4 else "FB"
 g.update(dict(zip(keys, g["layers"])))
 

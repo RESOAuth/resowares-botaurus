@@ -1,18 +1,11 @@
-RESOWares Botaurus-OL v0.1
-Prototype review, top assembly only
-
-40 x 138 mm, 4 layers, 1.6 mm FR4. Black mask, white silkscreen,
-ENIG. 35 / 18 / 18 / 35 um copper. Tent vias on both sides.
-Confirm separate mask openings on U3 and retain the exposed 13 x 13 mm
-ground square under U2. Keep that square free of solder and paste.
-JP1 is a normally closed rear copper bridge. Do not cut.
-
-Fit only the eight parts in Placement.csv. J3 opens to the left with
-the Ethernet end at the top. U3 pin 1 is at the lower left at the
-triangle. The origin is the lower left in the top view. Units are mm.
-Confirm orientation and stencil before release.
-
-Please keep all 46 stencil apertures. Reflow the 18 U2 edge pads empty
-for hand soldering later. Confirm this pre-tinning operation explicitly.
-Do not source or place U1, U2, J1, J2 or J4.
-Keep U2 pads 9 and 10 isolated. The other 28 apertures serve the eight fitted parts.
+RESOWares Botaurus-OL v0.1 - single carrier with SMA breakaway
+Engineering review only. Supply the complete 40 x 154.62 mm outline with strip attached.
+Keep both four-hole tabs and both 0.20 mm rear GND links intact. No cutting or scoring at the white bars.
+The eight 0.55 mm NPTH holes are part of the product. Preserve both D cuts, all mounting holes and exposed GND rings.
+Four layers, 1.6 mm FR-4, 35 / 18 / 18 / 35 um copper, ENIG, black mask, white silk, vias tented both sides.
+Confirm mask dams at U3. Coordinates in mm from the lower left of the full attached outline in front view.
+Only fit the 8 parts in Placement.csv. Confirm tape orientation, pin 1 and stencil before release.
+J3 opens to the left, with Ethernet at the top. Check the U3 pin 1 triangle. Keep JP1 closed.
+Please confirm pre-tinning of all 18 U2 lands including pins 9 and 10. Retain all 46 front paste openings.
+Leave U2 empty for later hand soldering. Keep the exposed 13 x 13 mm square free of solder and paste.
+Do not supply headers, hosts, radio, antenna hardware or coax. No solder paste on the SMA contacts.

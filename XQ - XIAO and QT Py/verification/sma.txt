@@ -1,0 +1,30 @@
+Botaurus-XQ v0.1 - SMA breakaway
+Overall size with bracket 40 x 88.50 mm. Dressed carrier 40 x 70 mm.
+Radio-end M3 centres are 8.20 mm inboard, 4.95 mm from the GND row.
+Plated drill locations match MP3 and MP4 of the 40 mm PI strip. Offsets from the left (mm) are 2.22, 7.30, 32.70 and 37.78.
+Both boards have a 2.37 mm gap between the module body and board edge. All four new carrier holes are 1.05 mm, GND only, 3.25 mm from that edge. No paste added. Front centre lanes clear of copper.
+Closest SMA copper to board edge 0.400 mm. Closest SMA copper to isolated radio antenna pads 1.347 mm.
+KiCad DRC, schematic parity and ERC passed. Nominal geometry only.
+
+  Matching titles centred either side of the M2.5 drill on front and four rear GND legends. Paired 0.50 mm marks on both faces of both tabs.
+  One central M2.5 mounting hole, 2.75 mm unplated at 20.00 x 8.25 mm.
+  Four mirrored strip lands per face. At least 0.40 mm to dressed edges. Full 0.64 mm post width supported below each drill.
+PI   83.5 x 56 mm assembled blank. Copper fills clear both bridges on all four layers.
+  Two rear 0.20 mm GND links, 0.325 mm clearance to perforations, two accessible cut windows.
+  Washer rings have solid GND on both sides. No signal or supply routing crosses either tab.
+  Matching titles centred either side of the M2.5 drill on front and four rear GND legends. Paired 0.50 mm marks on both faces of both tabs.
+  One central M2.5 mounting hole, 2.75 mm unplated at 20.00 x 8.25 mm.
+  Four mirrored strip lands per face. At least 0.40 mm to dressed edges. Full 0.64 mm post width supported below each drill.
+XQ   40 x 88.5 mm assembled blank. Copper fills clear both bridges on all four layers.
+  Two rear 0.20 mm GND links, 0.325 mm clearance to perforations, two accessible cut windows.
+  Washer rings have solid GND on both sides. No signal or supply routing crosses either tab.
+  Matching titles centred either side of the M2.5 drill on front and four rear GND legends. Paired 0.50 mm marks on both faces of both tabs.
+  One central M2.5 mounting hole, 2.75 mm unplated at 20.00 x 8.25 mm.
+  Four mirrored strip lands per face. At least 0.40 mm to dressed edges. Full 0.64 mm post width supported below each drill.
+OL   40 x 154.62 mm assembled blank. Copper fills clear both bridges on all four layers.
+  Two rear 0.20 mm GND links, 0.325 mm clearance to perforations, two accessible cut windows.
+  Washer rings have solid GND on both sides. No signal or supply routing crosses either tab.
+PCBWay tab-route default 2.00 mm, tool radius 1.00 mm. Four 0.55 mm NPTH per tab, minimum drill edge gap 0.35 mm.
+All nine strip-to-carrier combinations match. Identical profile, perforations, washers and four plated GND holes.
+Strip 40 x 16.5 mm, outer R6.50, inner R3.50. Centres 6.50 mm from short and free edges. SMA pitch 27.00 mm.
+Hole centres along the strip (mm) 2.22, 7.30, 32.70, 37.78. Strip row 2.54 mm inboard. Nominal CAD checks only.

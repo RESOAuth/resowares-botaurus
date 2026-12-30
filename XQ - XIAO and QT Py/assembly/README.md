@@ -51,9 +51,13 @@ The [IEC 60062 marking standard](https://webstore.iec.ch/en/publication/65655) c
 
 Looking at the front with USB up, R1 sits vertically between the upper left mounting hole and Qwiic. In the gap between the MCU and radio, the components from left to right are R2, R3, C3, U3 and a column with R4 above R5. The upper resistor reads 4K7, the lower one 100K. C1 and C3 both use a 100 nF 0805 marked on the board as 0.1uF. The label is horizontal at C1 and vertical at C3. [See the close-up](../docs/renders/components.png). EXP identifies U3. **U3 pin 1 is the lower left lead indicated by the [white triangle](../docs/renders/detail.png).** Fit the 10-pin DGS part. See the [trace and mask detail](../docs/routing/U3.png). The passives and U3 remain accessible with either MCU plugged in.
 
+## SMA mounting
+
+Keep the breakaway attached for flat use. Choose suitable SMA bulkheads and route the two coax leads directly to U2. The strip has ground contacts only. For separation and upright mounting follow the [breakaway guide](../docs/SMA.md).
+
 ## Mounting hardware
 
-Use H1 to H4 for M3 fasteners. The holes are unplated, 3.2 mm in diameter and 3.5 mm from the two nearest edges, on 33 × 62 mm centres. The corner radius is 3.5 mm. For an enclosure, choose standoffs that clear all leads and downward-facing pins, with screw heads and support faces no larger than 6 mm. Keep the antenna leads clear of the screws. The holes do not provide a chassis ground.
+Use H1 to H4 for M3 fasteners. The holes are unplated, 3.2 mm in diameter and on 33 × 58.30 mm centres. The lower pair sits 8.20 mm from the dressed radio edge. The M2.5 hole belongs to the SMA strip. The corner radius is 3.5 mm. For an enclosure, choose standoffs that clear all leads and downward-facing pins, with screw heads and support faces no larger than 6 mm. Keep the antenna leads clear of the screws. The holes do not provide a chassis ground.
 
 For a breadboard, leave the mounting hardware out. The board covers both banks of terminal holes. Prewire jumpers before insertion, or use stacking headers for access. Check for clearance at the power rails.
 
@@ -76,7 +80,7 @@ With USB at the top and the components facing you, J1 is the upper left strip an
 
 **QT Py ESP32-S3.** The onboard USB diode has a [recommended load of about 500 mA and a 1 A peak limit](https://learn.adafruit.com/adafruit-qt-py-esp32-s3/pinouts). This includes MCU and accessory demand. Use separate regulated power for the radio for full-power transmission. Leave the QT Py protection diode intact. Only cut the carrier JP1.
 
-**Separate supplies, JP1 cut.** Disconnect USB, any battery and all external supplies. Remove the carrier and U1. With the rear facing you and USB uppermost, find JP1 at the top centre between the MCU socket rows. The [JP1 label](../docs/renders/detail.png) sits just below the bridge, which is centred 1.35 mm from the USB edge. Secure the board and keep your hands out of the cutting path. Cut only across the exposed neck, working towards the USB edge. The [main 5 V rail](../docs/routing/Botaurus-Layout.png) runs 2.34 mm inboard of the neck. Clear debris and verify an open circuit between U1.14 and J2.1. Confirm that J2.1, J3.1 and U2.1 remain connected. All grounds must stay common. To restore shared power, remove power, bridge JP1 with solder and recheck continuity.
+**Separate supplies, JP1 cut.** Disconnect USB, any battery and all external supplies. Remove the carrier and U1. With the rear facing you and USB uppermost, find JP1 at the top centre between the MCU socket rows. The [JP1 label](../docs/renders/detail.png) sits just below the bridge, which is centred 1.35 mm from the USB edge. Secure the board and keep your hands out of the cutting path. Cut only across the exposed neck, working towards the USB edge. The [main 5 V rail](../docs/routing/Copper.png) runs 2.34 mm inboard of the neck. Clear debris and verify an open circuit between U1.14 and J2.1. Confirm that J2.1, J3.1 and U2.1 remain connected. All grounds must stay common. To restore shared power, remove power, bridge JP1 with solder and recheck continuity.
 
 With JP1 open, power the MCU through USB or its supported battery input. Connect a regulated 5 V radio supply to J2 or J3, positive on pin 1 and return on pin 2. Use a single radio supply with short rated leads directly at the pins. Avoid routing transmit current through ordinary breadboard strips. Power both modules before driving signals. JP1 separates only the positive supplies. The SPI and control lines remain connected, including the pull-ups on NSS and radio RESET.
 

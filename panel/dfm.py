@@ -8,7 +8,6 @@ from itertools import combinations
 from shapely.geometry import Point, box, Polygon
 from shapely.ops import unary_union
 from shapely.affinity import rotate
-import shutil
 import csv, json, math, re, sys, hashlib, sexpdata, subprocess, tempfile
 
 here = Path(__file__).resolve().parent
@@ -74,27 +73,6 @@ def compare_plots(pcb, fab, paste):
     with tempfile.TemporaryDirectory() as work:
         tmp = str(Path(work) / "plot")
         Path(tmp).mkdir()
-        # XQ builds from a refilled copy. Saving sorts the front silk
-        # drawing order in KiCad, so reproduce that step on a copy only.
-        if pcb.stem.endswith("-XQ"):
-            shutil.copytree(pcb.parent, Path(work) / "design")
-            pcb = Path(work) / "design" / pcb.name
-            subprocess.run(
-                [
-                    "kicad-cli",
-                    "pcb",
-                    "drc",
-                    "--refill-zones",
-                    "--save-board",
-                    "--exit-code-violations",
-                    "-o",
-                    "drc.rpt",
-                    pcb.name,
-                ],
-                cwd=pcb.parent,
-                check=True,
-                stdout=subprocess.DEVNULL,
-            )
         layers = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,F.Paste,Edge.Cuts"
         for opts in (
             ["gerbers", "--use-drill-file-origin", "--layers", layers],
@@ -230,8 +208,7 @@ def audit(key):
                 "-NPTH.drl",
             ]:
                 assert len(get(fab, layer)) > 100
-            if key != "XQ":
-                assert paste == get(fab, ".gtp")
+            assert not any(name.endswith(".gtp") for name in fab.namelist())
             if "--replot" in sys.argv:
                 compare_plots(pcb, fab, paste)
             mask = get(fab, ".gts").decode()

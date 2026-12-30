@@ -1,3 +1,4 @@
 (fp_lib_table (version 7)
   (lib (name "Botaurus")(type "KiCad")(uri "${KIPRJMOD}/library/Botaurus.pretty")(options "")(descr "RESOWares Botaurus v0.1"))
+  (lib (name "SMA")(type "KiCad")(uri "${KIPRJMOD}/library/SMA.pretty")(options "")(descr "SMA breakaway"))
 )

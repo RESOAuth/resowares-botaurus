@@ -1,4 +1,0 @@
-(fp_lib_table (version 7)
-  (lib (name "Botaurus")(type "KiCad")(uri "${KIPRJMOD}/../../design/library/Botaurus.pretty")(options "")(descr "RESOWares Botaurus Pi"))
-  (lib (name "SMA")(type "KiCad")(uri "${KIPRJMOD}/SMA.pretty")(options "")(descr "SMA strip and snap tabs"))
-)

@@ -1,24 +1,26 @@
 # RESOWares Botaurus-PI v0.1
 
-Botaurus-PI is a four-layer, 65 × 56 mm Raspberry Pi 4 Model B and Pi 5 add-on prototype. The [NiceRF LoRa2021F33-2G4](https://www.nicerf.com/lora-module/lora2021f33-2g4.html) faces the microSD end. Both antenna cables leave away from Ethernet and USB. The Pi provides 5 V, SPI0 and control GPIOs. J2 sits on the right edge below the ID EEPROM, with the cable exiting towards the USB and Ethernet end. Qwiic carries 3.3 V and I²C1.
+Botaurus-PI is a four-layer Raspberry Pi 4 Model B and Pi 5 add-on prototype. The [NiceRF LoRa2021F33-2G4](https://www.nicerf.com/lora-module/lora2021f33-2g4.html) faces the microSD end. Both antenna cables leave away from Ethernet and USB. The Pi provides 5 V, SPI0 and control GPIOs. J2 sits on the right edge below the ID EEPROM, with the cable exiting towards the USB and Ethernet end. Qwiic carries 3.3 V and I²C1.
 
-[![Board on a simplified Pi 5 and the additional parts](docs/preview.png)](docs/overview.png)
+[![Botaurus-PI bare and fitted views](docs/SMA-Overview-preview.png)](docs/SMA-Overview.png)
 
 [KiCad project](design/RESOWares-Botaurus-PI.kicad_pro) · [PCB](design/RESOWares-Botaurus-PI.kicad_pcb) · [Schematic](docs/RESOWares-Botaurus-PI.svg) · [BOM](assembly/bom.csv) · [Placements](assembly/front-pos.csv)
 
 [Front](docs/front.png) · [Rear](docs/rear.png) · [Bare board](docs/bare.png) · [Mounted concept](docs/mounted.png) · [Assembly drawing](docs/placement.png) · [PCBWay review package](manufacturing/packages/RESOWares_Botaurus_PI_0.1_SMD.zip)
 
-[![Bare front and rear](docs/legends-preview.png)](docs/legends.png)
+[Angled assembly](docs/SMA-Assembly.png) · [Bare rear](docs/bare-rear.png)
 
-[Populated front and rear](docs/assembled.png) · [VCC pad detail](docs/routing/VCC.png) · [Fitted capacitors](docs/routing/VCC-fitted.png) · [Power routing](docs/routing/Power.png) · [RF EN detail](docs/routing/RF-EN.png) · [ID and Qwiic layout](docs/routing/ID.png) · [EEPROM pull-ups](docs/routing/EEPROM.png) · [EEPROM and Qwiic detail](docs/id-detail.png) · [Qwiic routing over L3](docs/routing/Qwiic.png) · [L1 with radio pads](docs/routing/L1.png) · [All four copper layers](docs/routing/Copper.png) · [Interactive copper viewer](docs/routing/Copper.html) · [Inverted copper](docs/routing/Copper-Inverted.png)
+[Switch input](docs/routing/Switch.png) · [Radio VCC](docs/routing/VCC.png) · [RF enable](docs/routing/RF-EN.png) · [ID and Qwiic](docs/id-detail.png) · [EEPROM detail](docs/routing/EEPROM.png)
 
 [PoE stacking review](docs/PoE.md) · [Pi 4 with the official PoE+ HAT](docs/poe-pi4.png) · [Pi 5 with Waveshare G and H](docs/poe-pi5.png)
 
-## Antenna mounting option
+## SMA breakaway
 
-[Optional snap-off SMA strip](options/SMA/README.md) · [Flat and upright assemblies](options/SMA/Snap-assembly.png) · [Breakaway ground links](options/SMA/Snap-detail.png)
+**Supplied with the [SMA breakaway](docs/sma/) attached.** The PCB measures 83.50 × 56 mm overall and 65 × 56 mm after separation and edge dressing. The bracket contacts carry ground only. Fit a coax lead for each antenna.
 
-The separate PI option tests a 40 mm strip for the Botaurus family. The standard design, panel and fabrication files retain the original outline.
+[Flat, upright and edge-mounted hardware](docs/sma/Snap-assembly.png) · [Rear links and tabs](docs/sma/Snap-detail.png)
+
+Layout dimensions below use the 65 × 56 mm carrier as their reference. The fabrication and placement datum is the lower left of the full attached PCB, 18.50 mm further left.
 
 ## Layout
 
@@ -26,13 +28,15 @@ J2 opens to the right, 30.9 mm below the top edge. Its centre is 2.75 mm to the 
 
 The L3 5 V feed turns down to the right of both Qwiic pins. The RESET and IRQ vias sit 27.06 mm from the top edge. Their positions leave a straight run across L4 to the socket above the two cable slots.
 
-The right edge of U1 lines up with the centres of H2 and H3, 61.50 mm from the left board edge. Pin 1 is at the lower left. The two 3.9 kΩ pull-ups R4 and R5 sit on 2.10 mm centres with one 3.3 V via midway between their upper pads. R5 lines up with pin 6. ID_SD runs around the right of R4 and enters its lower pad from the upper right. ID_SC enters R5 from the upper left at 45°. ID_SD is 30.27 mm and ID_SC is 29.99 mm. Both traces stay on L1 over L2 ground without vias.
+The right edge of U1 lines up with the centres of H2 and H3, 61.50 mm from the left carrier edge. Pin 1 is at the lower left. The two 3.9 kΩ pull-ups R4 and R5 sit on 2.10 mm centres with one 3.3 V via midway between their upper pads. R5 lines up with pin 6. ID_SD runs around the right of R4 and enters its lower pad from the upper right. ID_SC enters R5 from the upper left at 45°. ID_SD is 30.27 mm and ID_SC is 29.99 mm. Both traces stay on L1 over L2 ground without vias.
 
 C4 connects directly to U1 pin 8 with a 0.45 mm wide trace. The 1 kΩ write-protect pull-up R6 shares the supply via beside C4. The 9.83 mm write-protect trace passes through TP1 between R6 and pin 7. TP1 lines up with the lower pads of R4 and R5. Its vertical WP label sits above it.
 
 The [nominal fit check](verification/fit.txt) gives 5.53 mm between the Qwiic socket and EEPROM including leads. A straight 25 × 8 × 4 mm cable exit allowance clears the simplified Pi 5 USB housing by 1.64 mm with 16 mm spacers. Verify the physical plug, cable bend and case. To repeat the check with CadQuery and sexpdata, set `KICAD10_3DMODEL_DIR` to the standard KiCad model library and run `python3 verification/fit.py`.
 
-[![Front and back traces aligned in front view](docs/tracks-preview.png)](docs/tracks.png)
+[![Four aligned layers](docs/routing/Copper-preview.png)](docs/routing/Copper.png)
+
+[Offline layer viewer](docs/routing/Copper.html) · [Inverted copper](docs/routing/Copper-Inverted.png) · [4 × 4 grid](docs/routing/4x4.png) · [Inverted grid](docs/routing/4x4-Inverted.png)
 
 The 18 radio lands are 3.30 × 1.60 mm each. They extend 1.80 mm under the module and 1.50 mm outside. The [contact clearance check](verification/radio-contacts.png) allows 2.00 mm inboard for each contact and checks at least 0.50 mm beyond this for other L1 tracks and via rings. The 2.00 mm distance is a design allowance.
 
@@ -40,13 +44,13 @@ The L1 view numbers all 18 radio lands. Light outlines mark ground pads 2–4, 6
 
 SCK (56.80 mm) and NSS (59.16 mm) pass either side of the radio ground square. Both stay on L1 over L2 ground with no vias. BUSY changes layers at the GPIO end to keep its rear trace over a single 3.3 V region. MOSI and MISO each change layers once near the GPIO header. They pass between U2 ground pads 4 and 3 on L1 with a 0.55 mm edge gap, then run straight into the inner edges of pads 15 and 16. Three ground vias at 5.25 mm pitch sit midway between the lower runs. Vias below pad 4 and above pad 15 tie the ground strip between BUSY and MOSI to L2. L4 signals use a power plane as their nearest reference. Plane continuity alone cannot establish high-frequency return impedance at a layer change. Check edges and ringing at U2 on a powered prototype.
 
-Four 0.30 mm vias form an L with 0.85 mm spacing within each pair. They bring 5 V from L3 to a [flat-topped copper fill](docs/routing/Switch.png) on L1. The fill aligns with the top edge of U3 pin 1 and meets the full 1.15 mm width of the C3 supply pad. Other vias clear the entire 5 V region. U3 pins 5 and 6 share a 1.00 mm copper connection that widens to 1.15 mm above the pads. A short 0.22 mm ground trace connects pin 2 to the front pour between the pin rows. The switched rail stays on L1. The centres of the right-hand pads on C6, C5 and C2 line up with the radio VCC pad, 41.7156 mm from the left edge. The 1.15 mm switched feed runs above C6 and straight down the bank to VCC. The bend leaves a continuous strip of front ground connected to J1 pin 25, about 0.55 mm wide where it passes NSS and ID_SC. C1 connects to the top of the VCC land through a 1.00 mm wide branch. C3, C2, C1 and C4 form a row 17.85 mm from the top edge. The vertical SW and 47uF labels sit to the left of U3 and C3 respectively. The two 0.1 µF values sit vertically above C1 and C4. The C6, C5 and C2 references form one vertical column. C5, C6 and SW have a 0.16 mm gap to their outline strokes in the front silkscreen plot. The rectangles mark the two spare positions, C6 and C5. RF_EN runs below the 5 V region on L4 over continuous 3.3 V copper. U2 is centred 26.0 mm from the left edge and 32.5 mm from the top. The copper around the 13 mm exposed square extends at least 0.68 mm beyond the opening. See the [family review](../panel/fabrication.md) for measured clearances and fabrication advice.
+Four 0.30 mm vias form an L with 0.85 mm spacing within each pair. They bring 5 V from L3 to a [flat-topped copper fill](docs/routing/Switch.png) on L1. The fill aligns with the top edge of U3 pin 1 and meets the full 1.15 mm width of the C3 supply pad. Other vias clear the entire 5 V region. U3 pins 5 and 6 share a 1.00 mm copper connection that widens to 1.15 mm above the pads. A short 0.22 mm ground trace connects pin 2 to the front pour between the pin rows. The switched rail stays on L1. The centres of the right-hand pads on C6, C5 and C2 line up with the radio VCC pad, 41.7156 mm from the left carrier edge. The 1.15 mm switched feed runs above C6 and straight down the bank to VCC. The bend leaves a continuous strip of front ground connected to J1 pin 25, about 0.55 mm wide where it passes NSS and ID_SC. C1 connects to the top of the VCC land through a 1.00 mm wide branch. C3, C2, C1 and C4 form a row 17.85 mm from the top edge. The vertical SW and 47uF labels sit to the left of U3 and C3 respectively. The two 0.1 µF values sit vertically above C1 and C4. The C6, C5 and C2 references form one vertical column. C5, C6 and SW have a 0.16 mm gap to their outline strokes in the front silkscreen plot. The rectangles mark the two spare positions, C6 and C5. RF_EN runs below the 5 V region on L4 over continuous 3.3 V copper. U2 is centred 26.0 mm from the left carrier edge and 32.5 mm from the top. The copper around the 13 mm exposed square extends at least 0.68 mm beyond the opening. See the [family review](../panel/fabrication.md) for measured clearances and fabrication advice.
 
 ## Appearance
 
 The right-aligned name and version sit to the left of the RESOAuth mark. The rear carries the host designation, a table from physical pin to BCM GPIO to radio function and the two 5.6 mm marks, aligned on the same centreline. RF EN controls the supply switch.
 
-The prototype artwork uses Raspberry Pi’s [white HAT+ symbol](https://pip-assets.raspberrypi.com/categories/1215-raspberry-pi-hat/documents/RP-008285-DS-1-hat-plus-symbol-white.svg) on the black mask. The printed outline is 3.70 mm high and 9.38 mm wide with the supplied proportions. Raspberry Pi’s [wordmark guidelines](https://pip-assets.raspberrypi.com/categories/1215-raspberry-pi-hat/documents/RP-008287-DS-1-hat-plus-wordmark-guidelines.pdf) recommend 2.25–5 mm height and restrict the mark to compliant products. The artwork is included for review. Confirm the electrical, EEPROM and mechanical requirements below before releasing a marked product. The HAT+ artwork belongs to Raspberry Pi and is outside the project’s general artwork licence.
+The attached PCB extends 18.50 mm beyond the carrier on the microSD side. The prototype omits the HAT+ mark. Mechanical fit, EEPROM behaviour and electrical compliance still need hardware validation.
 
 ## Stock and assembly
 
@@ -114,7 +118,7 @@ Calibrate the fitted module into a rated 50 Ω load. Account for antenna gain, f
 
 ## ID and validation
 
-This prototype targets the standard, non-stacking class in the [Raspberry Pi HAT+ specification](https://pip-assets.raspberrypi.com/categories/1215-raspberry-pi-hat/documents/RP-008281-DS-1-hat-plus-specification.pdf). Compliance depends on physical testing. The board identifies Raspberry Pi 4 Model B and Raspberry Pi 5 as the intended hosts. Section 5 recommends including HAT+ in the product name. The prototype retains the family identifier Botaurus-PI and places the wordmark separately. It draws power via J1 and declares zero supplied current.
+This prototype uses the ID interface for the standard, non-stacking class in the [Raspberry Pi HAT+ specification](https://pip-assets.raspberrypi.com/categories/1215-raspberry-pi-hat/documents/RP-008281-DS-1-hat-plus-specification.pdf). Compliance depends on physical testing. The board identifies Raspberry Pi 4 Model B and Raspberry Pi 5 as the intended hosts. It draws power via J1 and declares zero supplied current.
 
 - Sections 2 and 3 reserve GPIO0 and GPIO1 for U1 with 3.9 kΩ pull-ups. The 1 kΩ pull-up holds write protection high. The CAT24C32 is at 0x50. The [v2 template](firmware/id.txt) uses product version 0x0001 for v0.1.
 - Section 3 recommends an overlay name and Appendix A lists the overlay record as required. The template requests the stock [spi0-1cs overlay](https://github.com/raspberrypi/linux/blob/rpi-6.12.y/arch/arm/boot/dts/overlays/spi0-1cs-overlay.dts) to select GPIO8 and disable the second SPI0 device. Check that the target OS provides it and verify discovery on both hosts. Avoid conflicting SPI overlays. Configure the remaining radio GPIOs in the application and enable I²C1 separately for Qwiic.
@@ -133,6 +137,6 @@ The template was round-tripped with eeptools revision c766eb31efe79da8ad9043ca05
 
 The PCB has front signal and ground copper, an In1 ground plane, an In2 power plane and rear routing with ground fill. Confirm the nominal 1.6 mm stack-up with the fabricator. KiCad 10 checks cover [ERC](verification/erc.rpt), [refilled DRC](verification/drc.rpt) and [saved copper with schematic parity](verification/saved.rpt). [Geometry checks](verification/geometry.txt) check the full trace width against adjacent reference copper outside each signal’s own launch clearances. Run `python3 verification/check.py` with sexpdata and Shapely to repeat them. Mechanical fit, standby sequencing, high-power operation and RF remain untested.
 
-To regenerate the images, install the KiCad 10 standard STEP libraries, sexpdata and Pillow. Run `python3 docs/fit/render.py` followed by `python3 docs/fit/overview.py`, `python3 docs/fit/plots.py` and `python3 docs/fit/silk.py`. Run `python3 manufacturing/build.py` from this folder in the complete repository to refresh the PCBWay package. After building the package, run `python3 docs/fit/layers.py` with Playwright and its Chromium browser to regenerate the aligned Gerber views. Run `python3 docs/fit/power.py` for the assembly, EEPROM and VCC pad details and `python3 docs/fit/qwiic.py` for the Qwiic overlay. Run `python3 docs/fit/rf_en.py` to overlay the two RF_EN trace layers on L3. Open the HTML file locally to select a net, isolate layers, hide copper fills, invert colours or flip the rear. The mounting scene uses the simplified [Pi 5 envelope](docs/fit/Pi-5-envelope.step) only during rendering.
+Run `make previews` at the repository root to render the PCB and the illustrative [Pi 5 envelope](docs/fit/Pi-5-envelope.step). See the [PoE notes](docs/PoE.md) for separate stacking checks.
 
 Adapted from [RESOWares Botaurus v0.1](https://github.com/RESOAuth/resowares-botaurus/tree/v0.1) and [Fulmar v0.1](https://github.com/RESOAuth/resowares-fulmar/tree/v0.1). Changes include the Pi interface, identification, supply switch, outline, copper, models and documentation. © 2026 RESOAuth. [CC BY-SA 4.0](LICENSE). Standard footprints adapted from the [KiCad libraries](https://www.kicad.org/libraries/license/). The [open hardware gear](https://oshwa.org/resources/open-source-hardware-logo/) is by Macklin Chaffee. The RESOAuth mark and crossed bin derive from Fulmar.

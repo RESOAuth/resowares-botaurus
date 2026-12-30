@@ -1,13 +1,13 @@
-"""Check the saved options. Run after copper refill with Python, sexpdata and Shapely 2."""
+"""Check the three v0.1 boards. Run after copper refill with Python, sexpdata and Shapely 2."""
 from pathlib import Path
 import math,sys,os
 from collections import Counter
 import sexpdata as sx
 from shapely.geometry import Point,LineString,Polygon,box
 from shapely.ops import unary_union
-from generate import kids,g,v,ref
+from boardio import kids,g,v,ref
 ROOT=Path(sys.argv[1] if len(sys.argv)>1 else Path(__file__).resolve().parents[2])
-sys.path.insert(0,str(next(ROOT.glob('PI - *'))/'options/SMA'))
+sys.path.insert(0,str(next(ROOT.glob('PI - *'))/'docs/sma'))
 from strip import INNER,TABS,CENTRES,SOCKET,GAP,DEPTH,WIDTH,PINS,LAYERS
 def load(d):return sx.loads(next(d.glob('*.kicad_pcb')).read_text())
 def fp(b,name):return next(t for t in kids(b,'footprint') if ref(t)==name)
@@ -20,19 +20,10 @@ def outline(p):
     return Polygon([q[1:3] for q in kids(g(p,'pts'),'xy')]).buffer(0)
 def measure(name):
     base=next(ROOT.glob(name+' -*'))
-    project=base/'options/SMA'
-    a,b=load(base/'design'),load(project)
+    project=base/'design'
+    b=load(project)
     pi=name=='PI'
-    for k in ['segment','via','arc']:
-        def signature(objects):
-            return Counter(sx.dumps(t) for t in objects if v(t,'net')!='/GND')
-        assert signature(kids(b,k))==signature(kids(a,k))
-        if not pi and k=='via':assert Counter(map(sx.dumps,kids(b,k)))==Counter(map(sx.dumps,kids(a,k)))
-    for f in kids(a,'footprint'):
-        h=fp(b,ref(f))
-        if not (not pi and f[1]=='Botaurus:Mount_M3'):
-            assert g(f,'at')==g(h,'at'),ref(f)
-        assert kids(f,'pad')==kids(h,'pad'),ref(f)
+    assert g(g(b,'setup'),'aux_axis_origin')[1:]=={'XQ':[102.7,153.5],'OL':[120,180.62],'PI':[86.5,126]}[name]
     x0,y0={'PI':(105,78),'XQ':(102.7,135),'OL':(120,162.12)}[name]
     def frame(pt):
         x,y=pt[:2]
@@ -92,10 +83,6 @@ def measure(name):
     bridges=[s for s in kids(b,'segment') if track(s).intersection(gap).length>.0001]
     assert len(bridges)==2
     assert all(v(t,'layer')=='B.Cu' and v(t,'net')=='/GND' and v(t,'width')==.2 for t in bridges)
-    if not pi:
-        base=Counter(sx.dumps(s) for s in kids(a,'segment'))
-        assert not (base-Counter(sx.dumps(s) for s in kids(b,'segment')))
-        assert len(kids(b,'segment'))==len(kids(a,'segment'))+8
     central=fp(b,'MH1')
     assert len(kids(central,'pad'))==1
     bore=kids(central,'pad')[0]
@@ -197,11 +184,11 @@ def measure(name):
         corner=next(row for row in contour if len(row)==3 and {row[0],row[-1]}=={(-12.,end),(-18.5,t)})
         assert all(abs(math.hypot(u+12,vv-t)-6.50)<2e-6 for u,vv in corner)
     assert tuple(sorted(holes))==tuple(sorted(carrier))==PINS
-    assert 'Found 0 DRC violations' in (project/'drc.rpt').read_text()
-    assert 'Found 0 unconnected pads' in (project/'drc.rpt').read_text()
+    assert 'Found 0 DRC violations' in (base/'verification/drc.rpt').read_text()
+    assert 'Found 0 unconnected pads' in (base/'verification/drc.rpt').read_text()
     print(f'{name}   {size[0]:g} x {size[1]:g} mm assembled blank. Copper fills clear both bridges on all four layers.')
     print('  Two rear 0.20 mm GND links, 0.325 mm clearance to perforations, two accessible cut windows.')
-    print('  Washer rings have solid GND on both sides. Signal and supply routing matches the standard board.')
+    print('  Washer rings have solid GND on both sides. No signal or supply routing crosses either tab.')
     return tuple(sorted(holes)),tuple(sorted(carrier)),(sorted(contour),sorted(breaks),sorted(rings))
 
 if __name__=='__main__':

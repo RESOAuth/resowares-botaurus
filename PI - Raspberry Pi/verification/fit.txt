@@ -1,5 +1,5 @@
 v0.1 CAD check using nominal 16 mm spacing and the simplified Pi 5 reference.
-Right edge of the U1 body on the H2 and H3 centreline, 61.50 mm from the left edge.
+Right edge of the U1 body on the H2 and H3 centreline, 61.50 mm from the left carrier edge.
 J2 to U1, including leads   5.53 mm
 U1 to C4   1.38 mm
 U1 to R5   2.11 mm

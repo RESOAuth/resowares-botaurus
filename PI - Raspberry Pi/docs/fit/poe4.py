@@ -68,11 +68,11 @@ text(2980, 112, "Raspberry Pi 4   /   Official PoE+ HAT", 48, green, True, "rm")
 line(100, 191, 2980, 191, fine, 3)
 text(100, 270, "Mounting pattern", 51, ink, True)
 text(1620, 270, "Stack height", 51, ink, True)
-u = 19
+u = 15
 
 
 def at(x, y):
-    return round(133 + x * u), round(415 + y * u)
+    return round(387 + x * u), round(472 + y * u)
 
 
 def rect(x, y, w, h, rad, fill=None, col=None, t=3):
@@ -165,18 +165,21 @@ for k in ("gr_line", "gr_arc"):
             ]
         d.line([at(*pt) for pt in pts], fill=ink, width=7, joint="curve")
 dim(at(3.5, 0)[0], 380, at(61.5, 0)[0], "58 mm")
-dim(1404, at(0, 3.5)[1], at(0, 52.5)[1], "49 mm", True)
+dim(1391, at(0, 3.5)[1], at(0, 52.5)[1], "49 mm", True)
 text(*at(32.5, 12), "40-pin GPIO", 37, ink, True, "mm")
-text(*at(32.5, 15.25), "Four shared M2.5 mounting points", 33, muted, False, "mm")
+text(*at(32.5, 15.65), "Four shared M2.5 mounting points", 33, muted, False, "mm")
 line(132, 1578, 202, 1578, ink, 8)
 text(225, 1578, "Botaurus outline", 38, ink, True)
 d.rectangle((680, 1558, 750, 1598), fill="#daf1e9", outline=green, width=3)
 text(779, 1578, "PoE+ HAT below", 38, green, True)
+dot(-10.25, 28, 1.375, white, ink)
 # Side elevation. No assumption about the upper components or pin length.
 x = 1630
+u = 19
 top = 493
 poe = top + 16 * u
 d.rectangle((x, top - 31, x + 65 * u, top), fill=ink)
+# The cross-section shows the common mounting area of the two PCBs.
 d.rectangle((x, poe, x + 65 * u, poe + 31), fill=green)
 for xx in [x + 3.5 * u, x + 61.5 * u]:
     d.rectangle((xx - 38, top, xx + 38, poe), fill="#d2b079")

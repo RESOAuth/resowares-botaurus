@@ -69,8 +69,8 @@ assert abs(g(ce,'at')[2] - ((ty+.7)+(cy-1.65))/2) < .05
 assert {k for k,(_,n) in pts.items() if n=='/ID_SC'}=={'U1.6','J1.28','R5.2'}
 assert {k for k,(_,n) in pts.items() if n=='/ID_SD'}=={'U1.5','J1.27','R4.2'}
 zones=[z for z in kids(pcb,'zone') if v(z,'layer')=='In1.Cu']
-assert len(zones)==1 and v(zones[0],'net')=='/GND'
-ground=unary_union([Polygon([q[1:] for q in kids(g(poly,'pts'),'xy')]).buffer(0) for poly in kids(zones[0],'filled_polygon')])
+assert len(zones)==2 and all(v(z,'net')=='/GND' for z in zones)
+ground=unary_union([Polygon([q[1:] for q in kids(g(poly,'pts'),'xy')]).buffer(0) for z in zones for poly in kids(z,'filled_polygon')])
 clk=[l for l in kids(pcb,'segment') if v(l,'net')=='/SCK']
 assert clk and all(v(l,'layer')=='F.Cu' for l in clk)
 assert not any(v(f,'net')=='/SCK' for f in kids(pcb,'via'))
@@ -149,10 +149,10 @@ placements=list(csv.DictReader((root/'assembly/front-pos.csv').open()))
 assert len(placements)==14
 for a in placements:
  x,y,*_=g(fp[a['Ref']],'at')[1:]
- assert math.dist((x-105,126-y),(float(a['PosX']),float(a['PosY'])))<1e-5
+ assert math.dist((x-86.5,126-y),(float(a['PosX']),float(a['PosY'])))<1e-5
 print('Checked RESOWares Botaurus-PI v0.1')
 print('SHA256',hashlib.sha256(path.read_bytes()).hexdigest())
-print('J1 pin 1 on inner row at (8.37, 4.77) from upper left. Checked all 40 holes and assigned nets.')
+print('J1 pin 1 on inner row at (26.87, 4.77) from the attached board upper left. Checked all 40 holes and assigned nets.')
 print('Four M2.5 centres with 58 x 49 mm spacing. Antenna end at left.')
 print('Checked radio, switch, ID, Qwiic and isolated CE test pad assignments.')
 print(f'SPI clock {pathclk.length:.2f} mm F.Cu, zero vias. Centreline over filled In1 ground outside 1.14 mm header radius.')
@@ -162,9 +162,9 @@ print('14 front placements match PCB centres. Physical and electrical behaviour 
 # clearance of the same net, never an unrelated obstruction or plane split.
 def plane(name, layer='In2.Cu'):
  parts = [z for z in kids(pcb,'zone') if v(z,'layer')==layer and v(z,'net')=='/'+name]
- assert len(parts)==1
+ assert len(parts)==(2 if name=='GND' else 1)
  return unary_union([Polygon([xy[1:] for xy in kids(g(poly,'pts'),'xy')]).buffer(0)
-                     for poly in kids(parts[0],'filled_polygon')])
+                     for part in parts for poly in kids(part,'filled_polygon')])
 rails = {'3V3':plane('3V3'), 'PI_5V':plane('PI_5V')}
 assert all(p.geom_type=='Polygon' for p in rails.values())
 for signal in ['SCK','NSS','MOSI','MISO','BUSY','IRQ','RESET','RF_EN','ID_SC','ID_SD','SDA','SCL','WP','RF_5V']:
@@ -408,7 +408,7 @@ for cap in ('C2','C5','C6'):
   assert v(g(frame,'stroke'),'width')==.15
 assert len(label_x)==1
 print('C2, C5 and C6 labels form a vertical column. C5, C6 and SW have matching outline offsets.')
-print('The 5 V pad centres of C6, C5 and C2 align with U2.1 at x = %.4f mm.' % (pts['U2.1'][0][0]-105))
+print('The 5 V pad centres of C6, C5 and C2 align with U2.1 at x = %.4f mm.' % (pts['U2.1'][0][0]-86.5))
 print('C1 sits beside C2. C1 and C4 have matching pad rows and aligned legends.')
 for r in ('C2','C3','C5','C6'):
  spare = r in ('C5','C6')

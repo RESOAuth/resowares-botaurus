@@ -2,7 +2,7 @@
 from views import *
 from statistics import median
 from compose import txt,ink,muted,export
-sys.path.insert(0,str(next(ROOT.glob('PI - *'))/'options/SMA'))
+sys.path.insert(0,str(next(ROOT.glob('PI - *'))/'docs/sma'))
 from strip import WIDTH,TABS,DEPTH,GAP
 def apart(a):
     px=a.width/WIDTH

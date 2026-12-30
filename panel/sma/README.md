@@ -1,6 +1,6 @@
 # RESOWares Botaurus v0.1 - SMA panel review
 
-**I would prototype the nine-carrier panel with solid factory tabs.** Every perforation belongs to the user. Both styles use the same outline. PCBWay still needs to confirm assembly support and routing access. The seven-carrier layout adds a third PI for 6.3% more panel area than six. Actual pricing depends on the factory's panel yield, design count and finishing charges.
+**The recommended prototype panel is 9up-Route with solid factory tabs.** On this layout every perforation belongs to the user. Both styles use the same outline. PCBWay still needs to confirm assembly support and routing access. The seven-carrier layout adds a third PI for 6.3% more panel area than six. Actual pricing depends on the factory's panel yield, design count and finishing charges.
 
 ![Three mixed layouts at the same scale](Layout-options-preview.png)
 
@@ -57,4 +57,4 @@ python3 panel/sma/plates.py build/sma
 python3 panel/sma/inspect_panel.py build/sma
 ```
 
-Open Botaurus-panel.html locally. The views use KiCad's saved panel renders. The trimmed view removes the waste at the nominal boundaries. Rebuild whenever any source in options/SMA changes.
+Open Botaurus-panel.html locally. The views use KiCad's saved panel renders. The trimmed view removes the waste at the nominal boundaries. Rebuild whenever any source in a carrier’s `design/` folder changes.

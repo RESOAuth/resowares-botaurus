@@ -1,8 +1,8 @@
 # Botaurus v0.1 prototype review
 
-**Ready for a fabricator review and a first-article build.** Check the stack, black mask and stencil instructions with PCBWay first. No board has been fabricated, measured or qualified as a HAT+. The [nine-board layout](README.md) is a fit study. Use the individual board files to request a quote.
+**Engineering review only.** No board has been fabricated, measured or qualified as a HAT+. Each single-board package includes the SMA breakaway. For a combined quote see the [routed panel and factory separation instructions](sma/). Confirm the stack, black mask, tab retention and stencil instructions with PCBWay before release.
 
-[PI routing](../PI%20-%20Raspberry%20Pi/docs/tracks.png) · [PI assembly](../PI%20-%20Raspberry%20Pi/docs/placement.png) · [Part numbers and designators](parts.csv) · [Family geometry](checks.md)
+[PI routing](../PI%20-%20Raspberry%20Pi/docs/routing/Copper.png) · [PI assembly](../PI%20-%20Raspberry%20Pi/docs/placement.png) · [Part numbers and designators](parts.csv) · [Family geometry](checks.md)
 
 ## Three PI passes
 
@@ -14,25 +14,25 @@ The [HAT+ specification](https://datasheets.raspberrypi.com/hat/hat_plus_specifi
 
 Why keep the switch and bias parts? The [TPS22919](https://www.ti.com/lit/ds/symlink/tps22919.pdf) disconnects the radio supply on loss of enable and discharges its output. R2 and R3 give ON a defined state. R1 holds NSS high at boot. Four vias in an L feed U3 pin 1 and the 47 µF input capacitor C3 through a shared copper fill. All other vias clear the L3 5 V region. The switch controls the ramp to C2 (100 µF). C5 and C6 are optional parallel pads with no paste or placements. The 1.5 A continuous switch rating does not guarantee the host supply can sustain TX. See [PI bring-up](../PI%20-%20Raspberry%20Pi/README.md) for the power sequence and checks.
 
-The [marked PI prototype](../PI%20-%20Raspberry%20Pi/README.md#appearance) needs a physical HAT+ check before product release. The four-layer Gerber files are available in the [offline copper viewer](../PI%20-%20Raspberry%20Pi/docs/routing/Copper.html).
+The [PI prototype](../PI%20-%20Raspberry%20Pi/README.md#appearance) omits the HAT+ mark. Check the full 83.50 × 56 mm envelope, power sequencing, EEPROM and mechanical clearances before making any compliance claim. Inspect the [four aligned copper layers](../PI%20-%20Raspberry%20Pi/docs/routing/Copper.html) locally.
 
 ## Three family passes
 
 1. **Assembly and sourcing.** Compared all three placement lists, shared footprints and parts. On OL four ground via bores overlapped same-net solder lands, two at J3 and two at U2. Moved those vias outside the pads to reduce solder wicking. Two more ground vias moved away from printing. No signal pin assignments changed.
-2. **Electrical and mechanical checks.** Ran ERC, both saved and refilled DRC, parity, stack, Qwiic, clock and thermal-window checks. All three clocks stay over L2 ground without a via. All three ground openings are solid and paste-free. The compact fit study still fits three of each with nominal 1.6 mm routing gaps. The study needs panel tooling and tab design before production.
+2. **Electrical and mechanical checks.** Ran ERC, both saved and refilled DRC, parity, stack, Qwiic, clock and thermal-window checks. All three clocks stay over L2 ground without a via. All three ground openings are solid and paste-free. The [nine-carrier layout](sma/) fits three of each model with all nine strips attached on a 274.5 × 210 mm panel.
 3. **Release files.** Re-exported 10 Gerber layers and two drill files per model with KiCad 10.0.9. All 36 matched the packages after removing creation timestamps. Matched the BOM, part numbers, KiCad positions, front rotations and stencil centres to each board. A correct data export cannot verify a physical pick-and-place machine’s zero angle. Confirm pin 1 with the assembler.
 
 ## PCBWay review
 
-Dimensions in mm. Track is the narrowest routed segment. Clearance is the configured minimum, checked by DRC. Pad gap is the smallest different-net pad spacing within an SMD footprint. U3 web is the actual strip of mask between adjacent plotted openings. Bore distance is from the via drill edge to the closest front SMD land. SMT and paste columns count placements and apertures.
+Dimensions in mm. The two rear 0.20 mm ground links on each breakaway are the narrowest tracks. Clearance is the configured minimum, checked by DRC. Pad gap is the smallest different-net pad spacing within an SMD footprint. U3 web is the actual strip of mask between adjacent plotted openings. Bore distance is from the via drill edge to the closest front SMD land. SMT and paste columns count placements and apertures.
 
 | Model | Track | Clearance rule | IC pad gap | U3 mask web | Via bore to SMD | Vias | SMT | Paste |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| XQ | 0.220 | 0.200 | 0.230 | 0.128 | 0.295 | 51 | 10 | 50 |
-| OL | 0.230 | 0.200 | 0.230 | 0.128 | 0.330 | 60 | 8 | 46 |
-| PI | 0.220 | 0.200 | 0.300 | 0.198 | 0.370 | 82 | 13 | 58 |
+| XQ | 0.200 | 0.200 | 0.230 | 0.128 | 0.295 | 51 | 10 | 50 |
+| OL | 0.200 | 0.200 | 0.230 | 0.128 | 0.330 | 60 | 8 | 46 |
+| PI | 0.200 | 0.200 | 0.300 | 0.198 | 0.370 | 82 | 13 | 58 |
 
-- **Copper.** The 6/6 mil target is 0.1524 mm. All three use at least 0.22 mm tracks and a 0.20 mm clearance rule. The 0.65/0.30 mm vias give a nominal 0.175 mm annulus. Ask for both sides tented. Confirm 1.60 mm FR-4, 35/18/18/35 µm copper, ENIG, black mask and white legend against the [PCBWay process table](https://www.pcbway.com/capabilities.html).
+- **Copper.** The 6/6 mil target is 0.1524 mm. All three use a 0.20 mm minimum track and clearance rule, including the two sacrificial ground links. The 0.65/0.30 mm vias give a nominal 0.175 mm annulus. Ask for both sides tented. Confirm 1.60 mm FR-4, 35/18/18/35 µm copper, ENIG, black mask and white legend against the [PCBWay process table](https://www.pcbway.com/capabilities.html).
 - **Mask and print.** PCBWay lists a 4.5 mil (0.1143 mm) black mask bridge for this copper class. U3 on XQ and OL has only about 0.014 mm margin. Confirm separate openings with no automatic enlargement that eliminates the web. Board text meets the [0.15 mm stroke and 0.8 mm height guidance](https://www.pcbway.com/helpcenter/design_instruction/How_to_make_my_silkscreen_clear_and_beautiful_on_PCB__.html). Check small graphics in the CAM proof. Four XQ via locations intended for tenting overlap the rear title and instruction lettering. Check that the text remains legible after CAM processing.
 - **Assembly.** Use the board-specific BOM and Placement.csv in each package per [PCBWay’s assembly requirements](https://www.pcbway.com/assembly-file-requirements.html). Confirm the 18 U2 edge pads are printed and reflowed empty for later hand soldering, including the two isolated antenna lands. Keep the 13 × 13 mm ground square free of paste, solder and adhesive. Check the real module’s underside and gap before selecting a thermal interface. Leave hosts, radio, headers and fasteners off the SMT order.
 

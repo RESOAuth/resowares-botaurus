@@ -1,6 +1,6 @@
 Reference,Value,Quantity,Package,Side,Fit
 U1,XIAO ESP32S3,1,XIAO_14P_Socket,top,XIAO ESP32S3 or Adafruit QT Py ESP32-S3 - fit one on two 1x07 sockets
-U2,LoRa2021F33-2G4,1,NiceRF_39x21,top,Hand solder after reflow - NiceRF with both antenna sockets enabled - choose sub-GHz band before purchase
+U2,LoRa2021F33-2G4,1,NiceRF_39x21_SMA,top,Hand solder after reflow - NiceRF with both antenna sockets enabled - choose sub-GHz band before purchase
 J1,D0 - D6 + P2,1,Header_1x08,bottom,Straight 2.54 mm male 0.64 mm posts toward breadboard - rate for load
 J2,5V - D7 + P3,1,Header_1x08,bottom,Straight 2.54 mm male 0.64 mm posts toward breadboard - rate for load
 C1,100 nF,1,C_0805_2012Metric,top,0805 ceramic X7R 16 V minimum

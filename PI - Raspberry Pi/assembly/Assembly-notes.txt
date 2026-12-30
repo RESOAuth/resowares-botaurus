@@ -1,19 +1,11 @@
-RESOWares Botaurus-PI v0.1
-Prototype review, front SMT only
-
-65 x 56 mm, four layers, FR4, 1.6 mm, ENIG, black mask and white silk.
-Confirm the 35 / 18 / 18 / 35 um copper stack. Tent both sides of vias.
-Retain the routed left notch and both internal cable slots.
-Keep the 13 x 13 mm exposed ground square free of paste and solder.
-
-Fit only the 13 entries in Placement.csv. Coordinates are mm from the
-lower left in front view, with the GPIO header at the top. J2 opens right.
-Fit C2 (100 uF) nearest the radio and C3 (47 uF) at the switch input.
-Leave C5 and C6 empty. These two positions have no stencil openings.
-Pin 1 on both U1 and U3 is at the lower left in front view. Check
-rotations against the assembly drawing and tape. Keep the ID EEPROM
-blank for per-unit programming. No substitutions without review.
-
-Confirm reflow of the 18 U2 lands empty for hand soldering later.
-Preserve all 58 stencil openings, including both isolated antenna lands.
-Do not place U2 or J1. TP1 and TP2 are bare probe pads. No hardware fitted.
+RESOWares Botaurus-PI v0.1 - single carrier with SMA breakaway
+Engineering review only. Supply the complete 83.5 x 56 mm outline with strip attached.
+Keep both four-hole tabs and both 0.20 mm rear GND links intact. No cutting or scoring at the white bars.
+The eight 0.55 mm NPTH holes are part of the product. Preserve both D cuts, all mounting holes and exposed GND rings.
+Four layers, 1.6 mm FR-4, 35 / 18 / 18 / 35 um copper, ENIG, black mask, white silk, vias tented both sides.
+Confirm mask dams at U3. Coordinates in mm from the lower left of the full attached outline in front view.
+Only fit the 13 parts in Placement.csv. Confirm tape orientation, pin 1 and stencil before release.
+J2 opens right with the GPIO header at the top. Keep both internal slots. Leave C5 and C6 empty. Fit C2 (100 uF) nearest U2 and C3 (47 uF) at the switch input. Check U1 and U3 pin 1. Leave the EEPROM blank.
+Please confirm pre-tinning of all 18 U2 lands including pins 9 and 10. Retain all 58 front paste openings.
+Leave U2 empty for later hand soldering. Keep the exposed 13 x 13 mm square free of solder and paste.
+Do not supply headers, hosts, radio, antenna hardware or coax. No solder paste on the SMA contacts.

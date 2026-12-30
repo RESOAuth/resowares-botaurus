@@ -6,7 +6,7 @@ from pathlib import Path
 import cadquery as cq
 from cadquery import Workplane as WP
 root=Path(os.environ.get('R',Path(__file__).resolve().parents[2]))
-s=next(root.glob('PI - *'))/'options/SMA'
+s=next(root.glob('PI - *'))/'docs/sma'
 sys.path.insert(0,str(s))
 from strip import PINS,SOCKET,HALF_PITCH
 # Same trimmed board, contacts and bulkheads as the right-angle model, in strip coordinates.

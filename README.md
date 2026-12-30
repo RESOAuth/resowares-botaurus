@@ -1,22 +1,28 @@
 # RESOWares Botaurus
 
-Four-layer carriers for the [NiceRF LoRa2021F33-2G4](https://www.nicerf.com/lora-module/lora2021f33-2g4.html). All three models are at **v0.1**, ahead of the first fabrication run.
+Four-layer carriers for the [NiceRF LoRa2021F33-2G4](https://www.nicerf.com/lora-module/lora2021f33-2g4.html). **Every v0.1 design includes the dual SMA breakaway attached.** The first fabrication run is pending.
 
-[![Populated Botaurus-XQ, Botaurus-OL and Botaurus-PI at the same scale](panel/populated-preview.png)](panel/populated.png)
+[![Botaurus-XQ, OL and PI with their SMA breakaways at the same scale](tools/sma/Family-preview.png)](tools/sma/Family.png)
 
-[PI carrier without the host](panel/populated-carriers.png) · [Bare carriers](panel/family.png)
+[Bare front](tools/sma/Top-down-bare.png) · [Bare rear](tools/sma/Underside-upright-bare.png) · [Populated boards](tools/sma/Top-down.png) · [Antenna mounting](PI%20-%20Raspberry%20Pi/docs/sma/Snap-assembly.png)
 
-The dimensions refer to each carrier. The top views use illustrative STEP models for the hosts and radios.
+| Model | Host | Supplied PCB (mm) | After separation (mm) | Files |
+| --- | --- | --- | --- | --- |
+| [Botaurus-XQ](XQ%20-%20XIAO%20and%20QT%20Py/) | Seeed XIAO or Adafruit QT Py ESP32-S3 | 40 × 88.50 | 40 × 70 | [KiCad](XQ%20-%20XIAO%20and%20QT%20Py/design/RESOWares-Botaurus-XQ.kicad_pro) · [Copper](XQ%20-%20XIAO%20and%20QT%20Py/docs/routing/Copper.png) · [Review ZIP](XQ%20-%20XIAO%20and%20QT%20Py/manufacturing/packages/RESOWares_Botaurus_XQ_0.1_SMD.zip) |
+| [Botaurus-OL](OL%20-%20Olimex%20ESP32-P4/) | Olimex ESP32-P4-DevKit Rev F | 40 × 154.62 | 40 × 136.12 | [KiCad](OL%20-%20Olimex%20ESP32-P4/design/RESOWares-Botaurus-OL.kicad_pro) · [Copper](OL%20-%20Olimex%20ESP32-P4/docs/routing/Copper.png) · [Review ZIP](OL%20-%20Olimex%20ESP32-P4/manufacturing/packages/RESOWares_Botaurus_OL_0.1_SMD.zip) |
+| [Botaurus-PI](PI%20-%20Raspberry%20Pi/) | Raspberry Pi 4 Model B or Pi 5 | 83.50 × 56 | 65 × 56 | [KiCad](PI%20-%20Raspberry%20Pi/design/RESOWares-Botaurus-PI.kicad_pro) · [Copper](PI%20-%20Raspberry%20Pi/docs/routing/Copper.png) · [Review ZIP](PI%20-%20Raspberry%20Pi/manufacturing/packages/RESOWares_Botaurus_PI_0.1_SMD.zip) |
 
-| Model | Host | PCB | KiCad 10 |
-| --- | --- | --- | --- |
-| [Botaurus-XQ](XQ%20-%20XIAO%20and%20QT%20Py/) | Seeed XIAO or Adafruit QT Py ESP32-S3 | 40 × 69 mm | [Project](XQ%20-%20XIAO%20and%20QT%20Py/design/RESOWares-Botaurus-XQ.kicad_pro) · [Board](XQ%20-%20XIAO%20and%20QT%20Py/design/RESOWares-Botaurus-XQ.kicad_pcb) · [Schematic](XQ%20-%20XIAO%20and%20QT%20Py/design/RESOWares-Botaurus-XQ.kicad_sch) |
-| [Botaurus-OL](OL%20-%20Olimex%20ESP32-P4/) | Olimex ESP32-P4-DevKit Rev F | 40 × 138 mm | [Project](OL%20-%20Olimex%20ESP32-P4/design/RESOWares-Botaurus-OL.kicad_pro) · [Board](OL%20-%20Olimex%20ESP32-P4/design/RESOWares-Botaurus-OL.kicad_pcb) · [Schematic](OL%20-%20Olimex%20ESP32-P4/design/RESOWares-Botaurus-OL.kicad_sch) |
-| [Botaurus-PI](PI%20-%20Raspberry%20Pi/) | Raspberry Pi 4 Model B or Pi 5 | 65 × 56 mm | [Project](PI%20-%20Raspberry%20Pi/design/RESOWares-Botaurus-PI.kicad_pro) · [Board](PI%20-%20Raspberry%20Pi/design/RESOWares-Botaurus-PI.kicad_pcb) · [Schematic](PI%20-%20Raspberry%20Pi/design/RESOWares-Botaurus-PI.kicad_sch) |
+Dimensions exclude connector and host overhangs. The host and radio models illustrate placement.
 
-## Optional SMA strips and mixed panels
+## SMA breakaway
 
-Each carrier has a separate [SMA option](tools/sma/README.md) with a detachable antenna bracket. The [PCBWay panel layouts](panel/sma/README.md) combine six, seven or nine carriers. Keep both ground links and the SMA strip attached to each unit during factory separation.
+Each board includes the same [40 × 16.50 mm bracket](tools/sma/). Two D-shaped openings on 27 mm centres accept compatible bulkheads. The plated contacts and washer rings carry ground only. Use a separate coax lead from each active radio socket to its antenna.
+
+Leave it flat or [mount it upright](tools/sma/XQ-upright.png). To detach it, disconnect power, cut both exposed rear ground links and support the carrier while separating the two perforated tabs. Dress the edges before fitting pins.
+
+[![Attached strip and clean separation on Botaurus-XQ](tools/sma/XQ-side-by-side.png)](tools/sma/Breakaway-labels.png)
+
+**For assembly and panel routing, keep both tabs and ground links intact.** The [mixed panel layouts](panel/sma/) provide separate factory tabs for six, seven or nine complete units.
 
 ## Radio mounting
 
@@ -34,6 +40,12 @@ Use **Qwiic** with a capital Q and lowercase wiic on all Botaurus silkscreens, s
 
 All three models use 0603 (1608 metric) resistors rated at 100 mW with 1% tolerance. The 100 nF capacitors use 0805 and the 47 µF and PI-only 100 µF capacitors use 1210. See the [shared parts list](panel/parts.csv).
 
-Each folder contains its own design, libraries, assembly notes and checks. The individual root Make targets still build Botaurus-XQ. Run `make family-check` with KiCad 10, Python, sexpdata and Shapely to check all three designs. See the [shared verification results](panel/checks.md), [nine-board fit study](panel/) and [licence](LICENSE).
+Each model has one editable KiCad 10 project in its own `design/` folder. Keep the full repository together for the shared tools and parts list. See the [rebuild guide](tools/sma/#reproduce), [verification results](panel/checks.md) and [licence](LICENSE).
+
+| Root command | Result |
+| --- | --- |
+| `make family-check` | Check all three projects, review packages and all nine bracket pairings |
+| `make previews` | Rebuild the family, individual board and copper views |
+| `make pcbway` | Rebuild the three single-board review packages and verify the plots |
 
 Use v0.1 for the first run of each model. Advance the version only for a changed design going to fabrication. Development edits and identical reorders keep the current version.

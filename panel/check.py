@@ -15,10 +15,10 @@ from shapely.ops import unary_union
 here = Path(__file__).resolve().parent
 root = here.parent
 sys.path.insert(0, str(root / "XQ - XIAO and QT Py" / "scripts"))
-from planes import children, node, net, value, fills, check
+from planes import children, node, net, value, fills, check, carrier_ground
 
 # Centres in the fabrication plots, from the bottom-left origin.
-models = {"XQ": (20.0, 16.0, 50), "OL": (20.0, 18.88, 46), "PI": (21.13, 23.5, 58)}
+models = {"XQ": (20.0, 35.5, 50), "OL": (20.0, 35.5, 46), "PI": (39.63, 23.5, 58)}
 
 
 def run(work, *args):
@@ -104,7 +104,7 @@ def geometry(b, model):
                      ("dielectric 2", 1.114), ("In2.Cu", .018), ("dielectric 3", .18),
                      ("B.Cu", .035)], "Stack mismatch")
     zones = fills(b)
-    gnd, ref = zones["F.Cu", "GND"], zones["In1.Cu", "GND"]
+    gnd, ref = zones["F.Cu", "GND"], carrier_ground(zones)
     rail = "PI_5V" if model == "PI" else "RF_5V"
     for plane in (ref, zones["In2.Cu", rail], zones["In2.Cu", "3V3"]):
         check(plane.geom_type == "Polygon" and plane.is_valid, "Split reference or power region")
@@ -115,7 +115,7 @@ def geometry(b, model):
         supply = [v for v in children(b, "via") if net(v) == rail]
         check(len(supply) == 4 and all(zones["In2.Cu", rail].covers(Point(node(v, "at")[1:3]))
                                         for v in supply), "Check OL radio feed")
-    u, = [f for f in children(b, "footprint") if f[1].endswith(":NiceRF_39x21")]
+    u, = [f for f in children(b, "footprint") if f[1].endswith((":NiceRF_39x21", ":NiceRF_39x21_SMA"))]
     ux, uy, *angle = node(u, "at")[1:]
 
     def project(r):
@@ -176,6 +176,7 @@ def check_model(model):
 if __name__ == "__main__":
     lines = ["# Botaurus v0.1 family checks", "",
              "Each model passed ERC, saved and refilled DRC, schematic parity and stack checks.",
+             "Every v0.1 board includes the [SMA breakaway](../tools/sma/). See the [nine pairing checks](../tools/sma/checks.txt).",
              "All three boards use the Qwiic spelling and the GND, 3.3 V, SDA, SCL pin order.",
              "SCK stays on L1 over L2 ground outside the clock header clearances. No SCK vias.",
              "The front mask plot has one 13 × 13 mm window over solid GND. No paste touches it.",

@@ -7,8 +7,8 @@ SDA 65.70 mm total, 64.00 mm on L4, 1.70 mm on L1.
 SCL 63.41 mm total, 61.71 mm on L4, 1.70 mm on L1.
 J2 faces right at 30.9 mm from the top. Both Qwiic lines pass below the RESET and IRQ vias.
 Checked RESOWares Botaurus-PI v0.1
-SHA256 ff6c4460f5e86d93630352f8466d0ed759c7e3405c86513e0c6f41746305c3b5
-J1 pin 1 on inner row at (8.37, 4.77) from upper left. Checked all 40 holes and assigned nets.
+SHA256 a40b6f2abe3dc8c4b067791d15b7b70e6e3201e180298a24dddc2cb152f622e0
+J1 pin 1 on inner row at (26.87, 4.77) from the attached board upper left. Checked all 40 holes and assigned nets.
 Four M2.5 centres with 58 x 49 mm spacing. Antenna end at left.
 Checked radio, switch, ID, Qwiic and isolated CE test pad assignments.
 SPI clock 56.80 mm F.Cu, zero vias. Centreline over filled In1 ground outside 1.14 mm header radius.
@@ -38,6 +38,6 @@ The input to U3 lines up with C3. C3, C2, C1 and C4 sit 17.85 mm from the top ed
 U3 pins 5 and 6 joined across a 1.00 mm land. A 0.22 mm ground trace links pin 2 to the front pour.
 Continuous 0.50 mm L1 ground path verified above C6, connected to J1.25.
 C2, C5 and C6 labels form a vertical column. C5, C6 and SW have matching outline offsets.
-The 5 V pad centres of C6, C5 and C2 align with U2.1 at x = 41.7156 mm.
+The 5 V pad centres of C6, C5 and C2 align with U2.1 at x = 60.2156 mm.
 C1 sits beside C2. C1 and C4 have matching pad rows and aligned legends.
 C2 fitted 100 uF. C5 and C6 have parallel bare lands, no stencil apertures or placements. C3 stays 47 uF.

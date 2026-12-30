@@ -1,4 +1,4 @@
-"""Orthographic, equal-scale KiCad views from the three SMA option boards.
+"""Orthographic, equal-scale KiCad views from the three v0.1 boards.
 Run from the workspace with KiCad 10, Pillow and sexpdata. Writes only previews.
 """
 from pathlib import Path
@@ -9,7 +9,7 @@ HERE=Path.cwd()
 ROOT=Path(os.environ.get('R', Path(__file__).resolve().parents[2]))
 OUT=Path(os.environ.get('OUT',ROOT.parent/'Botaurus-SMA-PCBWay'))
 OUT.mkdir(exist_ok=True)
-sources={k:next((next(ROOT.glob(k+' - *'))/'options/SMA').glob('*.kicad_pcb')) for k in ('XQ','OL','PI')}
+sources={k:next((next(ROOT.glob(k+' - *'))/'design').glob('*.kicad_pcb')) for k in ('XQ','OL','PI')}
 def kids(a,k):return [t for t in a if isinstance(t,list) and t and str(t[0])==k]
 def val(a,k):return next(iter(kids(a,k)),[None,None])[1]
 def digest(f):return hashlib.sha256(f.read_bytes()).hexdigest()
@@ -37,6 +37,20 @@ def render(name,cache):
     key=name.split('-')[0];src=sources[key]
     scene=sx.loads(src.read_text().replace('(color "Black")','(color "#092229F9")'))
     if name=='PI-loose':scene=strip(scene)
+    with_pi=name in {'PI-mounted','PI-angle'}
+    if name=='XQ-qtpy':
+        for fp in kids(scene,'footprint'):
+            for m in kids(fp,'model'):
+                m[1]=m[1].replace('XIAO-socketed.step','QTPy-S3-socketed.step')
+    for fp in kids(scene,'footprint'):
+        ref=kids(fp,'property')[0][2]
+        extras=[]
+        if with_pi and ref=='H1':extras=[('Pi-5-envelope.step','0 0 0')]
+        if name=='OL-bench' and ref=='U1':extras=[('bench.wrl','-2.54 0 0'),('plug.step','0 0 0')]
+        for filename,offset in extras:
+            model=src.parents[1]/'docs'/'fit'/filename
+            fp.append([sx.Symbol('model'),str(model),sx.loads(f'(offset(xyz {offset}))'),
+                       sx.loads('(scale(xyz 1 1 1))'),sx.loads('(rotate(xyz 0 0 0))')])
     points=[kids(p,k)[0][1:3] for tag in ('gr_line','gr_arc') for p in kids(scene,tag) if val(p,'layer')=='Edge.Cuts' for k in ('start','end')]
     span=tuple(round(max(c)-min(c),4) for c in zip(*points))
     assert span==((16.5,40) if name=='PI-loose' else {'XQ':(40,88.50),'OL':(40,154.62),'PI':(83.50,56)}[key]),span
@@ -55,10 +69,16 @@ def render(name,cache):
         mock.write_text(sx.dumps(scene))
         args={'XQ':(1800,3900,.858),'OL':(1620,5910,.835),'PI':(3200,2230,.875)}
         if name=='PI-loose':args['PI']=(1360,3060,.868)
+        if with_pi or name=='PI-reference-bare':args['PI']=(4450,2510,.755)
+        if name=='OL-bench':args['OL']=(1820,3540,.72)
+        rot='0,0,0'
+        if name.endswith('-angle'):
+            args={'PI':(3400,2650,.62),'OL':(2300,4100,.73),'XQ':(2400,3150,.69)}
+            rot='-37,0,28' if key=='PI' else '-38,0,-24'
         w,h,z=args[key]
         log=cache/(name+'.log')
         with log.open('w') as stream:
-            subprocess.run(['kicad-cli','pcb','render','--side',('bottom' if name.endswith('rear') else 'top'),'--background','transparent','--quality','basic','--use-board-stackup-colors','--zoom',str(z),'-w',str(w),'-h',str(h),'--light-camera','.11','--light-top','.40','--light-bottom','.40','--light-side','.28','-o',str(cache/(name+'.png')),str(mock)],check=True,stdout=stream,stderr=stream)
+            subprocess.run(['kicad-cli','pcb','render','--rotate',rot,'--side',('bottom' if name.endswith('rear') else 'top'),'--background','transparent','--quality','basic','--use-board-stackup-colors','--zoom',str(z),'-w',str(w),'-h',str(h),'--light-camera','.11','--light-top','.40','--light-bottom','.40','--light-side','.28','-o',str(cache/(name+'.png')),str(mock)],check=True,stdout=stream,stderr=stream)
     print(name,span,flush=True)
 def img(k):
     a=Image.open(HERE/(k+'.png')).convert('RGBA')
@@ -85,7 +105,7 @@ def save(a,name):
     a.save(HERE/(name+'-sm.png'))
 
 if __name__=='__main__':
-    for name in (sys.argv[1:] or ['PI-loose','XQ','OL','PI','XQ-bare','OL-bare','PI-bare','XQ-bare-rear','OL-bare-rear','PI-bare-rear','XQ-rear','OL-rear','PI-rear']):
+    for name in (sys.argv[1:] or ['PI-mounted','PI-reference-bare','XQ-qtpy','OL-bench','XQ-angle','OL-angle','PI-angle','PI-loose','XQ','OL','PI','XQ-bare','OL-bare','PI-bare','XQ-bare-rear','OL-bare-rear','PI-bare-rear','XQ-rear','OL-rear','PI-rear']):
         render(name,HERE)
         print('cropped',img(name).size,flush=True)
     assert start=={k:digest(f) for k,f in sources.items()}
