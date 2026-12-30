@@ -14,6 +14,10 @@ The dimensions refer to each carrier. The top views use illustrative STEP models
 | [Botaurus-OL](OL%20-%20Olimex%20ESP32-P4/) | Olimex ESP32-P4-DevKit Rev F | 40 × 138 mm | [Project](OL%20-%20Olimex%20ESP32-P4/design/RESOWares-Botaurus-OL.kicad_pro) · [Board](OL%20-%20Olimex%20ESP32-P4/design/RESOWares-Botaurus-OL.kicad_pcb) · [Schematic](OL%20-%20Olimex%20ESP32-P4/design/RESOWares-Botaurus-OL.kicad_sch) |
 | [Botaurus-PI](PI%20-%20Raspberry%20Pi/) | Raspberry Pi 4 Model B or Pi 5 | 65 × 56 mm | [Project](PI%20-%20Raspberry%20Pi/design/RESOWares-Botaurus-PI.kicad_pro) · [Board](PI%20-%20Raspberry%20Pi/design/RESOWares-Botaurus-PI.kicad_pcb) · [Schematic](PI%20-%20Raspberry%20Pi/design/RESOWares-Botaurus-PI.kicad_sch) |
 
+## Optional SMA strips and mixed panels
+
+Each carrier has a separate [SMA option](tools/sma/README.md) with a detachable antenna bracket. The [PCBWay panel layouts](panel/sma/README.md) combine six, seven or nine carriers. Keep both ground links and the SMA strip attached to each unit during factory separation.
+
 ## Radio mounting
 
 All models expose a 13 × 13 mm square of ground under U2. The opening belongs to the local NiceRF footprint. Keep this square free of solder and paste. Check the module underside and actual gap before choosing an insulating thermal interface. Solder the 18 edge lands. Physical fit, cooling, RF behaviour and supply performance remain untested.

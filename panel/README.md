@@ -1,5 +1,7 @@
 # Botaurus panel plan
 
+For the carriers with integral antenna strips, see the [SMA panel layouts and factory separation guide](sma/README.md). The original study below covers the standard carriers.
+
 The compact 194 × 221.8 mm study fits three of each model. All three use the same four-layer construction. Keep each model as an independent KiCad project and review them one at a time.
 
 [![Compact nine-board layout](compact.png)](compact.png)
