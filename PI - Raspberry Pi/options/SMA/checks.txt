@@ -1,0 +1,26 @@
+All signal and supply tracks and vias match the stock PI.
+Both washer contacts have solid GND under the front and rear mask openings.
+All plane fills and vias clear both bridges.
+One centred M2.5 mounting hole, 2.75 mm unplated.
+Tab 1   GND only on L4, 0.325 mm to drill, 0.76 x 0.20 mm exposed.
+Pair 1   5.08 mm eye pitch, 5.65 mm land pitch, front centre lane clear.
+Tab 2   GND only on L4, 0.325 mm to drill, 0.76 x 0.20 mm exposed.
+Pair 2   5.08 mm eye pitch, 5.65 mm land pitch, front centre lane clear.
+Four ground pins total after separation. No centre electrical connection.
+Trimmed strip 40 x 16.5 mm. Socket centres 27.00 mm apart. Outer R6.5, inner R3.5.
+Nominal distances in mm, using approximate hardware and 17 mm straight rear allowance.
+Upright fittings to headers 1.571
+Upright fittings to module 3.881
+Upright strip to module 7.1
+Upright assembly to Pi model 3.215
+Flat fittings to Pi model 9.456
+Flat fittings to module 13.4
+Outer header centre spacing 5.08 mm. Inboard carrier drill centres 4.60 mm from edge.
+Edge-mount geometry is illustrative, based on the 1.6 mm MLD drawing.
+edge antenna pair to Pi   7.25 mm
+edge antenna pair to radio   10.75 mm
+Edge sockets to NiceRF   2.500 mm
+flat antenna pair to Pi   13.19 mm
+flat antenna pair to radio   14.34 mm
+up antenna pair to Pi   11.60 mm
+up antenna pair to radio   13.56 mm

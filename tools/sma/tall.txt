@@ -1,0 +1,7 @@
+Radio header aligned to drilled positions, Y range -19.05 1.27 Z max 8.540000000002443
+XQ Breadboard at 2.6 mm. Gap 6.344 mm, overlap volume 0.0 mm3
+XQ Optional front at 2.6 mm. Gap 1.94 mm, overlap volume 0.0 mm3
+XQ Optional front at 4.15 mm. Gap 3.49 mm, overlap volume 0.0 mm3
+OL Breadboard at 2.6 mm. Gap 5.987 mm, overlap volume 0.0 mm3
+OL Optional front at 2.6 mm. Gap 0.0 mm, overlap volume 0.8137 mm3
+OL Optional front at 4.15 mm. Gap 0.32 mm, overlap volume 0.0 mm3
