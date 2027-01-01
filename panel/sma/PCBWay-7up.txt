@@ -1,0 +1,35 @@
+RESOWares Botaurus v0.1 - 7up-Route
+Fabrication and CAM review
+
+Use Botaurus-7up-Route-DFM.zip as a single customer-panel design file set.
+274.50 x 168.00 mm per panel. Two XQ, two OL and three PI carriers.
+Each includes an attached antenna strip. Please confirm the design count
+and price treatment of the integral strips. Supply complete panels with no X-outs.
+
+Four-layer FR-4, 1.60 mm nominal, ENIG, black mask and white legend both sides.
+Copper 1 oz on all four layers (35 um nominal). Minimum track and clearance 0.20 mm, minimum
+finished hole 0.30 mm. Confirm stack, mask webs at XQ/OL U3 and tenting on both sides.
+Keep 2.00 mm routing gaps, all rails, slots, D cuts, four tooling holes and
+three front fiducials. No V-scoring. Preserve all exposed ground windows.
+Gerbers and metric PTH/NPTH drill files share the lower-left plot origin.
+Please supply a CAM proof for approval before manufacture.
+
+SEPARATION
+
+Ship intact unless selective depanelisation is requested and agreed.
+For selective depanelisation only, fixture the entire panel and support each
+carrier and antenna strip. Route only the 27 solid factory tabs marked orange
+on the cut map. Remove flush to the nominal carrier edges. Confirm edge
+tolerance and cutter access at the PI header. Do not flex the antenna strips.
+
+Keep all 14 perforated tabs marked green, all 56 unplated 0.55 mm holes,
+both white bars on each tab and all 14 intentional 0.23 mm ground links on each copper layer.
+These are part of the finished product. Do not cut, score or disconnect them.
+Leave the panel intact if selective separation cannot be guaranteed.
+
+OPTIONAL SMT
+
+Only if requested, use the separate Botaurus-7up-Route-SMT.zip. Its BOM,
+placement file and front paste artwork are per complete panel. Fit only the
+75 listed components. Confirm pre-tinning the empty U2 lands for hand soldering.
+Keep all seven 15 x 15 mm thermal windows free of paste and solder.

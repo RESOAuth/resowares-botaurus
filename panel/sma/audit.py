@@ -11,9 +11,11 @@ from shapely import LineString, Point, Polygon, box
 from shapely.ops import polygonize, unary_union
 
 from build import (
-    HEIGHT,
+    EDGE_WAIST,
+    dimensions,
+    row_count,
+    SIZE,
     SOURCES,
-    WIDTH,
     digest,
     g,
     isedge,
@@ -85,13 +87,18 @@ def pads(board):
 
 def audit(path, sources):
     n = int(path.stem.split("-")[1][0])
-    perforated = "-Snap" in path.stem
-    half = 3.25 if perforated else 2.50
+    edge_rows = path.stem.endswith("-EdgeSnap")
+    perforated = edge_rows or "-Snap" in path.stem
+    half = EDGE_WAIST / 2 + 1 if edge_rows else 3.25 if perforated else 2.50
     panel = sx.loads(path.read_text())
-    positions, _ = plan(n)
+    assert g(g(panel, "setup"), "stackup") == g(g(sources["PI"], "setup"), "stackup")
+    positions, pockets = plan(n, edge_rows)
+    width, height = dimensions(n, edge_rows)
+    compact = n == 6 and edge_rows and not pockets
     report = []
     results = lambda s: report.append(s)
-    results(f"{path.stem}  |  {WIDTH[n]} x {HEIGHT[n]} mm  |  v0.1 review")
+    results(f"{path.stem}  |  {width} x {height} mm  |  v0.1 review")
+    results("Four layers with 1 oz copper throughout, nominal 1.60 mm board.")
     for rpt in ("DRC.rpt", "Saved-DRC.rpt"):
         raw = (path.parent / rpt).read_text()
         assert "0 DRC violations" in raw and "0 unconnected pads" in raw and "0 Footprint errors" in raw
@@ -101,7 +108,7 @@ def audit(path, sources):
     retain = [(row[1], float(row[2]), float(row[3])) for row in records if row[0].startswith("CUSTOMER")]
     removal = unary_union([box(x - half, y - 1, x + half, y + 1) for x, y in factory])
     blank = solid(panel, (1, 1))
-    assert blank.area > 0 and blank.bounds == (0, 0, WIDTH[n], HEIGHT[n])
+    assert blank.area > 0 and blank.bounds == (0, 0, width, height)
     released = blank.difference(removal)
     assert len(released.geoms) == n + 1, [(p.area, p.bounds) for p in released.geoms]
     (frame,) = [p for p in released.geoms if p.contains(Point(1, 1))]
@@ -109,7 +116,7 @@ def audit(path, sources):
         f"{len(factory)} factory tabs removed flush. Exactly {n} connected units and a single waste frame."
     )
     results(
-        f"{len(retain)} customer tabs retained, {4 * len(retain)} customer drills and {len(retain)} rear GND links checked."
+        f"{len(retain)} customer tabs retained, {4 * len(retain)} customer drills and {4 * len(retain)} GND connections checked on all four layers."
     )
     apertures = list(pads(panel))
     for x, y in factory:
@@ -120,7 +127,45 @@ def audit(path, sources):
         if str(p[2]) == "np_thru_hole" and v(p, "drill") == 0.55
     }
     expected = {(x, num(y + dy)) for key, x, y in retain for dy in [-1.6, -0.7, 0.7, 1.6]}
-    if perforated:
+    if edge_rows:
+        # Recover the required rows from every carrier boundary independently.
+        rows = []
+        for idx, (u, z) in enumerate(factory, 1):
+            ends = [(idx, name, u, edge) for name, x, y in positions
+                    if x < u < x + SIZE[name[:2]][0]
+                    for edge in (y, y + SIZE[name[:2]][1]) if abs(edge - z) == 1]
+            assert 1 <= len(ends) <= 2 and int(records[idx - 1][5]) == 5 * len(ends)
+            rows.extend(ends)
+        assert Counter(name for idx, name, u, z in rows) == {
+            k: row_count(k, compact) for k, x, y in positions}
+        csvrows = list(csv.reader((path.parent / "Factory-rows.csv").open()))[1:]
+        assert Counter((int(i), k, float(x), float(y)) for i, k, x, y, *_ in csvrows) == Counter(rows)
+        holes = {(num(u + dx), z) for i, k, u, z in rows for dx in (-1.8, -0.9, 0, 0.9, 1.8)}
+        assert len(holes) == 5 * len(rows)
+        expected.update(holes)
+        shared = len(rows) - len(factory)
+        if n == 3:
+            assert (len(factory), shared, len(holes), len(retain)) == (14, 0, 70, 6)
+        if compact:
+            assert (len(factory), shared, len(holes), len(retain)) == (20, 12, 160, 12)
+        if n == 7:
+            assert (len(factory), shared, len(holes)) == (27, 5, 160)
+        gap = min(blank.boundary.distance(Point(*h)) - 0.275 for h in holes)
+        assert gap >= 0.35, gap
+        results(f"{len(factory) - shared} single and {shared} double-row tabs, {len(holes)} factory NPTHs.")
+        results(f"Minimum hole-to-slot web {gap:.3f} mm. Hole-to-hole web 0.350 mm.")
+        # Model the drilled panel, then separate at each row. A very thin
+        # slit stands for the fracture. Do not assume completely smooth edges.
+        drills = unary_union([Point(*h).buffer(0.275) for h in holes])
+        drilled = blank.difference(drills)
+        assert drilled.geom_type == "Polygon"
+        cuts = unary_union([box(u - half, z - 0.000001, u + half, z + 0.000001)
+                            for _, _, u, z in rows])
+        snapped = drilled.difference(cuts)
+        assert len(snapped.geoms) == n + 1 + shared
+        results(f"Row separation yields {n} carriers, 1 frame and {shared} bridge offcuts.")
+        results("Each edge row leaves five nominal 0.275 mm deep scallops. Finish residual fibres.")
+    elif perforated:
         expected.update({(num(x + dx), y) for x, y in factory for dx in [-1.8, -0.9, 0, 0.9, 1.8]})
     assert drillcentres == expected, (drillcentres - expected, expected - drillcentres)
     assert (
@@ -140,13 +185,32 @@ def audit(path, sources):
         and point(p, "size") == (1, 1)
         and v(p, "solder_mask_margin") == 0.35
     ]
-    assert len(fids) == 3 and min(min(x, WIDTH[n] - x, y, HEIGHT[n] - y) for x, y in fids) >= 5.5
+    assert len(fids) == 3 and min(min(x, width - x, y, height - y) for x, y in fids) >= 5.5
+    if n == 3 or compact:
+        # Check the actual routed pocket, including the stepped return below XQ.
+        assert all(frame.contains(Point(x, y).buffer(1.5)) for x, y in fids)
+        assert all(frame.contains(Point(x, y).buffer(1.5)) for fp, pad, x, y, _ in apertures
+                   if ref(fp).startswith("TOOL"))
+        pieces = list(released.geoms)
+        gap = min(a.distance(b) for i, a in enumerate(pieces) for b in pieces[i+1:])
+        assert gap >= 1.99999, gap
+        results(f"{n}-up pocket check, {gap:.3f} mm minimum released gap. All tooling on waste.")
     tracks = [(s, LineString([point(s, "start"), point(s, "end")])) for s in ks(panel, "segment")]
+    tab_fills = [
+        (v(z, "net"), v(poly, "layer"), Polygon([q[1:3] for q in ks(g(poly, "pts"), "xy")]).buffer(0))
+        for z in ks(panel, "zone") for poly in ks(z, "filled_polygon")
+    ]
     for key, x, y in retain:
         section = LineString([(x, y - 2.25), (x, y + 2.25)])
         assert removal.disjoint(section)
-        (t,) = [s for s, ln in tracks if ln.intersects(section)]
-        assert v(t, "net") == "/" + key + "/GND" and v(t, "layer") == "B.Cu" and v(t, "width") == 0.2
+        assert not any(ln.intersects(section) for _, ln in tracks)
+        hits = [(net, layer, shape) for net, layer, shape in tab_fills if shape.intersects(section)]
+        assert {net for net, _, _ in hits} == {"/" + key + "/GND"}
+        assert {layer for _, layer, _ in hits} == {"F.Cu", "In1.Cu", "In2.Cu", "B.Cu"}
+        for layer in ("F.Cu", "In1.Cu", "In2.Cu", "B.Cu"):
+            fill = unary_union([shape for _, side, shape in hits if side == layer])
+            assert abs(fill.intersection(section).length - .23) < 1e-5
+            assert fill.covers(box(x - .5, y - .11, x + .5, y + .11))
     results("4 tooling holes and 3 asymmetrical top fiducials confirmed.")
 
     def cmp(t):
@@ -185,6 +249,10 @@ def audit(path, sources):
         (part,) = [p for p in released.geoms if p.contains(Point(*inside))]
         diff = src.symmetric_difference(part).area
         assert diff < 0.0001, (key, diff)
+        if edge_rows:
+            (unit,) = [p for p in snapped.geoms if p.contains(Point(*inside))]
+            assert src.difference(drills).symmetric_difference(unit).area < 0.0001
+            assert sum(unit.contains(Point(u, z)) for _, u, z in retain) == 2
         assert sum(part.contains(Point(u, z)) for _, u, z in retain) == 2
         assert (
             len(
@@ -198,7 +266,7 @@ def audit(path, sources):
             )
             == 8
         )
-        results(f"{key}  released outline matches original, both SMA webs intact.")
+        results(f"{key}  nominal outline matches original, both SMA webs intact.")
     kinds = ("segment", "via")
     assert Counter(cmp(x) for x in original if str(x[0]) in kinds) == Counter(
         cmp(x) for x in panel[1:] if str(x[0]) in kinds
@@ -224,14 +292,19 @@ def audit(path, sources):
     candidates.extend(
         (removal.distance(Point(*point(t, "at"))) - v(t, "size") / 2, "via") for t in ks(panel, "via")
     )
-    smt = []
+    smt, hand_fit = [], []
     for fp, p, x, y, b in apertures:
         if fp[1].startswith("Panel:"):
             continue
         distance = removal.distance(b)
         candidates.append((distance, ref(fp)))
         if str(p[2]) == "smd":
-            smt.append((distance, ref(fp)))
+            # Empty hand-fit lands have no component to strain at separation.
+            # Check them separately, keeping the original fitted-part limits.
+            if sx.Symbol("dnp") in g(fp, "attr") and "F.Paste" not in g(p, "layers"):
+                hand_fit.append((distance, ref(fp)))
+            else:
+                smt.append((distance, ref(fp)))
     for zone in ks(panel, "zone"):
         for poly in ks(zone, "filled_polygon"):
             fill = Polygon([pt[1:3] for pt in ks(g(poly, "pts"), "xy")])
@@ -240,8 +313,25 @@ def audit(path, sources):
             candidates.append((removal.distance(fill), v(poly, "layer")))
     assert min(candidates)[0] >= 0.34999, min(candidates)
     results("Factory removal to copper, %.3f mm minimum (%s)." % min(candidates))
+    if edge_rows:
+        margin = min(candidates)[0] - 0.275
+        assert margin >= 0.35, margin
+        results(f"Conservative copper clearance after allowing for scallops, {margin:.3f} mm.")
+    # XQ C1/C2 are bare, paste-free copper during factory separation.
+    # They sit on the J3 centreline. Allow 2.50 mm to the removal area for
+    # these lands alone, including at least 2.225 mm beyond edge scallops.
+    xq_spares = [(gap, name) for gap, name in hand_fit
+                 if name.startswith("XQ") and name.endswith(("_C1", "_C2"))]
+    assert len(hand_fit) == 4 * n
+    assert len(xq_spares) == 4 * sum(k.startswith("XQ") for k, _, _ in positions)
+    for gap, name in hand_fit:
+        if (gap, name) in xq_spares:
+            assert gap >= 2.50 and gap - (0.275 if edge_rows else 0) >= 2.225, (gap, name)
+        else:
+            assert gap >= 3.25, (gap, name)
+    results("Nearest optional hand-fit land, %.3f mm (%s)." % min(hand_fit))
     assert min(smt)[0] >= (3.25 if perforated else 3.6), min(smt)
-    results("Nearest SMT pad bounding box, %.3f mm (%s)." % min(smt))
+    results("Nearest fitted SMT pad bounding box, %.3f mm (%s)." % min(smt))
     results(
         "Nearest carrier pad including through-holes, %.3f mm (%s)."
         % min(

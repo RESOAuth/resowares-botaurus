@@ -21,15 +21,31 @@ from shapely import LineString, box
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = {k: next(ROOT.glob(k + " - */design/*.kicad_pcb")) for k in ("OL", "XQ", "PI")}
 SIZE = {"OL": (154.62, 40), "XQ": (88.5, 40), "PI": (83.5, 56)}
-LANDS = {"OL": [40, 94, 138], "XQ": [36, 65], "PI": [34, 61]}
+LANDS = {"OL": [40, 94, 138], "XQ": [36, 65], "PI": [34, 59.6]}
 GAP = 2
+# 5 x 0.55 mm on 0.90 pitch. The R1 shoulders leave ~0.365 mm
+# from each end hole to the routed slot at the nearest point.
+EDGE_WAIST = 4.2
 RAIL = 8
 RIB = 6
-WIDTH = {6: 199, 7: 274.5, 9: 274.5}
-HEIGHT = {6: 218, 7: 168, 9: 210}
+WIDTH = {3: 188, 6: 199, 7: 274.5, 9: 274.5}
+HEIGHT = {3: 120, 6: 218, 7: 168, 9: 210}
 
 
-def plan(n):
+def dimensions(n, edge_snaps=False):
+    return (193, 196) if n == 6 and edge_snaps else (WIDTH[n], HEIGHT[n])
+
+
+def row_count(key, compact=False):
+    return 8 if compact and key[:2] == "OL" else 2 * len(LANDS[key[:2]])
+
+
+def plan(n, edge_snaps=False):
+    if n == 6 and edge_snaps:
+        # One stepped pocket. The wider XQ pair occupies the final row.
+        return [("OL1", 22, 7), ("OL2", 22, 49), ("PI1", 12, 91),
+                ("PI2", 97.5, 91), ("XQ1", 7, 149), ("XQ2", 97.5, 149)], []
+
     # Cavities are outlined around groups, with a 2 mm routed perimeter.
     # Each column has identical tab centres through every row.
     cavities = []
@@ -42,7 +58,13 @@ def plan(n):
             for col in range(cols):
                 boards.append((k + str(1 + row * cols + col), x + col * (w + GAP), y + row * (h + GAP)))
 
-    if n == 6:
+    if n == 3:
+        # One board of each type. The lower pocket steps in below XQ so
+        # all bottom tabs land on the frame. Keep a single 2 mm XQ-PI gap.
+        bank("OL", 1, 1, (WIDTH[n] - SIZE["OL"][0]) / 2, 7)
+        boards.extend([("XQ1", 7, 57), ("PI1", 97.5, 57)])
+        cavities.append((5, 55, 183, 115))
+    elif n == 6:
         bank("OL", 1, 2, (199 - 154.62) / 2, 10)
         bank("XQ", 2, 1, 10, 102)
         bank("PI", 2, 1, 15, 152)
@@ -55,8 +77,9 @@ def plan(n):
     C = [box(*p) for p in cavities]
     assert min(a.distance(b) for a, b in combinations(B, 2)) >= 1.99999
     assert min(a.distance(b) for a, b in combinations(C, 2)) >= RIB - 0.00001
-    assert all(box(RAIL, RAIL, WIDTH[n] - RAIL, HEIGHT[n] - RAIL).covers(p) for p in C)
-    assert len(boards) == n and min(Counter(k[:2] for k, x, y in boards).values()) >= 2
+    rail = 5 if n == 3 else RAIL
+    assert all(box(rail, rail, WIDTH[n] - rail, HEIGHT[n] - rail).covers(p) for p in C)
+    assert len(boards) == n and min(Counter(k[:2] for k, x, y in boards).values()) >= (1 if n == 3 else 2)
     return boards, cavities
 
 
@@ -113,7 +136,10 @@ def read_sources():
     sources = {k: sx.loads(f.read_text()) for k, f in SOURCES.items()}
     for k, b in sources.items():
         assert v(g(b, "general"), "thickness") == 1.6
-        assert g(g(b, "setup"), "stackup") == g(g(sources["PI"], "setup"), "stackup")
+        stack = g(g(b, "setup"), "stackup")
+        assert stack == g(g(sources["PI"], "setup"), "stackup")
+        assert [v(layer, "thickness") for layer in ks(stack, "layer")
+                if layer[1].endswith(".Cu")] == [0.035] * 4
         for key in ["pad_to_mask_clearance", "solder_mask_min_width", "tenting"]:
             assert g(g(b, "setup"), key) == g(g(sources["PI"], "setup"), key)
     return sources
@@ -147,6 +173,7 @@ def place(src, key, x, y):
             "layers",
             "setup",
             "embedded_fonts",
+            "group",  # Editor metadata only. The artwork is placed individually.
         ):
             continue
         p = deepcopy(obj)
@@ -234,12 +261,14 @@ def libraries(out, sources, perforated):
     return defs["Panel"]
 
 
-def generate(out, n, perforated, sources):
-    w, h = WIDTH[n], HEIGHT[n]
-    positions, pockets = plan(n)
-    waist = 4.5 if perforated else 3.0
+def generate(out, n, perforated, sources, lower_left=False, edge_snaps=False):
+    perforated = perforated or edge_snaps
+    w, h = dimensions(n, edge_snaps)
+    positions, pockets = plan(n, edge_snaps)
+    compact = n == 6 and edge_snaps and not pockets
+    waist = EDGE_WAIST if edge_snaps else 4.5 if perforated else 3.0
     half = waist / 2 + 1
-    mode = "Snap" if perforated else "Route"
+    mode = "EdgeSnap" if edge_snaps else "Snap" if perforated else "Route"
     path = out / f"Botaurus-{n}up-{mode}.kicad_pcb"
     out.mkdir(parents=True, exist_ok=True)
     special = libraries(out, sources, perforated)
@@ -247,10 +276,12 @@ def generate(out, n, perforated, sources):
     panel = sx.loads(f"""(kicad_pcb (version 20260206) (generator "pcbnew") (generator_version "10.0")
     (general (thickness 1.6) (legacy_teardrops no)) (paper "A3")
     (title_block (title "RESOWares Botaurus - {n} carriers with SMA strips") (rev "v0.1 DFM")
-    (company "RESOAuth") (comment 1 "Keep every SMA strip and both GND links attached.")))""")
+    (company "RESOAuth") (comment 1 "Keep every SMA strip and GND on all four layers attached.")))""")
     panel.extend([deepcopy(g(template, i)) for i in ("layers", "setup")])
     for prop in ("aux_axis_origin", "grid_origin"):
         g(g(panel, "setup"), prop)[1:] = [0, 0]
+    if lower_left:
+        g(g(panel, "setup"), "aux_axis_origin")[1:] = [0, h]
     serial = count()
 
     def uid():
@@ -290,30 +321,65 @@ def generate(out, n, perforated, sources):
     for a, b in [((0, 0), (w, 0)), ((w, 0), (w, h)), ((w, h), (0, h)), ((0, h), (0, 0))]:
         edge(a, b)
     r = 1 - math.sqrt(0.5)
+    if compact:
+        # R1 bends around the shared cavity, including the two 5 mm steps.
+        vertices = [(10, 5), (183, 5), (183, 147), (188, 147),
+                    (188, 191), (5, 191), (5, 147), (10, 147)]
+        bends = []
+        for j, (x, y) in enumerate(vertices):
+            def towards(pt):
+                length = math.dist((x, y), pt)
+                return (pt[0] - x) / length, (pt[1] - y) / length
+            ux, uy = towards(vertices[j - 1])
+            vx, vy = towards(vertices[(j + 1) % len(vertices)])
+            bends.append(((x + ux, y + uy), (x + vx, y + vy), (x + r * (ux + vx), y + r * (uy + vy))))
+        for j, (enter, leave, mid) in enumerate(bends):
+            edge(bends[j - 1][1], enter)
+            edge(enter, leave, mid)
     for a, b, c, d in pockets:
         edge((a + 1, b), (c - 1, b))
         edge((c - 1, b), (c, b + 1), (c - r, b + r))
         edge((c, b + 1), (c, d - 1))
         edge((c, d - 1), (c - 1, d), (c - r, d - r))
+        if n == 3 and d == 115:
+            # R1 turns on both shoulders of the 16 mm return.
+            step = 7 + SIZE["XQ"][0]
+            low = 57 + SIZE["XQ"][1] + GAP
+            edge((c - 1, d), (step + 1, d))
+            edge((step + 1, d), (step, d - 1), (step + r, d - r))
+            edge((step, d - 1), (step, low + 1))
+            edge((step, low + 1), (step - 1, low), (step - r, low + r))
+            d = low
+            c = step
         edge((c - 1, d), (a + 1, d))
         edge((a + 1, d), (a, d - 1), (a + r, d - r))
         edge((a, d - 1), (a, b + 1))
         edge((a, b + 1), (a + 1, b), (a + r, b + r))
-    for i, (x, y) in enumerate([(6, 5.5), (w - 6, 5.5), (6, h - 5.5), (w - 6, h - 5.5)]):
+    tx, ty = (5, 2.75) if n == 3 or compact else (6, 5.5)
+    for i, (x, y) in enumerate([(tx, ty), (w - tx, ty), (tx, h - ty), (w - tx, h - ty)]):
         tool("Tooling", "TOOL" + str(i + 1), x, y)
-    for i, (x, y) in enumerate([(16, 5.6), (w - 21, 5.6), (16, h - 5.6)]):
+    # Set 3-up fiducials in the wide waste beside OL and below XQ, clear of the grips.
+    fids = [(10, 10), (w - 12, 10), (10, h - 10)] if n == 3 else [(16, 5.6), (w - 21, 5.6), (16, h - 5.6)]
+    if compact:
+        fids = [(7, 10), (186, 10), (7, 141)]
+    for i, (x, y) in enumerate(fids):
         tool("Fiducial", "FID" + str(i + 1), x, y)
-    silk(w / 2, 4, f"RESOWares Botaurus   v0.1     /     {n} UP     /     KEEP ALL SMA STRIPS ATTACHED")
-    silk(
-        w / 2,
-        h - 4,
-        (
-            "5 HOLES  /  FACTORY     +     4 HOLES  /  KEEP"
-            if perforated
-            else "ROUTE SOLID TABS ONLY     /     KEEP ALL PERFORATIONS"
-        ),
-    )
+    if not compact:
+        label_y = 2.5 if n == 3 else 4
+        silk(w / 2, label_y, f"RESOWares Botaurus   v0.1     /     {n} UP     /     KEEP ALL SMA STRIPS ATTACHED")
+        silk(
+            w / 2,
+            h - label_y,
+            (
+                "FACTORY  /  SEPARATE 5-HOLE ROWS ONLY     +     KEEP ALL 4-HOLE SMA TABS"
+                if edge_snaps
+                else "5 HOLES  /  FACTORY     +     4 HOLES  /  KEEP"
+                if perforated
+                else "ROUTE SOLID TABS ONLY     /     KEEP ALL PERFORATIONS"
+            ),
+        )
     tabs = {}
+    rows = {}
     keep = []
     custody = []
     for key, x, y in positions:
@@ -322,11 +388,28 @@ def generate(out, n, perforated, sources):
         items = list(place(sources[k], key, x, y))
         panel.extend(items)
         # The wider snap web shifts another 0.4 mm away from J5.
-        for offset in [36, 64.6] if perforated and k == "XQ" else LANDS[k]:
-            for side in (-1, 1):
-                u = num(x + offset)
+        for side in (-1, 1):
+            if compact:
+                # Align both rows across each bridge, including unlike neighbours.
+                if k == "OL" or (k == "PI" and side == -1):
+                    cols = (53, 72, 127, 154)
+                elif k == "XQ" and side == 1:
+                    cols = (43, 71.6, 133.5, 162.1)
+                else:
+                    # Keep the PI2/XQ2 bridge clear of the PI notch and fitted XQ C3.
+                    cols = (43, 71.6, 133.5, 147)
+                if k != "OL":
+                    cols = cols[:2] if key.endswith("1") else cols[2:]
+            else:
+                offsets = [36, 64.6] if perforated and k == "XQ" else LANDS[k]
+                cols = [x + off for off in offsets]
+            for col in cols:
+                u = num(col)
                 z = y - 1 if side == -1 else y + ch + 1
                 tabs.setdefault((u, z), []).append(key)
+                # Only the product edge needs perforations. Shared bridges
+                # get a row at each end so neither unit inherits the bridge.
+                rows.setdefault((u, z), []).append((key, z - side))
         custody.append([key, num(x), num(y), 0 if k == "PI" else 90, cw, ch])
         for sym, offset in enumerate((6.75, 33.25)):
             keep.append((key, num(x + 17.5), num(y + offset + (8 if k == "PI" else 0))))
@@ -358,12 +441,25 @@ def generate(out, n, perforated, sources):
         # Extend the original edge clearance slightly, including after a refill.
         a = num(u - half - 0.65)
         b = num(u + half + 0.65)
+        # Edge rows cut 0.275 mm scallops. Leave 0.425 mm beyond them.
+        depth = 1.70 if edge_snaps else 1.45
         add(f"""(zone (layers "F.Cu" "In1.Cu" "In2.Cu" "B.Cu") (name "Factory {idx:02d} - no copper fill")
           (hatch edge 0.5) (connect_pads (clearance 0)) (min_thickness 0.2)
           (keepout (tracks not_allowed) (vias not_allowed) (pads allowed) (copperpour not_allowed) (footprints allowed))
-          (polygon (pts (xy {a} {z - 1.45}) (xy {b} {z - 1.45}) (xy {b} {z + 1.45}) (xy {a} {z + 1.45}))))""")
-        if perforated:
+          (polygon (pts (xy {a} {num(z - depth)}) (xy {b} {num(z - depth)}) (xy {b} {num(z + depth)}) (xy {a} {num(z + depth)}))))""")
+        if edge_snaps:
+            for letter, (key, row) in zip("AB", rows[u, z], strict=False):
+                tool("Factory5", f"FAB{idx}{letter}", u, row)
+        elif perforated:
             tool("Factory5", f"FAB{idx}", u, z)
+    if edge_snaps:
+        with (out / "Factory-rows.csv").open("w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(["Tab", "Carrier", "Row_centre_X_mm", "Row_centre_Y_mm", "Holes", "NPTH_mm", "Pitch_mm"])
+            for idx, (u, z) in enumerate(sorted(tabs, key=lambda t: (t[1], t[0])), 1):
+                assert 1 <= len(rows[u, z]) <= 2
+                for key, row in rows[u, z]:
+                    writer.writerow([idx, key, u, row, 5, 0.55, 0.90])
     with (out / "Positions.csv").open("w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["Carrier", "Left_mm", "Top_mm", "Clockwise_deg", "Width_mm", "Height_mm"])
@@ -374,11 +470,11 @@ def generate(out, n, perforated, sources):
             ["Action", "Carrier", "Tab_centre_X_mm", "Tab_centre_Y_mm", "Waist_mm", "NPTH_per_tab"]
         )
         for u, z in sorted(tabs, key=lambda t: (t[1], t[0])):
-            writer.writerow(
-                ["FACTORY - remove flush", " + ".join(tabs[u, z]), u, z, waist, 5 if perforated else 0]
-            )
+            action = "FACTORY - separate at carrier edges" if edge_snaps else "FACTORY - remove flush"
+            holes = 5 * len(rows[u, z]) if edge_snaps else 5 if perforated else 0
+            writer.writerow([action, " + ".join(tabs[u, z]), u, z, waist, holes])
         for key, u, z in keep:
-            writer.writerow(["CUSTOMER - KEEP both links", key, u, z, 4.5, 4])
+            writer.writerow(["CUSTOMER - KEEP both tabs", key, u, z, 4.5, 4])
     project = json.loads(SOURCES["PI"].with_suffix(".kicad_pro").read_text())
     project["meta"]["filename"] = path.with_suffix(".kicad_pro").name
     project["sheets"] = []
@@ -426,13 +522,16 @@ def run_drc(path):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--out", type=Path, required=True)
-    cli.add_argument("--counts", type=int, nargs="+", choices=[6, 7, 9], default=[9, 7, 6])
-    cli.add_argument("--snaps", action="store_true", help="Alternative five-hole factory perforations")
+    cli.add_argument("--counts", type=int, nargs="+", choices=sorted(WIDTH), default=[9, 7, 6])
+    patterns = cli.add_mutually_exclusive_group()
+    patterns.add_argument("--edge-snaps", action="store_true", help="Five holes at each carrier edge")
+    patterns.add_argument("--snaps", action="store_true", help="Alternative five-hole factory perforations")
+    cli.add_argument("--lower-left", action="store_true", help="Use the lower left for plots, drills and placements")
     args = cli.parse_args()
     before = {k: digest(f) for k, f in SOURCES.items()}
     sources = read_sources()
     for n in args.counts:
-        dest = args.out.resolve() / (f"{n}up-" + ("Snap" if args.snaps else "Route"))
-        path = generate(dest, n, args.snaps, sources)
+        dest = args.out.resolve() / (f"{n}up-" + ("EdgeSnap" if args.edge_snaps else "Snap" if args.snaps else "Route"))
+        path = generate(dest, n, args.snaps, sources, lower_left=args.lower_left, edge_snaps=args.edge_snaps)
         run_drc(path)
     assert before == {k: digest(f) for k, f in SOURCES.items()}

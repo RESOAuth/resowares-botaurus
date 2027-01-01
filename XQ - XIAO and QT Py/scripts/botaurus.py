@@ -72,6 +72,7 @@ def copper(path):
     require("%MOMM*%" in layer and "%FSLAX46Y46*%" in layer, "Unexpected Gerber scale")
     pads = {}
     pin = None
+    hybrid = {}
     for line in layer.splitlines():
         if line.startswith("%TO.P,"):
             pin = ".".join(line[6:-2].split(",")[:2])
@@ -80,9 +81,22 @@ def copper(path):
         elif line == "%TD*%":
             pin = None
         elif pin and (m := re.fullmatch(r"X(\d+)Y(\d+)D03\*", line)):
-            require(pin not in pads, "Duplicate pad " + pin)
-            pads[pin] = (net, int(m[1])/1e6, int(m[2])/1e6)
-            pin = None
+            flash = (net, int(m[1])/1e6, int(m[2])/1e6)
+            # KiCad groups both flashes for one numbered land under one X2 attribute.
+            if pin.startswith("U1.") and path.suffix == ".gtl":
+                hybrid.setdefault(pin, []).append(flash)
+            else:
+                require(pin not in pads, "Duplicate pad " + pin)
+                pads[pin] = flash
+                pin = None
+    if path.suffix == ".gtl":
+        require(set(hybrid) == {f"U1.{i}" for i in range(1, 15)}, "Check U1 pin count")
+        for name, lands in hybrid.items():
+            require(len(lands) == 2, f"Missing hole or toe at {name}")
+            hole, toe = sorted(lands, key=lambda pos: abs(pos[1]-20))
+            dx = -.8 if hole[1] < 20 else .8
+            require(toe == (hole[0], round(hole[1]+dx, 6), hole[2]), f"Check hybrid extension at {name}")
+            pads[name] = hole
     return pads
 
 
@@ -109,16 +123,21 @@ def check_legend(fab):
 
     front, rear = list(strokes("gto")), list(strokes("gbo"))
     # Measure the printed strokes, including the descender in "Py", against the MCU centre and the legend area above the radio window.
-    for y, a, b, halfwidth in [(10.16, 8.9, 11.1, 3), (40.13, 39.2, 41.25, 5)]:
+    usb_bottom = bounds(front, 20, 2, 1.5, .8)[3]
+    for y, a, b, halfwidth, gap in [((usb_bottom+12.49)/2, 6.3, 8.47, 3, .56),
+                                     (40.13, 39.2, 41.25, 5, .70)]:
         upper = bounds(front, 20, a, halfwidth, 1.08)
         lower = bounds(front, 20, b, halfwidth, 1.08)
         require(all(abs((row[0]+row[2])/2-20) < .01 for row in (upper, lower))
-                and abs((upper[1]+lower[3])/2-y) < .01 and lower[1]-upper[3] > .7,
+                and abs((upper[1]+lower[3])/2-y) < .01 and lower[1]-upper[3] > gap,
                 f"Check centred module lettering at {y} mm")
-    # VCC reads left to right, on the pad and via centreline, beyond the ground via.
-    x0, y0, x1, y1 = bounds(front, 14.36, 32.4144, 1.5, .8)
-    require(.30 < x0-(12.85+.15) < .40 and x1-x0 > 1.9 and abs((y0+y1)/2-32.4144) < .01,
-            "Check VCC to the right of the radio ground via")
+    # Use actual stroke edges rather than the text anchor for the C4 legend.
+    _, _, right, bottom = bounds(front, 8.255, 25.889, .76, 1.8)
+    require(abs(right - (8 + .725)) < .001 and
+            abs((28.0144 - .5 - .051) - bottom - .22) < .001,
+            "Align 0.1uF to the right edge of C4 with 0.22 mm to its mask opening")
+    require(not any(12.9 < x0 < x1 < 16 and 31.55 < y0 <= y1 < 33.25
+                    for x0, y0, x1, y1, _ in front), "Keep the front VCC legend off the radio footprint")
     require(not any(28.3 < top < 67.9 and abs((x0+x1)/2-20) < 10.7 and
                     (x1-x0 > 20 or (abs(abs((x0+x1)/2-20)-10.65) < .02 and bottom-top > 1.4))
                     for x0, top, x1, bottom, _ in front), "Unexpected radio outline")
@@ -130,7 +149,12 @@ def check_legend(fab):
                    for x,y in re.findall(r"X(\d+)Y(\d+)D0[12]\*", region)]
     points = [(40-x, y) for contour in fills("gbo") for x,y in contour]
     marks = {}
-    for name, cx in [("OSHW", 7.676), ("RESOAuth", 31.136)]:
+    # The rear OSHW and WEEE marks have equal height and matching inner margins.
+    weee = [[(40-x, y) for x,y in contour] for contour in fills("gbo")
+            if contour and all(5 < x < 12 and 22 < y < 31 for x,y in contour)]
+    require(len(weee) == 6 and any(min(y for x,y in part) > 29 and len(part) == 5 for part in weee),
+            "Check all six WEEE shapes including the bar")
+    for name, cx in [("OSHW", 7.676), ("WEEE", 31.23)]:
         selected = [(x,y) for x,y in points if abs(x-cx) < 4.5 and 22 < y < 31]
         require(selected, f"Missing {name} rear artwork")
         xs, ys = zip(*selected)
@@ -139,19 +163,17 @@ def check_legend(fab):
         inner = max(xs) if cx < 20 else min(xs)
         require(abs(abs(inner-20)-8.4) < .01, "Check spacing to rear text")
         marks[name] = [round(max(xs)-min(xs), 2), round(max(ys)-min(ys), 2)]
-    # Fulmar's six WEEE polygons sit on the rear between the lower mounting holes.
-    weee = [[(40-x, y) for x,y in contour] for contour in fills("gbo")
-            if contour and all(17 < x < 23 and y > 61 for x,y in contour)]
-    require(len(weee) == 6, "Check all six WEEE shapes, including the lower bar")
-    xs, ys = zip(*(point for contour in weee for point in contour))
-    require(abs((min(xs)+max(xs))/2 - 20) < .01 and abs(max(xs)-min(xs)-5.084) < .01
-            and abs(min(ys)-61.347) < .01 and abs(max(ys)-67.653) < .01,
-            "Check WEEE alignment between the rear mounting holes")
-    require(any(min(y for x,y in part) > 66.9 and len(part) == 5 for part in weee),
-            "Check the bar below the crossed-out bin")
-    marks["WEEE"] = [round(max(xs)-min(xs), 2), round(max(ys)-min(ys), 2)]
+    polygons = list(fills("gto"))
+    lion = [c for c in polygons if c and all(33 < x < 40 and 14 < y < 22 for x,y in c)]
+    require(len(lion) == 3, "Check all three front RESOAuth shapes")
+    xs, ys = zip(*(p for contour in lion for p in contour))
+    # Centre the front lion between the J2 mask opening and the edge.
+    require(abs((min(xs)+max(xs))/2 - (31.43+.897+40)/2)<.001, "Centre the lion alongside the header")
+    require(abs(min(xs)-33.428)<.01 and abs(max(xs)-38.898)<.01 and abs(min(ys)-14.43)<.01
+            and abs(max(ys)-21.45)<.01, "Check the lion above the front title")
+    marks["RESOAuth"] = [round(max(xs)-min(xs), 2), round(max(ys)-min(ys), 2)]
     # The triangle points towards U3.1 on the lower left of the expander.
-    marker = {(round(x,4), round(y,4)) for contour in fills("gto") for x,y in contour}
+    marker = {(round(x,4), round(y,4)) for contour in polygons if contour not in lion for x,y in contour}
     require(marker == {(17.63, 26.6225), (17.63, 27.3775), (18.33, 27.0)},
             "Check the pin 1 triangle beside the expander")
     # Measure the printed stroke edges of R4/R5, accounting for glyph side bearings.
@@ -176,10 +198,13 @@ def check_legend(fab):
         x0, y0, x1, y1 = bounds(front, x, y, 1.8, .8)
         require(abs((x0+x1)/2-3.2)<.005 and abs((y0+y1)/2-target)<.005,
                 "Check alignment of 100K and Qwiic")
-    # R2 copper starts at 12.05 - 0.95/2 = 11.575 mm. Centre the printed address in that gap.
-    a, b, c, d = bounds(front, 5.7875, 24.05, 4.5, .75)
-    require(abs(a-(11.575-c))<.005 and abs((b+d)/2-24.05)<.005
-            and min(a,11.575-c)>2.0, "Check EXP address under Qwiic")
+    # Centre the plotted rear EXP label, including the side bearings. Measure
+    # both ink gaps at the bottom rule with the same table stroke width.
+    above = bounds(rear, 20, 54.36, 7.4, .86)
+    rule = bounds(rear, 20, 55.56, 7.4, .18)
+    exp = bounds(rear, 20, 56.888, 7.4, .85)
+    require(abs((exp[0]+exp[2])/2-20)<.001 and abs(rule[1]-above[3]-(exp[1]-rule[3]))<.001,
+            "Centre the rear EXP label with equal gaps across the rule")
     for y in (22.14,24.62):
         a, _, b, _ = bounds(rear, 20, y, 6.45, 1.23)
         require(abs((a+b)/2-20)<.15 and b-a > 9, "Rear title alignment")
@@ -187,16 +212,16 @@ def check_legend(fab):
     rx_bottom = bounds(rear, 14.9, 17.78, 2.1, .85)[3]
     tx_bottom = bounds(rear, 25.1, 17.78, 2.1, .85)[3]
     title_top = bounds(rear,20,22.14,5.5,1.15)[1]
-    text_end = bounds(rear,20,28.562,5.5,.8)[3]
+    text_end = bounds(rear,20,30.38,7.35,.85)[3]
     rule_top = bounds(rear,20,31.98,8.55,.2)[1]
     gap_top = title_top - max(rx_bottom,tx_bottom)
     gap_bottom = rule_top - text_end
-    require(gap_top > 2.8 and abs(gap_top-gap_bottom) < .01, "Centre the rear inscription")
+    require(gap_top > 2.8 and gap_bottom > .5, "Check jumper instructions clear the table")
     require(not any(a[1] < 55 and a[3]-a[1]>15 for a in rear),
             "Remove rear header outline strokes")
-    # Rear rectangle X=9..31, Y=56..60 from the USB edge is reserved for the factory.
-    require(not any(a<31 and b<60 and c>9 and d>56 for a,b,c,d,_ in rear)
-            and not any(9<x<31 and 56<y<60 for x,y in points), "Keep the factory legend area clear")
+    # Rear rectangle X=8..32, Y=58..68 from the USB edge is reserved for the factory.
+    require(not any(a<32 and b<68 and c>8 and d>58 for a,b,c,d,_ in rear)
+            and not any(8<x<32 and 58<y<68 for x,y in points), "Keep the factory legend area clear")
     for i in (1, 2, 4, 5, 6, 7, 8, 9):
         y = 36.0 + 2.04*i
         a, b, c, d = bounds(rear, 20, y, 2.05, .25)
@@ -205,9 +230,9 @@ def check_legend(fab):
     # A rear header body extends 1.27 mm from the post centre.
     gaps = []
     for face, left, right, pin, radius, first, count in [
-        (front,9.45,11.20,8.57,.901,2.54,8), (rear,13.26,17.60,12.38,.901,2.54,7),
+        (rear,13.26,17.60,12.38,.901,2.54,7),
         (rear,9.84,11.85,8.57,1.27,20.32,1),
-        (front,.5,5.18,6.03,.901,35.56,8), (rear,7.23,11.55,6.03,1.27,35.56,8)]:
+        (rear,7.23,11.55,6.03,1.27,35.56,8)]:
         for sign in (1,-1):
             for i in range(count):
                 cx = 20+sign*((left+right)/2-20)
@@ -215,9 +240,9 @@ def check_legend(fab):
                 if sign < 0:
                     a,b = 40-b,40-a
                 gaps.append((a-pin if left>pin else pin-b)-radius)
-    require(len(gaps)==64 and min(gaps)>=.15 and max(gaps)<=.30, f"Check header legend gaps {gaps}")
+    require(len(gaps)==32 and min(gaps)>=.15 and max(gaps)<=.30, f"Check header legend gaps {gaps}")
     return {"front_name_centre_mm": round(centre, 4), "front_name_left_right_gaps_mm": margins,
-            "inscription_gaps_mm": [round(gap_top,3),round(gap_bottom,3)], "logo_dimensions_mm": marks, "factory_silk_area_mm": [24,12], "pin_labels":len(gaps), "min_gap_mm":round(min(gaps),3), "max_gap_mm":round(max(gaps),3)}
+            "inscription_gaps_mm": [round(gap_top,3),round(gap_bottom,3)], "logo_dimensions_mm": marks, "factory_silk_area_mm": [24,10], "pin_labels":len(gaps), "min_gap_mm":round(min(gaps),3), "max_gap_mm":round(max(gaps),3)}
 
 
 def check_rear_map(board, pads):
@@ -235,35 +260,42 @@ def check_rear_map(board, pads):
     require(not re.search(r'\(gr_text\s+"EXT(?: P[01])?"',design), "Check the EXP legend")
     expect(20, 22.14, "RESOWares")
     expect(19.941, 24.62, "Botaurus-XQ")
-    require(not any(y > 55.56 and name != "GND" for _,y,name in labels), "Remove text below rear table")
+    expect(19.982, 56.888, "EXP TCA9537 0x49")
+    require(not any(y > 55.56 and name not in ("GND", "EXP TCA9537 0x49") for _,y,name in labels),
+            "Keep the space below the expander address free for factory markings")
     front = [(round(float(x)-102.7, 3), round(float(y)-65, 3), name)
              for name,x,y in re.findall(
                  r'\(gr_text\s+"([^"]+)"\s+\(at\s+([\d.]+)\s+([\d.]+)[^)]*\)'
                  r'\s+\(layer\s+"F\.SilkS"\)', design)]
+    require(not any("TCA9537" in name or "0x49" in name for _,_,name in front), "Expander address belongs on the rear")
     for x,y,title in [(19.825,21.06,"EXP"),(3.2,8.54,"100K"),(3.200,19.219,"Qwiic"),
-                      (5.820,24.110,"TCA9537 0x49"),
-                      (1.65,29.08,"47uF"),(2.614,32.414,"0.1uF"),
+                      (1.514,24.214,"C1"),(1.514,28.014,"C2"),(1.514,31.814,"C3"),(8.255,25.889,"0.1uF"),
                       (33.119,23.62,"RESOWares"),(32.213,26.12,"Botaurus-XQ"),(37.116,28.27,"v0.1")]:
         require((x,y,title) in front, f"Check front label {title}")
-    for name in ("XIAO", "QT Py", "NiceRF", "LoRa2021F33-2G4", "VCC"):
+    for name in ("XIAO", "QT Py", "NiceRF", "LoRa2021F33-2G4"):
         require(sum(t == name for _, _, t in front) == 1, f"Check module label {name}")
+    pin_names = set("D0 D1 D2 D3 D4 D5 D6 P2 5V G 3V 10 D9 D8 D7 P3 IRQ RST MISO MOSI BUSY NSS SCK GND VCC CE".split())
+    require(pin_names.isdisjoint(name for _,_,name in front), "Keep header pin labels on the rear")
     require(not any("U2" in name or "1  VCC" in name or name == "LR2021" for _, _, name in front),
             "Unexpected radio reference on front legend")
     vertical = re.findall(r'\(gr_text\s+"(4K7|100K|0\.1uF)"\s+\(at\s+([\d.]+)\s+([\d.]+)\s+90\)'
                           r'\s+\(layer\s+"F\.SilkS"\)', design)
-    require(len(vertical)==5, "Check five vertical passive values")
+    require(len(vertical)==6, "Check six vertical passive values")
     for name,x,y in vertical:
         target = (round(float(x)-102.7,3),round(float(y)-65,3),name)
         require(target in front, "Check passive value orientation")
+    require(("0.1uF","110.955321","90.889353") in vertical, "Check the vertical 0.1uF above C4")
     require(sorted(t for t in front if t[0]>10 and t[2] in ("4K7","0.1uF","100K")) ==
             [(12.05,25.91,"4K7"),(14.15,25.91,"4K7"),(16.6,26.252,"0.1uF"),
              (24.08,22.875,"4K7"), (24.08,26.638,"100K")],
             "Align each vertical value with its component")
     require(not any(name in {"SUB", "2G4", "SUB GHz", "2.4 GHz"} for _,_,name in front),
             "Check for leftover antenna legends")
-    expect(20, 3.32, "JP1")
-    expect(20, 26.71, "CUT  JP1 TO ISOLATE")
-    expect(20, 28.562, "MCU 5V FROM RADIO")
+    expect(20, 3.77, "JP1")
+    expect(20, 8.39, "JP2")
+    expect(20, 26.68, "CUT JP1 (5V) TO")
+    expect(19.86, 28.53, "ISOLATE RADIO VCC")
+    expect(20, 30.38, "BEFORE BRIDGING JP2 (3V3)")
     require([t for x,y,t in labels if 17 < x < 23 and y < 6] == ["JP1"],
             "Keep the local cut link legend clear")
     # Read each row from the USB end.
@@ -278,7 +310,7 @@ def check_rear_map(board, pads):
     expect(9.91,20.32,"P3")
     expect(15.28,33.43,"MCU")
     expect(24.72,33.43,"RADIO")
-    rows = [("5V","U1.14",1), ("GND","U1.13",2), ("D0","U1.1",18), ("D1","U1.2",13),
+    rows = [("JP1/2","U1.14",1), ("GND","U1.13",2), ("D0","U1.1",18), ("D1","U1.2",13),
             ("D3","U1.4",14), ("D8","U1.9",12), ("D9","U1.10",16), ("D10","U1.11",15),
             ("EXP P0","U3.1",5), ("EXP P1","U3.2",17)]
     for i, (name, host, radio) in enumerate(rows):
@@ -294,35 +326,46 @@ def check_rear_map(board, pads):
         if a=="NSS":
             expect(20,y,"-R-")
             require(pads["R1.2"][0]==a and pads["R1.1"][0]=="3V3", "Check R1")
-    return {"pad_labels":32, "connection_rows":len(rows), "5V":"-/-", "NSS":"-R-"}
+    return {"pad_labels":32, "connection_rows":len(rows), "JP1/2":"-/-", "NSS":"-R-"}
 
 
 def check_routing(board, pads, drilled):
-    """Check signal via count and the front clock through J2 with a short tap to J4."""
+    """Check signal vias and the rear clock route through J2.6 and J4.7."""
     source = board.read_text()
     vias = re.findall(r'\(via\s+\(at ([.\d]+) ([.\d]+)\)\s+\(size 0\.65\)\s+'
                       r'\(drill 0\.3\)\s+\(layers "F\.Cu" "B\.Cu"\)\s+\(net "/([^"]+)"\)', source)
     by_net = Counter(n for _, _, n in vias)
-    require(by_net == {"GND": 40, "RESET": 1, "P3": 1, "VBUS": 2, "RF_5V": 4, "3V3": 3} and len(vias) == source.count("(via\n"),
-            "Check 40 ground stitches, two expander vias and nine supply vias")
+    require(by_net == {"GND": 40, "RESET": 1, "P3": 1, "VBUS": 4, "RF_VCC": 8, "3V3": 3} and len(vias) == source.count("(via\n"),
+            "Check 40 ground stitches, two signal vias and fifteen supply vias")
     xy = Counter((round(float(x)-102.7, 3), round(153.5-float(y), 3)) for x, y, _ in vias)
     require(xy == Counter((x, y) for x, y, d in drilled if d == .30), "Check 0.30 mm via drill positions")
     guards = {(round(float(x)-102.7, 3), round(float(y)-65, 3)) for x,y,n in vias if n == "GND"}
-    require({(33,14), (34.84,14), (36.6,14), (36.6,17), (36.5,54.25), (36.60, 36.83), (36.60, 46.73)} <= guards, "Check SCK ground strip")
+    require({(33,14), (34.84,14), (36.6,14), (36.6,17), (38.1,36.83), (35.7,43.95), (38.1,48.75)} <= guards, "Check SCK ground strip")
     pattern = (r'\(segment\s+\(start ([.\d]+) ([.\d]+)\)\s+\(end ([.\d]+) ([.\d]+)\)'
                r'\s+\(width ([.\d]+)\)\s+\(layer "([FB])\.Cu"\)\s+\(net "/([^"]+)"\)')
     segments = re.findall(pattern, source)
     require(len(segments) == source.count("(segment\n"), "Could not read all tracks")
-    for name in ("VBUS", "RF_5V"):
-        feed = [(layer, float(width)) for *_, width, layer, n in segments if n == name]
-        require(feed and all(w == 1.0 for layer, w in feed), "Check 1 mm 5 V rail")
+    # The 2.54 mm header pitch leaves 0.44 mm after a 1.70 mm pad and two 0.20 mm gaps.
+    qwiic = [float(width) for x,y,u,z,width,face,n in segments
+             if n == "3V3" and face == "F" and max(float(x),float(u)) <= 121.95
+             and max(float(y),float(z)) <= 78.5]
+    require(qwiic == [.44]*6, "Check uniform Qwiic supply width from J5 and R1 to the 3V3 via")
+    require(all(w in ("1", "1.15") for *_, w, face, n in segments if n == "RF_VCC"),
+            "Check RF_VCC widths")
+    require(not any(n == "VBUS" for *_, n in segments), "VBUS must use just L3/L4 pours")
+    require({(float(x),float(y),float(u),float(z),float(w)) for x,y,u,z,w,face,n in segments
+             if n=="3V3" and face=="B"} == {(123.7,71.42,129.12,71.42,1.1),
+                                             (129.12,71.42,130.32,72.62,1.1)},
+            "Check JP2 feed from MCU 3V3")
     # Front-view coordinates in mm, measured from the USB end.
-    pair = {(round(float(x)-102.7, 3), round(float(y)-65, 3)) for x,y,n in vias if n == "VBUS"}
-    require(pair == {(22.3,1.35), (23.2,1.35)}, "Check the pair of MCU power vias")
-    require({layer for *_, layer, n in segments if n == "VBUS"} == {"F", "B"}, "Check the VBUS feed")
-    # Check both faces of the exposed bridge. Keep a 0.60 mm wide path
-    # from the edge to the main rail free of tracks and via lands.
-    rail = False
+    def power_vias(name):
+        return {(round(float(x)-102.7,4), round(float(y)-65,4)) for x,y,n in vias if n == name}
+
+    def square(xs):
+        return {(x, y) for x in xs for y in (1.35, 2.25)}
+
+    require(power_vias("VBUS") == square((22.6, 23.5)), "Check four MCU vias at JP1")
+    # Leave the central 0.60 mm path clear to the edge on both faces.
     for x, y, u, v, width, face, name in segments:
         a, b = sorted(round(float(i)-102.7, 6) for i in (x,u))
         top = round(min(float(y), float(v))-65, 6)
@@ -330,50 +373,49 @@ def check_routing(board, pads, drilled):
         if b+r <= 19.7 or a-r >= 20.3:
             continue
         require(top-r >= 4.0, f"{name} crosses the JP1 cut path on {face}")
-        if name == "RF_5V" and face == "B" and a <= 19.7 and b >= 20.3 and y == v:
-            rail = round(top-r-1.35-.31, 3) == 2.34
-    require(rail, "Check 2.34 mm from the inner edge of the bridge to the 5 V trunk")
     require(all(abs(float(x)-122.7) >= .625 or float(y) >= 69.325 for x,y,_ in vias),
             "Via in JP1 cut path")
-    require(pads["C1.1"] == ("RF_5V", 6.75, 56.0856) and pads["C2.1"] == ("RF_5V", 6.75, 59.42)
-            and pads["J3.1"][1] == 6.03, "Check the aligned supply lands and header offset")
-    require(pads["C1.2"] == ("GND",4.85,56.0856) and pads["C2.2"] == ("GND",3.8,59.42),
-            "Check radio capacitor returns")
-    require({(4.50,31.08),(4.50,34.50),(3.80,27.08),(15.43,24),(12.85,32.414)} <= guards
-            and (3.08,32.414) not in guards, "Check the radio and expander ground vias")
-    supply_vias = {(round(float(x)-102.7,3), round(float(y)-65,3)) for x,y,n in vias if n == "RF_5V"}
-    require(supply_vias == {(6.75,31.08),(6.75,33.7),(16.8,1.35),(17.7,1.35)}, "Check RF supply stitches")
-    for face, ys in [("F",[29.08,31.08,32.4144,33.7,34.84]), ("B",[29.65,31.08,33.7,34.84])]:
-        feed = [frozenset(((round(float(x)-102.7,4),round(float(y)-65,4)),
-                           (round(float(u)-102.7,4),round(float(v)-65,4))))
-                for x,y,u,v,_,side,n in segments if n == "RF_5V" and side == face
-                and max(float(x),float(u)) <= 109.45 and min(float(y),float(v)) >= 94]
-        expected = [frozenset(((6.75,y),(6.75,v))) for y,v in zip(ys,ys[1:])]
-        expected.append(frozenset(((6.03,35.56),(6.75,34.84))))
-        require(Counter(feed)==Counter(expected), "Check radio supply for gaps and duplicate segments")
-    require(any(n=="RF_5V" and face=="F" and {float(x),float(u)}=={109.45,112.2}
-                and float(y)==float(v)==97.4144 for x,y,u,v,_,face,n in segments), "Check U2 VCC feed")
+    for i, y in enumerate((64.2856,60.4856,56.6856),1):
+        require(pads[f"C{i}.1"] == ("RF_VCC",pads["J3.1"][1],y) and pads[f"C{i}.2"] == ("GND",3.08,y),
+                "Check the 1210 row and returns")
+    require(pads["C4.1"] == ("RF_VCC",8,58.5856) and pads["C4.2"] == ("GND",8,60.4856)
+            and pads["J3.1"][1] == 6.03 and math.dist(pads["C4.1"][1:],pads["U2.1"][1:]) < 2.92,
+            "Check C4 orientation, VCC distance and header offset")
+    require({(3.08,29.96),(3.08,33.8),(3.08,26.16),(3.08,22.17),(9.80,28.014),
+             (15.43,24),(12.85,32.414)} <= guards, "Check capacitor ground vias")
+    bank = {(x,31.0144) for x in (7.1,8.0,8.9,9.8)}
+    require(power_vias("RF_VCC") == bank | square((16.8, 17.7)),
+            "Check four RF vias at JP1 and four at U2")
+    for pad, xs in (("JP1.1", (22.6, 23.5)), ("JP1.2", (16.8, 17.7))):
+        via_rows = [y for x, y in power_vias(pads[pad][0]) if x in xs]
+        require(math.isclose(88.5 - pads[pad][2], sum(via_rows) / len(via_rows)),
+                f"{pad} is off the via bank centreline")
+    # L3 alone distributes 5 V between JP1, the external headers and U2.
+    require(all(119.5 <= min(float(x),float(u)) and max(float(x),float(u)) <= 121.7
+                and 66.35 <= min(float(y),float(z)) and max(float(y),float(z)) <= 71.42
+                for x,y,u,z,_,face,n in segments if n == "RF_VCC" and face == "B"),
+            "Keep rear RF_VCC tracks within the JP1 and JP2 fan-out")
+    column = [(108.73,y) for y in (89.2144,93.0144,96.8144)]
+    actual = [frozenset(((float(x),float(y)),(float(u),float(z)))) for x,y,u,z,_,face,n in segments
+              if n == "RF_VCC" and face == "F"]
+    require(Counter(actual) == Counter(map(frozenset, zip(column, column[1:]))),
+            "Check the straight front feed through C1 to C3")
     edges = {}
+    faces = {}
     def point(x, y):
         return round(float(x)-102.7, 6), round(153.5-float(y), 6)
     for x, y, u, v, width, face, name in segments:
-        if name in ("SCK", "MISO", "MOSI", "CE", "P2", "SCL", "SDA"):
+        if name in ("IRQ", "MISO", "MOSI", "CE", "P2", "SCL", "SDA"):
             require(face == "F", f"{name} should stay on the front")
         if name != "SCK":
             continue
         a, b = point(x, y), point(u, v)
         edges.setdefault(a, []).append(b)
         edges.setdefault(b, []).append(a)
-    # J4.7 is the only SCK tap. Verify its length and its junction before
-    # walking the remaining unbranched line from the MCU to the radio.
-    tap = pads["J4.7"][1:]
-    require(len(edges.get(tap, [])) == 1, "Check the single SCK connection to J4.7")
-    junction, = edges.pop(tap)
-    tap_length = math.dist(tap, junction)
-    require(len(edges[junction]) == 3 and junction[1] == tap[1]
-            and 0 < junction[0] - tap[0] <= 1.4, "Check the short horizontal SCK tap to J4.7")
-    edges[junction].remove(tap)
-    pins = [pads[p][1:] for p in ("U1.9", "J2.6")] + [junction, pads["U2.12"][1:]]
+        faces[frozenset((a, b))] = face
+    # The J4.7 barrel is the only layer change between U1 and the SMD land.
+    order = ["U1.9", "J2.6", "J4.7", "U2.12"]
+    pins = [pads[p][1:] for p in order]
     path = [pins[0]]
     while path[-1] != pins[-1]:
         options = [p for p in edges.get(path[-1], []) if p not in path]
@@ -381,14 +423,31 @@ def check_routing(board, pads, drilled):
         path.append(options[0])
     require([p for p in path if p in pins] == pins and len(edges) == len(path)
             and sum(map(len, edges.values())) == 2*(len(path)-1), "Check SCK header order and stubs")
-    require(max(x for x,y in path) > 37, "SCK should run outside both right headers")
-    length = sum(math.dist(a,b) for a,b in zip(path, path[1:]))
+    turn = path.index(pins[2])
+    runs = list(zip(path, path[1:]))
+    require([faces[frozenset(pair)] for pair in runs] == ["B"]*turn + ["F"]*(len(runs)-turn),
+            "SCK must run on L4 to J4.7 and then on L1 to U2.12")
+    require(max(x for x, y in path[:turn]) > pins[2][0] + 1.2, "SCK should pass outside J4")
+    back = sum(math.dist(*run) for run in runs[:turn])
+    front = sum(math.dist(*run) for run in runs[turn:])
+    # Shortest possible path with 45-degree bends, measured pad centre to pad centre.
+    dx, dy = sorted(abs(a-b) for a, b in zip(pins[2], pins[3]))
+    require(math.isclose(front, dy + dx*(math.sqrt(2)-1), abs_tol=.001),
+            "Check direct diagonal link from J4.7 to U2.12")
+    # The MCU socket and J4.6 connect the rear NSS route to the front links.
+    nss = [(point(x,y), point(u,v)) for x,y,u,v,_,face,n in segments if n == "NSS" and face == "B"]
+    ends = Counter(pt for run in nss for pt in run)
+    require({pt for pt, degree in ends.items() if degree == 1} ==
+            {pads["U1.2"][1:], pads["J4.6"][1:]} and max(ends.values()) == 2,
+            "NSS must run from U1.2 to J4.6 without branching on L4")
+    nss_length = sum(math.dist(a, b) for a, b in nss)
     total = sum(math.hypot(float(x)-float(u), float(y)-float(v)) for x, y, u, v, *_ in segments)
     return {"track_segments": len(segments), "track_length_mm": round(total, 3), "vias_by_net": dict(sorted(by_net.items())),
-            "signal_vias": 2, "power_vias": 9, "SCK": {
-                "path": ["U1.9", "J2.6", "U2.12"], "side": "front", "length_mm": round(length, 3),
-                "tap": {"pad": "J4.7", "length_mm": round(tap_length, 4)},
-                "total_length_mm": round(length + tap_length, 3)}}
+            "signal_vias": 2, "power_vias": 15, "Qwiic_3V3_width_mm": qwiic[0],
+            "NSS": {"L4": ["U1.2", "J4.6"], "L4_mm": round(nss_length, 3)}, "SCK": {
+                "path": order, "transition": "J4.7",
+                "L4_mm": round(back, 3), "L1_mm": round(front, 3),
+                "total_length_mm": round(back + front, 3)}}
 
 
 def radio_stencil(paste):
@@ -418,19 +477,31 @@ def plot(work, fab, pins):
     top = next(fab.glob("*.gtl"))
     pads = copper(top)
     back = copper(next(fab.glob("*.gbl")))
-    require(not any(p.startswith("JP1.") for p in pads), "JP1 should be on the rear")
-    pads.update({p: row for p, row in back.items() if p.startswith("JP1.")})
+    require(not any(p.startswith(("JP1.","JP2.")) for p in pads), "JP1 should be on the rear")
+    pads.update({p: row for p, row in back.items() if p.startswith(("JP1.","JP2."))})
     for layer in (pads, back):
         for p in list(layer):
             if p.startswith("MP"):
                 require(layer.pop(p)[0] == "GND", "Check breakaway contact net")
     require({p: row[0] for p, row in pads.items()} == pins, "Gerber pin nets differ from schematic")
+    # Check the actual L1 Gerber polygons as well as the board's saved fills.
+    # The narrow strip beside NSS must reach the ground stitches above and below U2.13.
+    ground = planes.unary_union([
+        planes.Polygon([(int(x)/1e6, int(y)/1e6) for x,y in
+                        re.findall(r"X(\d+)Y(\d+)D0[12]\*", region)]).buffer(0)
+        for block in top.read_text().split("%TD*%") if "%TO.N,/GND*%" in block
+        for region in re.findall(r"G36\*(.*?)G37\*", block, re.S)
+    ])
+    bridge = planes.box(32.22, 35.15, 32.43, 37.15)
+    require(any(island.covers(bridge) and all(island.covers(planes.Point(28.9, y))
+                for y in (34.47665, 38.40555)) for island in getattr(ground, "geoms", [ground])),
+            "Missing ground strip beside U2.13 on the front plot")
     rear = next(fab.glob("*.gbl")).read_text()
     link = re.findall(r"%TO.C,JP1\*%\s+G36\*(.*?)G37\*", rear, re.S)
     require(len(link) == 1 and "%TO.C,JP1*%" not in top.read_text(), "JP1 bridge must be on B only")
     corners = {(int(x), int(y)) for x, y in re.findall(r"X(\d+)Y(\d+)D0[12]\*", link[0])}
-    require(corners == {(x, y) for x in (19460000, 20540000) for y in (86840000, 87460000)},
-            "Unexpected 0.62 mm rear bridge geometry")
+    require(corners == {(x, y) for x in (19460000, 20540000) for y in (86150000, 87250000)},
+            "Unexpected 1.10 mm rear bridge geometry")
     # Check all four copper plots at the centre of the JP1 cut.
     for copper_file in (top, next(fab.glob("*.g1")), next(fab.glob("*.g2")), next(fab.glob("*.gbl"))):
         limit = 84500000 if copper_file.suffix in (".g1", ".g2") else 83700000
@@ -449,18 +520,25 @@ def plot(work, fab, pins):
             for (x, y), (u, v) in zip(points, points[1:] + points[:1]):
                 if min(x, u) <= 20000000 < max(x, u):
                     y_hit = round(y + (v-y)*(20000000-x)/(u-x))
-                    if 86100000 < y_hit < 88100000:
+                    if 85700000 < y_hit < 87700000:
                         hits.append(y_hit)
         return sorted(hits)
-    require(window_edges("*.gbs") == [86750000, 87550000] and window_edges("*.gts") == [],
+    require(window_edges("*.gbs") == [86050000, 87350000] and window_edges("*.gts") == [],
             "Check the rear mask opening at the JP1 bridge")
     # F.Mask exposes an exact square in the ground pour without adding a paste land.
     mask = next(fab.glob("*.gts")).read_text()
     regions = re.findall(r"G36\*(.*?)G37\*", mask, re.S)
     openings = [planes.Polygon([(int(x)/1e6, int(y)/1e6)
                   for x,y in re.findall(r"X(\d+)Y(\d+)D0[12]\*", r)]) for r in regions]
-    require(sum(p.equals(planes.box(13.5, 29, 26.5, 42)) for p in openings) == 1,
-            "Expected the 13 mm U2 ground opening on F.Mask")
+    require(sum(p.equals(planes.box(12.35, 26.95, 27.35, 41.95)) for p in openings) == 1,
+            "Expected the 15 mm U2 ground opening on F.Mask")
+    # Both sides of each hybrid land must remain exposed through the top mask.
+    mask_area = planes.unary_union(openings)
+    for pin in range(1,15):
+        _, px, py = pads[f"U1.{pin}"]
+        sign = 1 if px > 20 else -1
+        require(mask_area.covers(planes.LineString([(px,py),(px+1.85*sign,py)])),
+                f"Check mask at U1.{pin}")
     # Independent expectations in the view looking at the radio, USB uppermost.
     for i in range(7):
         y = round(85.96 - 2.54*i, 2)
@@ -487,22 +565,24 @@ def plot(work, fab, pins):
     for i in range(8):
         for ref, land in [("J3", i+1), ("J4", 18-i)]:
             require(pads[f"{ref}.{i+1}"][0] == pads[f"U2.{land}"][0], f"Check U2 land {land}")
-    require(pads["JP1.1"] == ("VBUS", 21, 87.15) and pads["JP1.2"] == ("RF_5V", 19, 87.15),
+    require(pads["JP1.1"] == ("VBUS", 21, 86.70) and pads["JP1.2"] == ("RF_VCC", 19, 86.70),
             "Check JP1 placement and direction")
-    for name, nodes in [("VBUS", {"U1.14", "JP1.1"}),
-                        ("RF_5V", {"J2.1", "J3.1", "JP1.2", "U2.1", "C1.1", "C2.1"})]:
+    require(pads["JP2.1"] == ("3V3", 21, 82.08) and pads["JP2.2"] == ("RF_VCC", 19, 82.08), "Check JP2")
+    for name, nodes in [("VBUS", {"U1.14", "J2.1", "JP1.1"}),
+                        ("RF_VCC", {"JP2.2", "J3.1", "JP1.2", "U2.1", "C1.1", "C2.1", "C3.1", "C4.1"})]:
         require({p for p, row in pads.items() if row[0] == name} == nodes, "Check supply " + name)
     drilled = holes(fab / (NAME + "-PTH.drl"))
     nonplated = fab / (NAME + "-NPTH.drl")
     mounts = holes(nonplated)
     require("NonPlated" in nonplated.read_text() and len(mounts) == 13 and
-            {hit for hit in mounts if hit[2] == 3.2} == {(x, y, 3.2) for x in (3.5, 36.5) for y in (26.7, 85)} and (20, 8.25, 2.75) in mounts and
+            {hit for hit in mounts if hit[2] == 3.3} ==
+            {(x, y, 3.3) for x in (3.5, 36.5) for y in (26.7, 85)} | {(20, 8.25, 3.3)} and
             sum(d == .55 for x, y, d in mounts) == 8,
             "Check the four M3 mounting holes and 33 x 58.3 mm pattern")
     for net, wanted in {
         "SDA": {"J5.3","J1.5","U1.5","R2.2","U3.9"},
         "SCL": {"J5.4","J1.6","U1.6","R3.2","U3.8"},
-        "3V3": {"J5.2","J2.3","U1.12","R1.1","R2.1","R3.1","R4.1","R5.1","U3.10","C3.1"},
+        "3V3": {"JP2.1","J5.2","J2.3","U1.12","R1.1","R2.1","R3.1","R4.1","R5.1","U3.10","C5.1"},
         "NSS": {"U1.2","R1.2","J4.6","J1.2","U2.13"},
         "CE": {"U3.1","J3.5","U2.5"}, "RESET": {"U3.2","R5.2","J4.2","U2.17"},
         "EXP_RST": {"U3.6","R4.2"}, "unconnected-(U3-~{INT}-Pad7)": {"U3.7"},
@@ -513,21 +593,21 @@ def plot(work, fab, pins):
     # Reject any front SMT land that intrudes into the host envelope.
     # USB at top. Use a 19.2 x 21 mm rectangle, wider than the socket body.
     half = {"J5":(.9,.6), "R1":(.475,.40), "R2":(.475,.40), "R3":(.475,.40),
-            "C1":(.50,.725), "C2":(.575,1.35), "C3":(.725,.50), "U3":(.135,.725),
+            "C1":(.575,1.35), "C2":(.575,1.35), "C4":(.725,.50), "C3":(.575,1.35), "C5":(.725,.50), "U3":(.135,.725),
             "R4":(.475,.40), "R5":(.475,.40), "U2":(1.5,.8)}
     for pin, (_,x,y) in pads.items():
         part = pin.split(".")[0]
         if part in half:
             dx,dy = half[part]
             require(x+dx<=10.4 or x-dx>=29.6 or 88.5-y-dy>=21.0, "SMT land below MCU at "+pin)
-            if part in ("C3","U3","R2","R3","R4","R5"):
+            if part in ("C5","U3","R2","R3","R4","R5"):
                 require(21.0 < 88.5-y-dy and 88.5-y+dy < 28.38, "Check inter-module spacing for "+pin)
     # DGS top view rotated counterclockwise. Pin 1 is at bottom left.
     for i, name in enumerate(["CE","RESET","P2","P3","GND","EXP_RST",
                               "unconnected-(U3-~{INT}-Pad7)","SCL","SDA","3V3"]):
         x = round(18.825 + .50*min(i,9-i), 3)
         require(pads[f"U3.{i+1}"] == (name,x,61.5 if i<5 else 65.9), "Check U3 pinout and pitch")
-    require(pads["C3.2"][0]=="GND" and math.dist(pads["C3.1"][1:],pads["U3.10"][1:])<2.6,
+    require(pads["C5.2"][0]=="GND" and math.dist(pads["C5.1"][1:],pads["U3.10"][1:])<2.6,
             "Check expander bypass placement")
     for num, net in enumerate(("GND","3V3","SDA","SCL"),1):
         require(pads[f"J5.{num}"] == (net,5.2,77-num), "Check Qwiic order and orientation")
@@ -535,7 +615,7 @@ def plot(work, fab, pins):
             "Check rotated R1 pull-up")
     require(all(pads["J5.MP"+i][0] == "GND" for i in "12"), "Check J5 locking tabs")
     pth = {pin: val for pin, val in pads.items() if pin.startswith(("U1.","J1.","J2.","J3.","J4."))}
-    require(back == {p: row for p, row in pads.items() if p in pth or p.startswith("JP1.")}, "Through pads differ across layers")
+    require(back == {p: row for p, row in pads.items() if p in pth or p.startswith(("JP1.","JP2."))}, "Through pads differ across layers")
     hits = Counter((x, y, size) for x, y, size in drilled if size != .3)
     sizes = {"U1": 1.05, "J1": 1.05, "J2": 1.05, "J3": 1.05, "J4": 1.05}
     contacts = Counter((x, y, 1.05) for x in (2.22, 7.3, 32.7, 37.78) for y in (21.75, 13.96))
@@ -547,7 +627,7 @@ def plot(work, fab, pins):
             {pads[f"U2.{n}"][1:] for n in range(1,19)}, "Check radio paste positions")
     require("G36*" not in paste and "D01*" not in paste and paste.count("D03*") == 50
             and len(apertures) == 50 and apertures == Counter(
-        row[1:] for p, row in pads.items() if p.startswith(("U2.", "J5.", "C1.", "C2.", "C3.", "R1.", "R2.", "R3.", "R4.", "R5.", "U3."))),
+        row[1:] for p, row in pads.items() if p.startswith(("U2.", "J5.", "C4.", "C3.", "C5.", "R1.", "R2.", "R3.", "R4.", "R5.", "U3."))),
             "Check 32 assembly and 18 pre-tinning apertures. No paste on JP1 or the ground square.")
     return drilled + mounts, pads
 
@@ -567,22 +647,28 @@ def parts(work, dest):
     bom = keyed(work / "bom.csv", "Reference")
     pos = keyed(dest / "Footprints.csv", "Ref")
     spec = keyed(ROOT / "assembly/parts.csv", "Reference")
-    require(bom.keys() == spec.keys() and pos.keys() == spec.keys(), "Assembly references differ")
-    require({ref for ref,row in bom.items() if row["DNP"]} == set(), "Unexpected unpopulated part")
+    spares = {"C1", "C2"}
+    require(bom.keys() == spec.keys() and pos.keys() == spec.keys() - spares, "Assembly references differ")
+    require({ref for ref,row in bom.items() if row["DNP"]} == spares, "Unexpected unpopulated part")
     require(all(pos[j]["Side"] == "bottom" for j in ("J1", "J2", "J3", "J4")),
             "Header mounting sides differ")
     for ref, row in spec.items():
+        if ref in spares:
+            require(row["Quantity"] == "0" and bom[ref]["Value"] == row["Value"] == "47 uF / 16 V" and
+                    bom[ref]["Footprint"] == "Botaurus:" + row["Package"] == "Botaurus:C_1210_3225Metric_HandFit",
+                    "Check optional 1210 position " + ref)
+            continue
         require(row["Quantity"] == "1", "Check population of " + ref)
         require(bom[ref]["Value"] == pos[ref]["Val"] == row["Value"] and
                 bom[ref]["Footprint"] == ("SMA:" if ref == "U2" else "Botaurus:") + row["Package"] and
                 pos[ref]["Package"] == row["Package"] and pos[ref]["Side"] == row["Side"],
                 "Check side, part or footprint of " + ref)
     require(all(pos[r]["Package"]=="Header_1x08" for r in ("J1","J2","J3","J4")), "Match outer strips")
-    for ref, value in [("R1","100k"),("R2","4.7k"),("R3","4.7k"),("R4","4.7k"),("R5","100k"),("C3","100 nF"),("U3","TCA9537DGS")]:
+    for ref, value in [("R1","100k"),("R2","4.7k"),("R3","4.7k"),("R4","4.7k"),("R5","100k"),("C5","100 nF"),("U3","TCA9537DGS")]:
         require(pos[ref]["Side"]=="top" and pos[ref]["Val"]==value, "Check SMT population of " + ref)
-    require(pos["C1"]["Val"]==pos["C3"]["Val"] and pos["C1"]["Package"]==pos["C3"]["Package"],
+    require(pos["C4"]["Val"]==pos["C5"]["Val"] and pos["C4"]["Package"]==pos["C5"]["Package"],
             "Use the same bypass capacitor")
-    for ref, expected in [("R1",(5.5,80,90)), ("J5",(3.2,74.5,-90)), ("U3",(19.825,63.7,90)), ("C1", (5.80,56.0856,180)), ("C2", (5.275,59.42,180))]:
+    for ref, expected in [("R1",(5.5,80,90)), ("J5",(3.2,74.5,-90)), ("U3",(19.825,63.7,90)), ("C4", (8.0,59.5356,90)), ("C3", (4.555,56.6856,180))]:
         require(tuple(float(pos[ref][k]) for k in ("PosX","PosY","Rot")) == expected,
                 "Check placement for " + ref)
     require((float(pos["U2"]["PosX"]), float(pos["U2"]["PosY"]), float(pos["U2"]["Rot"])) ==
@@ -635,15 +721,16 @@ def main():
                    "routing": check_routing(work / PCB, pads, drilled),
                    "legend": check_legend(fab),
                    "rear_map": check_rear_map(work / PCB, pads),
-                   "mounting": {"npth_mm": 3.2, "count": 4, "centres_mm": [33, 58.3]},
+                   "mounting": {"npth_mm": 3.3, "count": 4, "centres_mm": [33, 58.3]},
                     "xiao_rows_mm": 22.86, "radio_rows_mm": 27.94,
                    "inner_rows_mm": 15.24, "pitch_mm": 2.54,
                    "breadboard": {"J1": "B1-B8", "J2": "I1-I8", "J3": "A14-A21", "J4": "J14-J21",
                                   "distinct_terminal_strips": 32},
                    "drill_counts_mm": dict(sorted(Counter(h[2] for h in drilled).items())),
-                   "JP1": {"default": "closed", "from_usb_edge_mm": 1.35, "to_main_rail_mm": 2.34, "rear_bridge_mm": 0.62, "mask_window_mm": 0.80},
+                   "JP1": {"default": "closed", "from_usb_edge_mm": 1.80, "vias_per_side": 4, "rear_bridge_mm": 1.10, "mask_window_mm": 1.30},
+                   "JP2": {"default": "open", "from_usb_edge_mm": 6.42, "supply": "3V3"},
                    "mcu_smd_keep_clear_mm": {"width":19.2, "depth_from_usb_edge":21.0},
-                   "radio_capacitor_shift_mm": 0.72, "vertical_legends": ["4K7","4K7","0.1uF","4K7","100K"],
+                   "radio_capacitor_shift_mm": 0.795, "vertical_legends": ["0.1uF","4K7","4K7","0.1uF","4K7","100K"],
                    "verified_copper_pads": len(pads), "paste_lands": 50,
                    "U2": {"edge_paste_lands": 18, "ground_paste": False, "factory_placement": False},
                    "qwiic": {"J5": ["GND","3V3","SDA","SCL"], "pullups_ohms": 4700},

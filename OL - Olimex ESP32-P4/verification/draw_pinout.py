@@ -15,7 +15,7 @@ def desc(k):
  t=D[k];a=t['Carrier']
  if int(k[1:])>24:
   if a in ('P2','P3'):return 'TCA9537   '+a,violet
-  if a=='RF_5V':return 'RF 5V',red
+  if a=='RF_VCC':return 'VCC',red
   return a,ink if a=='GND' else teal
  m=t['Module'].split('  ')[1].split(' / ')[0]
  m={'+3.3V':'3V3','+5V':'P4 5V','USB1P1_1N':'USB1 N','USB1P1_1P':'USB1 P','USB_DN':'USB D−','USB_DP':'USB D+','ESP_EN':'EN'}.get(m,m)
@@ -51,7 +51,7 @@ rect(48,1428,935,2,ink)
 txt(48,1471,'U3 at 0x49 controls CE on P0 and RESET on P1. J4 provides two spare ports.',21,ink,True)
 txt(48,1507,'GPIO17 and GPIO19 are free. Leave USB contacts unwired on the breadboard.',20,faded)
 txt(48,1543,'Use the radio’s coax sockets. U2 pads 9 and 10 are isolated from the headers.',20,faded)
-txt(48,1579,'JP1 joins both 5 V rails. Cut it and verify isolation before applying a second supply.',20,faded)
+txt(48,1579,'Cut JP1 and verify isolation before bridging JP2 for 3.3 V or feeding VCC separately.',20,faded)
 svg.append('</svg>')
 file=path/'docs/pinout.svg';file.write_text('\n'.join(svg))
 with mu.open(file) as m:m[0].get_pixmap(matrix=mu.Matrix(2,2)).save(file.with_suffix('.png'))

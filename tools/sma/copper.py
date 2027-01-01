@@ -16,9 +16,11 @@ PALETTE = {
     "GND": "#426778",
     "3V3": "#24947c",
     "PI_5V": "#f56a55",
+    "SW_IN": "#ffad5c",
     "VBUS": "#f56a55",
     "P4_5V": "#f56a55",
     "RF_5V": "#ff9cb8",
+    "RF_VCC": "#ff9cb8",
     "SCK": "#ffdb50",
     "MOSI": "#ff945e",
     "MISO": "#59ccff",
@@ -58,7 +60,7 @@ def colour(q):
 
 
 def marker(n):
-    cls = "ground" if n == "GND" else "power" if n in ("3V3", "P4_5V", "VBUS", "PI_5V", "RF_5V") else "signal"
+    cls = "ground" if n == "GND" else "power" if n in ("3V3", "P4_5V", "VBUS", "PI_5V", "SW_IN", "RF_5V", "RF_VCC") else "signal"
     return f'class="{cls}" data-net="{escape(n)}"'
 
 
@@ -73,6 +75,7 @@ def svg(b, key, i):
     art = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0} {y0} {w} {h}"><path fill="#0e202a" fill-rule="evenodd" d="{d}"/>'
     ]
+    jumper_rail = {"XQ": "VBUS", "OL": "P4_5V", "PI": "PI_5V"}[key]
     hits = []
     for zone in kids(b, "zone"):
         for poly in kids(zone, "filled_polygon"):
@@ -90,11 +93,21 @@ def svg(b, key, i):
         )
     for f in kids(b, "footprint"):
         x, y, a = at(f)
+        if ref(f) == "U2" and layer == "F.Cu":
+            mask, = [r for r in kids(f, "fp_rect") if v(r, "layer") == "F.Mask"]
+            left, top = g(mask, "start")[1:3]
+            right, bottom = g(mask, "end")[1:3]
+            art.append(
+                f'<rect class="label" transform="translate({x} {y}) rotate({-a})" '
+                f'x="{left}" y="{top}" width="{right-left}" height="{bottom-top}" '
+                'fill="none" stroke="#b9e4ef" stroke-width=".09" stroke-dasharray=".5 .32">'
+                '<title>Exposed ground opening, no paste</title></rect>'
+            )
         for poly in kids(f, "fp_poly"):
             if v(poly, "layer") == layer:
                 assert ref(f) == "JP1"
                 art.append(
-                    f'<path {marker("VBUS" if key == "XQ" else "P4_5V")} transform="translate({x} {y}) rotate({-a})" fill="{PALETTE["VBUS"]}" d="{path(points(poly))}"/>'
+                    f'<path {marker(jumper_rail)} transform="translate({x} {y}) rotate({-a})" fill="{PALETTE[jumper_rail]}" d="{path(points(poly))}"/>'
                 )
     for f, p, x, y, box in pads(b):
         hole = v(p, "drill")
@@ -147,6 +160,10 @@ def geometry(key):
         return pos(x + point[0], y + point[1])
 
     result = {"layers": [], "via": [], "holes": []}
+    # Copper and dielectric thicknesses in mm, in physical stack order.
+    stack = kids(g(g(b, "setup"), "stackup"), "layer")
+    result["section_mm"] = [v(s, "thickness") for s in stack
+                            if s[1].endswith(".Cu") or s[1].startswith("dielectric")]
     for t in kids(b, "via"):
         result["via"].append([net(t), *pos(*g(t, "at")[1:3]), v(t, "size")])
     for layer in LAYERS:
@@ -195,6 +212,7 @@ def render(key, page):
     titles = ["Front copper", "Ground plane", "Power plane", "Rear · aligned to front"]
     css = """*{box-sizing:border-box}body{margin:0;font:16px Arial,sans-serif;color:#17323c}main{padding:22px;display:grid;gap:20px;grid-template-columns:repeat(4,1fr)}svg{width:100%;display:block}h2{font-size:19px;margin:0 0 10px}header{font-size:22px;font-weight:bold;padding:20px 22px 0}footer{padding:0 22px 20px;display:flex;flex-wrap:wrap;gap:8px 14px}b{padding:5px 9px;border-radius:4px;font-size:13px}button{border:1px solid #b1c4c5;background:white;color:#17323c;border-radius:4px;float:right;padding:5px 12px;cursor:pointer}body.focus main{grid-template-columns:1fr}body.focus section:not(.active){display:none}section{cursor:zoom-in}body.focus section{cursor:zoom-out;max-width:1100px;margin:auto;width:100%}@media(max-width:1050px){main{grid-template-columns:repeat(2,1fr)}}@media(max-width:550px){main{grid-template-columns:1fr}header{font-size:18px}}"""
     if key == "PI":
+        titles[1:3] = ["Power and ground", "Ground plane"]
         css += "@media(min-width:1051px){main{grid-template-columns:repeat(2,1fr)}}"
     content = "".join(
         f"<section><h2>L{i + 1}　{t}</h2>{svg(b, key, i)}</section>" for i, t in enumerate(titles)
@@ -202,7 +220,7 @@ def render(key, page):
     legend = "".join(
         f'<b tabindex="0" data-colour="{n}" style="background:{c};color:{"white" if n in ("GND", "3V3") else "#0e202a"}">{n}</b>'
         for n, c in PALETTE.items()
-        if n in {"NC", "GND"} | {net(t) for t in kids(b, "segment")}
+        if n in {"NC", "GND"} | ({net(t) for t in kids(b, "segment")} | {net(z) for z in kids(b, "zone")})
     )
     html = f'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Botaurus-{key} v0.1 copper</title><style>{css}</style><header><button onclick="reset()">All layers</button>Botaurus-{key} v0.1</header><main>{content}</main><footer>{legend}</footer>'
     html += """<script>function reset(){document.body.classList.remove('focus','flip');document.querySelectorAll('section').forEach(s=>s.classList.remove('active'))}document.querySelectorAll('section').forEach(s=>s.onclick=()=>{if(s.classList.contains('active'))return reset();s.classList.add('active');document.body.classList.add('focus');scrollTo(0,0)});document.onkeydown=e=>{if(e.key==='Escape')reset()}</script>"""

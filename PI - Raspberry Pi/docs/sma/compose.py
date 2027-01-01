@@ -37,7 +37,7 @@ def detail(n,rev):
     # Include the entire tab, with the board's pin 1 legend outside the frame.
     u=(.096,.864) if not rev else (.136,.904)
     return a.crop((round(u[0]*a.width),round(.077*a.height),round(u[1]*a.width),round(.825*a.height)))
-pair([detail('tab',False),detail('tab-rear',True)],['Front','Rear ground link'],'Snap-detail',1430)
+pair([detail('tab',False),detail('tab-rear',True)],['Front','Rear'],'Snap-detail',1430)
 pair([load('plan'),load('rear')],['Front','Rear'],'PI-SMA-board',1960)
 kinds=['edge','flat','up']
 if all(Path(k+'-jack.png').is_file() for k in kinds):

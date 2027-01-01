@@ -1,0 +1,41 @@
+RESOWares Botaurus v0.1 - 3up-EdgeSnap
+PCBWay CAM review - Panel by Customer
+
+Use Botaurus-3up-EdgeSnap-DFM.zip for a 188.00 x 120.00 mm panel.
+Three designs per panel, one each of OL, XQ and PI. Each carrier has
+its own integral SMA strip. Five panels yield five of each model.
+Please confirm pricing and the treatment of the retained strips.
+Supply whole panels. Apply the X-out option selected on the order.
+If X-outs are accepted, clearly mark rejects and replace like for like
+so the required quantity of each of the three models is supplied.
+
+Four-layer FR-4, 1.60 mm nominal, ENIG, black mask and white legend both sides.
+Use 1 oz copper on all four layers (35 um nominal per layer).
+Use the standard PCBWay 1.6 mm build. No custom dielectric thickness required.
+Minimum track and clearance 0.20 mm, minimum finished hole 0.30 mm.
+Check XQ and OL U3 mask webs and via tenting. Keep the 2 mm routed gaps,
+5 mm outer rails, 6 mm cross rail, tooling, fiducials, slots, D cuts and
+exposed ground windows. No V-scoring. Gerber and drill origin bottom left.
+
+FACTORY TABS - RED ON THE MAP ONLY
+
+All 14 factory tabs join carriers to waste, with one row per tab centred
+on the nominal carrier edge. R1 shoulders, 4.20 mm waist. Five 0.55 mm
+unplated holes on 0.90 mm pitch per row, 70 holes in total. Retain these
+tabs for assembly and shipping. Support each carrier and its SMA strip
+for separation. Trial a supported sample and check clearance at PI J1.
+
+SMA TABS - GREEN ON THE MAP ONLY
+
+Preserve all 6 four-hole tabs with twin white bars. Leave their 24
+unplated 0.55 mm holes and 6 intentional 0.23 mm ground links on each copper layer
+intact. These are part of the product. Do not cut, score or disconnect.
+
+OPTIONAL ASSEMBLY
+
+Use the matching Botaurus-3up-EdgeSnap-SMT.zip only if requested.
+Fit the listed 31 front components per panel. Leave all U2 modules off.
+Confirm pre-tinning their edge lands and keep the three 15 x 15 mm ground
+windows free of paste and solder. Confirm fixture and conveyor support.
+
+Please provide a CAM proof for approval before manufacture.

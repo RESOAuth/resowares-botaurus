@@ -34,7 +34,7 @@ The carrier covers the middle contacts. Install thin, flat jumpers first, clear 
 
 - Use two 1×20 **long-tail** sockets at U1. Plain short-tail sockets cannot reach the breadboard. The model uses 8.50 mm plastic above and 10.14 mm tails from the socket seating face, including 1.60 mm of PCB. Match the final tip height of the rear 1×8 strips, nominally 8.54 mm below the PCB. Select solderable breadboard-compatible posts and check your parts before trimming. Solder the sockets square with a jig. Keep the contact length clean.
 - Fit two 1×20 male strips pointing down on the DevKit if absent. The Olimex board file marks these positions NA. The model assumes 2.54 mm of male plastic above the sockets for 11.04 mm nominal clearance below the DevKit. Check microSD access before final assembly.
-- J1, J2 and J4 face down. Match the tails on all three strips. Place U2 with VCC at the upper left and both coax sockets facing the far end, away from the USB cable. The PCB has six 3.2 mm unplated mounting holes. Four follow the 23 × 65 mm DevKit pattern. The radio-end pair is 33 mm apart and 8.20 mm from the dressed edge. The strip has its own 2.75 mm M2.5 hole.
+- J1, J2 and J4 face down. Match the tails on all three strips. Place U2 with VCC at the upper left and both coax sockets facing the far end, away from the USB cable. The PCB has six 3.3 mm unplated mounting holes for M3 screws. Four follow the 23 × 65 mm DevKit pattern. The radio-end pair is 33 mm apart and 8.20 mm from the dressed edge. The strip has its own 3.3 mm M3 hole.
 - The attached PCB is 154.62 mm long. The modelled Ethernet nose adds 6.92 mm. On a centred 163 mm breadboard, row 5 at the top sockets puts the Ethernet nose about 4.87 mm beyond the end. The breakaway finishes about 6.33 mm inside the opposite end. The USB face is 72.75 mm from the PCB top and the radio begins at 94.75 mm. This leaves 22.00 mm from the port face and 22.75 mm from the DevKit PCB edge. A right-exit [StarTech RUSB31CCxxMBR CN.2](https://media.startech.com/downloads/image/RUSB31CCxxMBR_Diagram.pdf) envelope extends 19.5 mm from the shoulder at maximum depth. With its shoulder at the socket face the model has 2.50 mm of clearance to the radio. The modelled plug starts 14.92 mm from the left edge. The expander and its passives sit to its left. A deeper or wider plug may interfere. Qwiic exits left beside the DevKit I²C pins. Verify the actual cable, standoffs and pigtails.
 
 ### Radio header order
@@ -56,7 +56,7 @@ Count from the USB gap towards the antenna end. Both eight-pin strips use the XQ
 
 [Front logos and rear pin table](docs/legends.png)
 
-Read the **MCU** column as ESP32-P4 GPIO numbers or TCA9537 ports marked EXP. The number at each header pad identifies that pad separately. The table follows XQ’s order. `-/-` marks the normally closed JP1 link. `-R-` identifies the NSS pull-up R1 to 3.3 V. The rear silkscreen marks SDA beside GPIO7 and SCL beside GPIO8 on the outside of the EXT1 header.
+Read the **MCU** column as ESP32-P4 GPIO numbers or TCA9537 ports marked EXP. The number at each header pad identifies that pad separately. The table follows XQ’s order. `-/-` marks the normally closed JP1 link. JP2 provides the optional host 3.3 V feed to the same radio rail. `-R-` identifies the NSS pull-up R1 to 3.3 V. The rear silkscreen marks SDA beside GPIO7 and SCL beside GPIO8 on the outside of the EXT1 header.
 
 | Signal | Controller pin | EXT1 | Destination |
 | --- | --- | --- | --- |
@@ -94,13 +94,13 @@ J3 pins 1–4 are GND, 3V3, SDA and SCL. Rev F R22 and R23 are 2.2 kΩ pull-ups 
 
 [Offline layer viewer](docs/routing/Copper.html) · [Inverted copper](docs/routing/Copper-Inverted.png) · [4 × 4 grid](docs/routing/4x4.png) · [Inverted grid](docs/routing/4x4-Inverted.png)
 
-SCK stays on the front over L2 ground and measures 100.90 mm including the J2 tap. NSS, BUSY and SCK pass between the 13 mm ground window and U2’s signal pads. RESET uses the single signal via, then follows L4 over the L3 radio supply to J2.2. CE, SDA and SCL stay on L1 over L2 ground. Including the Qwiic branches, SDA and SCL measure 45.37 mm and 44.54 mm. The six original direct traces retain their geometry. Use short jumpers and check ringing at U2 before increasing clock speed.
+SCK stays on the front over L2 ground and measures 100.90 mm including the J2 tap. SCK runs beside the 15 × 15 mm ground opening. NSS changes to L4 for 23.38 mm to clear the radio contacts, returning to L1 at J2.6. RESET changes to L4 for 36.39 mm to J2.2. Each uses one signal via and follows the L3 radio supply on the rear. CE, SDA and SCL stay on L1 over L2 ground. Including the Qwiic branches, SDA and SCL measure 45.37 mm and 44.54 mm. Use short jumpers and check ringing at U2 before increasing clock speed.
 
-The L3 radio supply runs from the radio side of JP1 to the U2 bypass capacitors through two vias at each end. J1.1 also meets this plane. L3 carries 3.3 V on the MCU side. Both internal planes have keepouts beneath the Ethernet area and JP1 cut path.
+The L3 radio supply runs from the radio side of JP1 to the U2 bypass capacitors through four shared vias beside JP1 and JP2 and four by the capacitor bank. On L1 the [1.15 mm trace](../tools/sma/Radio-supply.png) runs straight through the supply pads of C1 to C3. It branches at the vertical C4, passing left of the ground pad to reach J1.1. C4 has a ground via immediately to its right. The four vias form a 0.90 mm square above U2 pin 1. The top copper approaches the pad at 45°. J1.1 also meets this plane. L3 carries 3.3 V on the MCU side. Both internal planes have keepouts beneath the Ethernet area and JP1 cut path.
 
 ## Parts selection
 
-The eight fitted surface-mount parts use **six distinct parts**, all shared with XQ. C1 and C3 are 100 nF. C2 is 47 µF. R1 and R3 are 100 kΩ. R2 is 4.7 kΩ. U3 is TI TCA9537DGSR in VSSOP-10. J3 is the side-entry JST connector. Rev F already has the I²C pull-ups. Cut J1, J2 and J4 from the same strip stock.
+The eight fitted surface-mount parts use **six distinct parts**, all shared with XQ. C4 and C5 are 100 nF. C3 is 47 µF. Leave the outlined C1 and C2 positions empty for optional hand soldering. Both connect in parallel with C3 and have no stencil openings. R1 and R3 are 100 kΩ. R2 is 4.7 kΩ. U3 is TI TCA9537DGSR in VSSOP-10. J3 is the side-entry JST connector. Rev F already has the I²C pull-ups. Cut J1, J2 and J4 from the same strip stock.
 
 ### Prototype assembly
 
@@ -110,14 +110,24 @@ Confirm [pre-tinning](assembly/Assembly-notes.txt) with the assembler. The stenc
 
 ## Power and first tests
 
-1. With power off, check orientation, insulation, shorts and JP1. **Use one source with JP1 closed.** The link connects the DevKit system supply on EXT2.1 to J1.1 and U2 VCC. Do not drive J1.1 while the DevKit supplies that rail.
-2. For independent radio power, disconnect all power, cut the exposed JP1 neck on the rear, then check for isolation on the bare carrier. Ground stays common. Apply regulated 5 V directly to J1.1 and ground to J1.2 using a short connection rated for the load. Size the supply for transmit peaks with margin. NiceRF lists up to about 1.2 A in some modes. Keep high TX current out of solderless contacts. Confirm rail voltage at U2 under load. The 47 µF capacitor cannot supply a full transmission. JP1 provides no reverse-current or inrush protection.
+[Jumper copper](docs/routing/JP1-JP2.png) · [Rear markings](docs/routing/JP1-JP2-rear.png)
+
+| Radio VCC | JP1 | JP2 |
+| --- | --- | --- |
+| Host 5 V, factory default | Intact | Open |
+| Separate regulated supply at J1.1, ground at J1.2 | Cut | Open |
+| Host 3.3 V, subject to available current and radio requirements | Cut | Bridged |
+
+**Never close both links.** Disconnect all power, cut JP1 and check isolation with a meter before applying a separate supply or bridging JP2. Leave the radio VCC header undriven whenever either link is closed. Remove any JP2 solder and check the gap before restoring JP1. Grounds stay common. The expander and Qwiic always use host 3.3 V.
+
+1. With power off, check orientation, insulation, shorts and both jumpers. **Use one source with JP1 closed.** The link connects the DevKit system supply on EXT2.1 to J1.1 and U2 VCC. Do not drive J1.1 while the DevKit supplies that rail.
+2. For independent radio power, leave JP2 open, disconnect all power, cut the exposed JP1 neck on the rear, then check for isolation on the bare carrier. Ground stays common. Apply regulated 5 V directly to J1.1 and ground to J1.2 using a short connection rated for the load. Size the supply for transmit peaks with margin. NiceRF lists up to about 1.2 A in some modes. Keep high TX current out of solderless contacts. Confirm rail voltage at U2 under load. The 47 µF capacitor cannot supply a full transmission. JP1 provides no reverse-current or inrush protection.
 3. Follow [Olimex's POEv3 warning](https://github.com/OLIMEX/ESP32-P4-DevKit/blob/main/DOCUMENTS/ESP32-P4-DevKit-user-manual.pdf). Never connect computer USB simultaneously with non-isolated POEv3 power. Cutting JP1 does not isolate the DevKit.
-4. Use a current-limited supply for bring-up. Verify the 5 V and 3.3 V rails, idle CE, NSS, RESET and BUSY before SPI. Test receive mode first. Fit the correct antennas or adequately rated 50 Ω loads before any TX. Verify coax selection and underside cooling with NiceRF for the exact module. A 13 × 13 mm mask opening exposes GND beneath the two nominal underside regions. Verify the actual module underside and fit, then solder the 18 edge lands. Keep the square free of paste and solder.
+4. Use a current-limited supply for bring-up. Verify the 5 V and 3.3 V rails, idle CE, NSS, RESET and BUSY before SPI. Test receive mode first. Fit the correct antennas or adequately rated 50 Ω loads before any TX. Verify coax selection and underside cooling with NiceRF for the exact module. A 15 × 15 mm mask opening exposes GND beneath the two nominal underside regions. Verify the actual module underside and fit, then solder the 18 edge lands. Keep the square free of paste and solder.
 
 ## Verification and sources
 
-Prototype only. [ERC](verification/erc.rpt), [refilled DRC](verification/drc.rpt), [saved-board DRC and schematic parity](verification/saved.rpt) and [geometry checks](verification/geometry.txt) cover the CAD data. The PCB is four layers, 1.60 mm nominal FR4, 35 / 18 / 18 / 35 µm copper, 0.20 mm minimum design clearance and trace rule, with 0.30 mm drills on 0.65 mm vias. Project and custom libraries are local. Install the standard KiCad 10 3D models to see the ordinary parts. STEP models are illustrative envelopes. Physical fit, USB enumeration, signal integrity, RF performance and thermal behaviour remain untested.
+Prototype only. [ERC](verification/erc.rpt), [refilled DRC](verification/drc.rpt), [saved-board DRC and schematic parity](verification/saved.rpt) and [geometry checks](verification/geometry.txt) cover the CAD data. The PCB is four layers, 1.60 mm nominal FR4, 1 oz copper on all four layers (35 µm nominal), 0.20 mm minimum design clearance and trace rule, with 0.30 mm drills on 0.65 mm vias. Project and custom libraries are local. Install the standard KiCad 10 3D models to see the ordinary parts. STEP models are illustrative envelopes. Physical fit, USB enumeration, signal integrity, RF performance and thermal behaviour remain untested.
 
 Compare against the [Olimex DevKit Rev F hardware files](https://github.com/OLIMEX/ESP32-P4-DevKit/tree/faba2310b5d2b9627992398f36c2fa7e0fa3f50d/HARDWARE/ESP32-P4-DevKit-Rev.F). Run `python3 verification/verify_p4.py design/*.kicad_pcb /path/to/ESP32-P4-DevKit_Rev_F.kicad_pcb` with sexpdata and Shapely installed. The script regenerates the pinout CSV. KiCad 10 commands are in [verify.sh](verification/verify.sh).
 

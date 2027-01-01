@@ -51,7 +51,7 @@ def measure(geo):
     assert sorted((int(x)/1e6, round(88.5-int(y)/1e6, 6)) for x,y in flashes) == sorted(
         (x,y) for x,y,*_ in pins.values()
     )
-    # Compare actual flash and stroke edges. Only L1 GND zones use region polygons.
+    # Compare actual flash and stroke edges. Check the L1 ground fill in the expander area.
     area = box(10.6, 19.8, 26.5, 30.4)
     features = []
     for n,p,x,y,w,h,r in top["pads"]:
@@ -72,11 +72,14 @@ def measure(geo):
     width = min(r*2 for n, a, r, kind in features if kind == "track")
     minimum = min(t[-1] for layer in geo["layers"] for t in layer["lines"])
     assert min(gap, pour_gap, width, minimum) >= SIX_MIL
-    assert gap >= pad_gap - 1e-6 and pour_gap >= pad_gap - 1e-6
+    # Check U3 separately and require the same clearance throughout the view.
+    u3_gap = min(a.distance(b)-r-s for (n,a,r,p),(m,b,s,q) in combinations(features,2)
+                 if n != m and (p.startswith("U3.") or q.startswith("U3.")))
+    assert min(gap, pour_gap, u3_gap) >= pad_gap - 1e-6
     return {k: round(v, 6) for k,v in dict(
         land_width=pins["U3.1"][2], pitch=pitch, copper_gap=pad_gap, mask_web=web,
         min_trace_in_view=width, min_global_trace=minimum, min_gap_excluding_pour=gap,
-        min_gap_to_pour=pour_gap).items()}
+        min_gap_to_pour=pour_gap, min_gap_at_U3=u3_gap).items()}
 
 
 def main():
@@ -155,13 +158,13 @@ def draw(data, dims):
             pin = p[3:]
             function = {"3V3":"VCC","EXP_RST":"EXP RST"}.get(n, "INT · NC" if pin=="7" else n)
             text(X(x)+5,Y(y),pin+"  "+function,15,"#0a1b26",True,"middle",-90)
-        elif p.split(".")[0] in ("R2","R3","R4","R5","C3"):
+        elif p.split(".")[0] in ("R2","R3","R4","R5","C5"):
             if n == "EXP_RST":
                 text(X(x),Y(y-.055),"EXP RST",13,"#0a1b26",True,"middle")
             else:
                 text(X(x),Y(y)+5,n,15,"#0a1b26",True,"middle")
     for x,y,name,value in [(12.05,22.225,"R2","4K7"),(14.15,22.225,"R3","4K7"),
-                           (16.6,22.10,"C3","100 nF"),(22.6,22.05,"R4","4K7"),
+                           (16.6,22.10,"C5","100 nF"),(22.6,22.05,"R4","4K7"),
                            (22.6,27.4625,"R5","100K")]:
         ty = {"R4":21.05, "R5":28.87}.get(name,26.49)
         text(X(x),Y(ty),name+"  "+value,19,paper,True,"middle")

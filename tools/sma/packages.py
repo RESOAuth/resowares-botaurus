@@ -14,9 +14,14 @@ from boardio import kids, g, v, ref
 ROOT = Path(__file__).resolve().parents[2]
 SIZES = {"XQ": (40, 88.50), "OL": (40, 154.62), "PI": (83.50, 56)}
 SPEC = {
-    "XQ": "J5 opens to the left, with USB at the top. Check the U3 pin 1 triangle. Keep JP1 closed.",
-    "OL": "J3 opens to the left, with Ethernet at the top. Check the U3 pin 1 triangle. Keep JP1 closed.",
-    "PI": "J2 opens right with the GPIO header at the top. Keep both internal slots. Leave C5 and C6 empty. Fit C2 (100 uF) nearest U2 and C3 (47 uF) at the switch input. Check U1 and U3 pin 1. Leave the EEPROM blank.",
+    "XQ": (
+        "Please panelise for SMT with temporary rails along both long sides, fiducials and tooling holes.\n"
+        "Keep factory tabs clear of the J5 opening and the two SMA joins. Remove only factory rails and tabs.\n"
+        "Route the 5.50 mm square battery access window with R0.75 corners. J5 opens to the left, with USB at the top. Check the U3 pin 1 triangle. Keep JP1 closed and JP2 open. No paste on either link.\n"
+        "Keep all ten U3 mask openings separate (0.23 mm copper gap, 0.128 mm nominal web)."
+    ),
+    "OL": "J3 opens to the left, with Ethernet at the top. Check the U3 pin 1 triangle. Keep JP1 closed and JP2 open. No paste on either link.",
+    "PI": "L2 is split power and ground. L3 is the ground plane. Keep JP1 closed and JP2 open. No paste on either link.\nJ2 opens right with the GPIO header at the top. Route the 8 x 23 mm open cable notch. Fit the same 47 uF part at C3 on the radio rail and C6 at the switch input. Check U1 and U3 pin 1. Leave the EEPROM blank.",
 }
 LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,F.Paste,Edge.Cuts"
 
@@ -217,14 +222,15 @@ def package(key, work):
         )
     info = f"""RESOWares Botaurus-{key} v0.1 - single carrier with SMA breakaway
 Engineering review only. Supply the complete {w:g} x {h:g} mm outline with strip attached.
-Keep both four-hole tabs and both 0.20 mm rear GND links intact. No cutting or scoring at the white bars.
+Keep both four-hole tabs intact. Preserve the 0.23 mm GND necks on all four layers. No cutting or scoring at the white bars.
 The eight 0.55 mm NPTH holes are part of the product. Preserve both D cuts, all mounting holes and exposed GND rings.
-Four layers, 1.6 mm FR-4, 35 / 18 / 18 / 35 um copper, ENIG, black mask, white silk, vias tented both sides.
+Four layers, 1.6 mm FR-4, 1 oz copper on all four layers (35 um nominal), ENIG, black mask, white silk, vias tented both sides.
 Confirm mask dams at U3. Coordinates in mm from the lower left of the full attached outline in front view.
 Only fit the {len(place)} parts in Placement.csv. Confirm tape orientation, pin 1 and stencil before release.
 {SPEC[key]}
+Leave the two outlined 1210 positions C1 and C2 empty. No paste on either footprint.
 Please confirm pre-tinning of all 18 U2 lands including pins 9 and 10. Retain all {nflash} front paste openings.
-Leave U2 empty for later hand soldering. Keep the exposed 13 x 13 mm square free of solder and paste.
+Leave U2 empty for later hand soldering. Keep the exposed 15 x 15 mm square free of solder and paste.
 Do not supply headers, hosts, radio, antenna hardware or coax. No solder paste on the SMA contacts.
 """
     prefix = f"RESOWares_Botaurus_{key}_0.1"

@@ -25,6 +25,9 @@ sma-previews:
 	$(PY) tools/sma/gallery.py
 	$(PY) "OL - Olimex ESP32-P4/docs/fit/render.py"
 	$(PY) tools/sma/copper.py
+	$(PY) tools/sma/family_copper.py
+	$(PY) tools/sma/contacts.py
+	$(PY) "PI - Raspberry Pi/verification/radio_contacts.py"
 
 review: pcbway
 pcbway:

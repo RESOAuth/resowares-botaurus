@@ -1,0 +1,44 @@
+RESOWares Botaurus v0.1 - 7up-EdgeSnap
+PCBWay CAM review - Panel by Customer
+
+Use Botaurus-7up-EdgeSnap-DFM.zip for one complete 274.50 x 168.00 mm panel.
+Each panel contains 2 XQ, 2 OL and 3 PI boards with integral SMA strips.
+Confirm pricing for three designs with the strips attached. No X-outs.
+Supply intact panels unless selective depanelisation has been agreed.
+
+Four-layer FR-4, 1.60 mm nominal, ENIG, black mask, white legend both sides.
+Copper 1 oz on all four layers (35 um nominal). Minimum track and clearance 0.20 mm, minimum
+finished hole 0.30 mm. Verify stack, XQ/OL U3 mask webs and via tenting.
+Keep the 2 mm routed channels, 8 mm outer rails, tooling, front fiducials,
+slots, D cuts and exposed ground windows as drawn. No V-scoring.
+Gerbers and metric PTH/NPTH drills share the lower-left plot origin.
+
+FACTORY TABS - RED ON THE MAP ONLY
+
+27 factory tabs with 4.20 mm waists and R1 shoulders. Keep the 32 rows
+centred on the carrier edges. Each row has five 0.55 mm non-plated holes
+on 0.90 mm pitch with 0.35 mm between holes. Total 160 factory holes.
+- 22 rail tabs have one row each. The tab stays with the waste frame.
+- 5 shared tabs have two rows each. Separate at both rows, removing the
+  middle bridge. Expect shallow half-holes at the finished edges.
+
+RETAINED SMA TABS - GREEN ON THE MAP ONLY
+
+Keep all 14 four-hole tabs with twin white bars. Preserve the 56 non-plated
+0.55 mm holes and 14 intentional 0.23 mm ground links on each copper layer. Each carrier
+must retain its SMA strip and both links. No scoring or cutting here.
+
+Confirm cutter and support access, especially at the PI header. For agreed
+selective separation, support each board and strip independently. Use a
+depanelling tool at the red rows and dress loose fibres. Do not flex the
+SMA strips. Trial the separation on a supported sample before assembly.
+If in doubt, ship intact. Obtain CAM approval before changing the tabs.
+
+OPTIONAL SMT
+
+Only if requested, use Botaurus-7up-EdgeSnap-SMT.zip with this layout.
+Fit only the 75 listed front components per complete panel. Confirm
+pre-tinning the empty U2 edge lands for later hand soldering. Keep all
+seven 15 x 15 mm ground windows free of paste and solder.
+
+Please provide CAM proof before manufacture.

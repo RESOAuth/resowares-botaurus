@@ -51,14 +51,16 @@ def measure(name):
     assert positions==Counter(expected),(name,positions)
     assert all(('mirror' in [str(x) for x in g(g(q,'effects'),'justify')])==(q[1]=='GND') for q in legends)
     marks=[q for q in kids(b,'gr_line') if silk(q) and -GAP<frame(g(q,'start')[1:])[0]<0]
-    assert len(marks)==8
-    for side in ('F.SilkS','B.SilkS'):
+    mark_faces=('F.SilkS',) if pi else ('F.SilkS','B.SilkS')
+    assert len(marks)==4*len(mark_faces)
+    for side in mark_faces:
         for tab in TABS:
             for u in (-GAP/2-.86,-GAP/2+.86):
                 begin,finish=(round(u,3),tab-1.625),(round(u,3),tab+1.625)
                 assert sum(v(q,'layer')==side and v(g(q,'stroke'),'width')==.50 and
                     {frame(g(q,k)[1:]) for k in ('start','end')}=={begin,finish} for q in marks)==1
-    print('  Matching titles centred either side of the M2.5 drill on front and four rear GND legends. Paired 0.50 mm marks on both faces of both tabs.')
+    faces='the front only' if pi else 'both faces'
+    print(f'  Matching titles centred either side of the M3 drill on front and four rear GND legends. Paired 0.50 mm marks on {faces} of both tabs.')
     contour=[]
     for t in edges:
         points=tuple(frame(q[1:]) for tag in ['start','mid','end'] for q in kids(t,tag))
@@ -69,30 +71,57 @@ def measure(name):
     extents=[q[1:3] for t in edges for k in ['start','end'] for q in kids(t,k)]
     size=tuple(round(max(r)-min(r),4) for r in zip(*extents))
     assert size=={'XQ':(40,88.5),'OL':(40,154.62),'PI':(83.5,56)}[name]
+    # Only the PI carrier uses the HAT mounting pattern. All strips take M3.
+    x0_board,y0_board=min(xs for xs,ys in extents),min(ys for xs,ys in extents)
+    expected_holes={
+        'XQ':{(x,y) for x in (3.5,36.5) for y in (3.5,61.8)},
+        'OL':{(x,y) for x in (9.77,32.77) for y in (3.5,68.5)} | {(3.5,127.92),(36.5,127.92)},
+        'PI':{(x,y) for x in (22,80) for y in (3.5,52.5)},
+    }[name]
+    mounts=[f for f in kids(b,'footprint') if ref(f).startswith('H') and ref(f)[1:].isdigit()]
+    assert len(mounts)==len(expected_holes)
+    assert {(round(x-x0_board,3),round(y-y0_board,3)) for f in mounts
+            for x,y in [coord(f,g(f,'pad'))]}==expected_holes
+    for f in mounts+[fp(b,'MH1')]:
+        hat=pi and ref(f)!='MH1'
+        bore=2.75 if hat else 3.3
+        assert f[1]==('SMA:' if ref(f)=='MH1' else 'Botaurus:')+('Mount_M2.5' if hat else 'Mount_M3')
+        pad,=kids(f,'pad')
+        assert str(pad[2])=='np_thru_hole' and v(pad,'drill')==bore
+        assert g(pad,'size')[1:]==[bore,bore] and v(pad,'clearance')==1.85
+        courtyard=3.1 if hat else 3.5
+        rings=[('B.CrtYd',courtyard,.05),('F.CrtYd',courtyard,.05)]
+        if hat:
+            assert v(pad,'solder_mask_margin')==1.745
+        else:
+            rings.append(('F.SilkS',2.52,.18))
+        assert sorted((v(q,'layer'),v(q,'end'),v(g(q,'stroke'),'width')) for q in kids(f,'fp_circle'))==rings
+    print(f'  {name} carrier has {len(mounts)} unplated mounts on the original centres, {2.75 if pi else 3.3} mm drills and 1.85 mm copper clearance.')
     if not pi:
-        mounts=sorted(frame(g(f,'at')[1:3]) for f in kids(b,'footprint') if f[1]=='Botaurus:Mount_M3')[:2]
-        assert mounts==[(8.2,3.5),(8.2,36.5)]
         assert frame(g(fp(b,'U2'),'at')[1:])==(21.87,20)
     gap=box(*global_xy(-GAP,0),*global_xy(0,40))
     ground={}
     for layer in LAYERS:
         fills=[(v(z,'net'),outline(t)) for z in kids(b,'zone') for t in kids(z,'filled_polygon') if v(t,'layer')==layer]
-        assert all(q.intersection(gap).area<1.e-8 for _,q in fills)
+        assert all(q.intersection(gap).area<1.e-8 for n,q in fills if n!='/GND')
         ground[layer]=unary_union([q for net,q in fills if net=='/GND'])
     def track(s):return LineString([g(s,k)[1:3] for k in ('start','end')])
     bridges=[s for s in kids(b,'segment') if track(s).intersection(gap).length>.0001]
-    assert len(bridges)==2
-    assert all(v(t,'layer')=='B.Cu' and v(t,'net')=='/GND' and v(t,'width')==.2 for t in bridges)
+    assert not bridges, "Only filled GND zones may cross the perforations"
+    assert not any(gap.intersects(Point(g(t,'at')[1:3]).buffer(v(t,'size')/2)) for t in kids(b,'via'))
+    assert not any(v(m,'layer') in ('F.Mask','B.Mask') and
+                   gap.intersects(box(*g(m,'start')[1:3],*g(m,'end')[1:3])) for m in kids(b,'gr_rect'))
+    assert ground['In1.Cu'].geom_type=='Polygon'
     central=fp(b,'MH1')
     assert len(kids(central,'pad'))==1
     bore=kids(central,'pad')[0]
-    assert str(bore[2])=='np_thru_hole' and v(bore,'drill')==2.75
+    assert str(bore[2])=='np_thru_hole' and v(bore,'drill')==3.3
     assert pos(central,bore)==(round(-GAP-DEPTH/2,6),WIDTH/2)
     assert sum(1 for f in kids(b,'footprint') for p in kids(f,'pad')
                if pos(f,p)[0] < -GAP and str(p[2])=='np_thru_hole')==1
-    empty=Point(coord(central,bore)).buffer(2.80)
+    empty=Point(coord(central,bore)).buffer(3.49)
     for layer in LAYERS:assert ground[layer].disjoint(empty)
-    print('  One central M2.5 mounting hole, 2.75 mm unplated at 20.00 x 8.25 mm.')
+    print('  One central M3 mounting hole, 3.3 mm unplated at 20.00 x 8.25 mm.')
     holes=[];carrier=[];breaks=[]
     for i,tab in enumerate(TABS):
         mb=fp(b,'MB'+str(i+1))
@@ -105,13 +134,14 @@ def measure(name):
             breaks.append((u,t))
         assert len(drills)==4
         assert min(a.distance(b) for j,a in enumerate(drills) for b in drills[j+1:])>=.34999
-        mid=Point(global_xy(-GAP/2,tab))
-        s=next(t for t in bridges if track(t).distance(mid)<1e-6)
-        link=track(s).buffer(.10)
-        assert abs(track(s).intersection(gap).length-GAP)<1e-6
-        assert abs(min(link.distance(d) for d in drills)-.325)<.0001
-        window=next(box(*g(m,'start')[1:3],*g(m,'end')[1:3]) for m in kids(b,'gr_rect') if v(m,'layer')=='B.Mask' and box(*g(m,'start')[1:3],*g(m,'end')[1:3]).covers(mid))
-        assert abs(window.intersection(link).area-.152)<.0001
+        section=LineString([global_xy(-GAP/2,tab+d) for d in (-2.25,2.25)])
+        spine=LineString([global_xy(u,tab) for u in (-GAP-1.2,1.2)]).buffer(.11,cap_style=2)
+        for layer in LAYERS:
+            plane=ground[layer]
+            cross=plane.intersection(section)
+            assert cross.geom_type=='LineString' and abs(cross.length-.23)<1e-5
+            assert plane.covers(spine), (name,tab,layer)
+            assert min(plane.distance(d) for d in drills)>=.30999
         for num,holder in [(i+1,carrier),(i+3,holes)]:
             f=fp(b,'MP'+str(num))
             for pad in kids(f,'pad'):
@@ -186,8 +216,8 @@ def measure(name):
     assert tuple(sorted(holes))==tuple(sorted(carrier))==PINS
     assert 'Found 0 DRC violations' in (base/'verification/drc.rpt').read_text()
     assert 'Found 0 unconnected pads' in (base/'verification/drc.rpt').read_text()
-    print(f'{name}   {size[0]:g} x {size[1]:g} mm assembled blank. Copper fills clear both bridges on all four layers.')
-    print('  Two rear 0.20 mm GND links, 0.325 mm clearance to perforations, two accessible cut windows.')
+    print(f'{name}   {size[0]:g} x {size[1]:g} mm assembled blank. Both tabs clear of signal tracks and vias.')
+    print('  Continuous GND across each tab on all four layers. 0.23 mm necks, 0.31 mm minimum to drills. No cut windows.')
     print('  Washer rings have solid GND on both sides. No signal or supply routing crosses either tab.')
     return tuple(sorted(holes)),tuple(sorted(carrier)),(sorted(contour),sorted(breaks),sorted(rings))
 

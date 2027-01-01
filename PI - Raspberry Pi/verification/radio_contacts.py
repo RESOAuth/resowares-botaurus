@@ -1,32 +1,28 @@
-"""Show nominal and extended NiceRF contact projections over the packaged PI Gerbers.
-Rebuild docs/fit/layers.py first. The 2.00 mm allowance is specific to Botaurus.
-"""
+"""Measure the two limiting PI radio clearances on the saved front copper."""
 from pathlib import Path
-import re
+import sys
 import xml.etree.ElementTree as ET
 from playwright.sync_api import sync_playwright
 
 board = Path(__file__).resolve().parents[1]
-source = (board / 'docs/routing/Copper.html').read_text()
-front = re.findall(r'<svg viewBox="0 0 65 56">.*?</svg>', source, re.S)[0]
+sys.path.insert(0, str(board.parent / 'tools/sma'))
+from copper import SOURCES, svg as copper_svg, pads, sx, g, kids, ref, v, net
+
+pcb = sx.loads(SOURCES['PI'].read_text())
+front = copper_svg(pcb, 'PI', 0).replace(' xmlns="http://www.w3.org/2000/svg"', '')
 gold = '#ffe279'
 
 
 def panel(number):
     svg = ET.fromstring(front)
-    top = number == 7
+    trace = number == 16
     for obj in list(svg):
         if obj.tag == 'text':
             svg.remove(obj)
-        if obj.tag == 'rect' and obj.get('data-p', '').startswith('U2.'):
-            obj.set('stroke', '#f1fcff')
-            obj.set('stroke-width', '.019')
-    pad = svg.find(f"rect[@data-p='U2.{number}']")
-    assert float(pad.get('height')) == 3.3 and float(pad.get('width')) == 1.6
-    x = float(pad.get('x')) + .8
-    y = float(pad.get('y')) + 1.65
-    assert (round(x, 4), round(y, 3)) == {7:(18.1422, 22.15), 15:(29.9289, 42.85)}[number]
-    svg.set('viewBox', f'{x-2.60} {20.10 if top else 39.46} 5.20 5.40')
+    (x, y, bounds), = [(a, b, shape.bounds) for f,p,a,b,shape in pads(pcb)
+                       if ref(f) == 'U2' and int(p[1]) == number]
+    assert round(bounds[2]-bounds[0], 4) == 1.6 and round(bounds[3]-bounds[1], 4) == 3.3
+    svg.set('viewBox', f'{x-2.60} {y-3.39} 5.20 5.40')
 
     def line(x0, y0, x1, y1):
         el = ET.SubElement(svg, 'path', d=f'M{x0},{y0} L{x1},{y1}', stroke='white')
@@ -40,53 +36,45 @@ def panel(number):
 
     # The contacts start at the module edge. Carrier copper projects
     # 1.50 mm beyond the edge and 1.80 mm inside it. Check to 2.00 mm.
-    edge = 22 if top else 43
-    tip = edge + (2 if top else -2)
+    edge = y + .15
+    tip = edge - 2
     outline = ET.SubElement(svg, 'rect', x=str(x-.8), y=str(min(edge,tip)),
                             width='1.6', height='2', fill=gold, stroke=gold)
     outline.set('stroke-width', '.023')
     outline.set('fill-opacity', '.12')
     outline.set('stroke-dasharray', '.08 .035')
-    ink = '#ffffff' if top else '#0b2330'
+    ink = '#0b2330'
     centre_y = (edge + tip) / 2
     label(x, centre_y-.18, f'U2.{number}', ink)
-    label(x, centre_y+.15, 'GND' if top else 'MOSI', ink)
-    if top:
-        # Find the flat SCK run just under the ground contact.
-        traces = []
-        for t in svg.findall('path'):
-            if t.get('data-n') != 'SCK':
-                continue
-            match = re.fullmatch(r'M([.\d]+),([.\d]+) L([.\d]+),([.\d]+)', t.get('d'))
-            if match:
-                ax, ay, bx, by = map(float, match.groups())
-                if ay == by and min(ax,bx) < x < max(ax,bx) and ay > tip:
-                    traces.append((ay,float(t.get('stroke-width'))))
-        centre, width = min(traces)
-        boundary = centre - width/2
-        anchor = x
-        label(x, centre, 'SCK', '#112a36', .16)
+    label(x, centre_y+.15, 'MISO' if trace else 'SCK', ink)
+    # Both limiting gaps run from the right edge of the contact.
+    start = x + .8
+    if trace:
+        segment, = [t for t in kids(pcb,'segment') if net(t) == 'NSS'
+                    and v(t,'layer') == 'F.Cu' and g(t,'start')[1] == g(t,'end')[1]
+                    and min(g(t,'start')[2],g(t,'end')[2]) < centre_y < max(g(t,'start')[2],g(t,'end')[2])]
+        boundary = g(segment,'start')[1] - v(segment,'width')/2
+        anchor = centre_y
+        label(g(segment,'start')[1], y-2.39, 'NSS', 'white', .17)
+        stop = '0.597'
     else:
-        # Show the ground annulus even where it merges into the ground pour.
-        vias = []
-        for t in svg.findall('rect'):
-            if t.get('data-p') == 'Via' and t.get('data-n') == 'GND':
-                r = float(t.get('width'))/2
-                vx, vy = float(t.get('x')) + r, float(t.get('y')) + r
-                if abs(vx-x) < .8 and vy < tip:
-                    vias.append((vy+r, vx, vy, r))
-        boundary, anchor, vy, r = max(vias)
-        assert any(abs(float(c.get('cx'))-anchor)<1e-6 and abs(float(c.get('cy'))-vy)<1e-6
-                   and float(c.get('r')) == .15 for c in svg.iter('circle'))
-        ring = ET.SubElement(svg, 'circle', cx=str(anchor), cy=str(vy), r=str(r),
+        via = min((t for t in kids(pcb,'via') if net(t)=='GND'
+                   and tip <= g(t,'at')[2] <= edge and g(t,'at')[1] > start),
+                  key=lambda t:g(t,'at')[1])
+        vx, anchor = g(via,'at')[1:3]
+        r = v(via,'size') / 2
+        boundary = vx - r
+        ring = ET.SubElement(svg, 'circle', cx=str(vx), cy=str(anchor), r=str(r),
                              fill='none', stroke='#f1fcff')
         ring.set('stroke-width', '.014')
-    gap = abs(tip-boundary)
-    assert abs(gap-(.525 if top else .555)) < 1e-6
-    line(anchor-.25, boundary, anchor+.25, boundary)
-    line(anchor-.25, tip, anchor+.25, tip)
-    line(anchor, boundary, anchor, tip)
-    label(anchor, (tip+boundary)/2, f'{gap:.3f}', 'white', .17).set(
+        label(vx, anchor+.56, 'GND', 'white', .17)
+        stop = '0.583'
+    gap = boundary - start
+    assert f'{gap:.3f}' == stop and gap >= .50
+    line(start, anchor-.19, start, anchor+.19)
+    line(boundary, anchor-.19, boundary, anchor+.19)
+    line(start, anchor, boundary, anchor)
+    label((start+boundary)/2, anchor-.18, f'{gap:.3f}', 'white', .17).set(
         'style', 'font:bold .17px Arial;text-anchor:middle;dominant-baseline:central;'
                  'paint-order:stroke;stroke:#102a38;stroke-width:.063')
     return ET.tostring(svg, encoding='unicode')
@@ -104,13 +92,14 @@ footer{border-top:1px solid #c9d7db;padding-top:14px;margin-top:20px;font-size:1
 </style><main><header><h1>Botaurus-PI &nbsp;·&nbsp; Radio clearance</h1>
 <span><i style="background:#426778;border:2px solid #c5e1ef"></i>Carrier land</span>
 <span><i style="background:#636e60;border:2px dashed #ffcf4c"></i>2.00 mm inboard limit</span></header>
-<section><article><h2>Ground pad 7 and SCK</h2>'''+panel(7)+'''
-<p>0.525 mm from the limit to the clock trace.</p></article>
-<article><h2>MOSI pad 15 and ground via</h2>'''+panel(15)+'''
-<p>0.555 mm to the via ring and 0.730 mm to the drill.</p></article></section>
+<section><article><h2>MISO pad 16 and NSS</h2>'''+panel(16)+'''
+<p>0.597 mm to NSS. Pad 17 has the same gap to SCK.</p></article>
+<article><h2>SCK pad 12 and ground via</h2>'''+panel(12)+'''
+<p>0.583 mm to the via ring and 0.758 mm to the drill.</p></article></section>
 <footer>Front copper &nbsp;·&nbsp; All 18 lands extend 1.80 mm beneath the radio and 1.50 mm outside. The dashed outline allows an extra 0.20 mm.</footer></main>'''
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
+    chrome = Path('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
+    browser = pw.chromium.launch(executable_path=str(chrome) if chrome.exists() else None)
     page = browser.new_page(viewport={'width':1060, 'height':820}, device_scale_factor=2)
     page.set_content(content)
     page.locator('main').screenshot(path=board/'verification/radio-contacts.png')

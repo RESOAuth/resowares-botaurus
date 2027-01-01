@@ -21,7 +21,7 @@ def strip(a):
         if not isinstance(t,list):continue
         tag=str(t[0])
         if tag=='footprint': keep=kids(t,'property')[0][2] in ('MP3','MP4','MH1')
-        elif tag in ('via','segment','arc'):keep=False
+        elif tag in ('via','segment','arc','group'):keep=False
         elif tag=='zone':
             keep=max(p[1] for p in kids(kids(kids(t,'polygon')[0],'pts')[0],'xy'))<103
         elif tag.startswith('gr_'):
@@ -55,11 +55,16 @@ def render(name,cache):
     span=tuple(round(max(c)-min(c),4) for c in zip(*points))
     assert span==((16.5,40) if name=='PI-loose' else {'XQ':(40,88.50),'OL':(40,154.62),'PI':(83.50,56)}[key]),span
     for f in kids(scene,'footprint'):
-        for pad in kids(f,'pad'):
+        pads = kids(f, 'pad')
+        # Read the stencil layers before stripping paste from the preview.
+        fitted = any('F.Paste' in kids(p, 'layers')[0] for p in pads)
+        radio = kids(f, 'property')[0][2] == 'U2'
+        hide = name.endswith('-smt') and (not fitted or radio)
+        for pad in pads:
             layers=kids(pad,'layers')[0]
             if 'F.Paste' in layers:layers.remove('F.Paste')
         for model in kids(f,'model'):
-            if '-bare' in name or any(sx.Symbol('dnp') in q for q in kids(f,'attr')):
+            if '-bare' in name or hide or any(sx.Symbol('dnp') in q for q in kids(f,'attr')):
                 f.remove(model)
             else:
                 model[1]=os.path.expandvars(model[1].replace('${KIPRJMOD}',str(src.parent)))
@@ -105,7 +110,7 @@ def save(a,name):
     a.save(HERE/(name+'-sm.png'))
 
 if __name__=='__main__':
-    for name in (sys.argv[1:] or ['PI-mounted','PI-reference-bare','XQ-qtpy','OL-bench','XQ-angle','OL-angle','PI-angle','PI-loose','XQ','OL','PI','XQ-bare','OL-bare','PI-bare','XQ-bare-rear','OL-bare-rear','PI-bare-rear','XQ-rear','OL-rear','PI-rear']):
+    for name in (sys.argv[1:] or ['PI-mounted','PI-reference-bare','XQ-smt','XQ-qtpy','OL-bench','XQ-angle','OL-angle','PI-angle','PI-loose','XQ','OL','PI','XQ-bare','OL-bare','PI-bare','XQ-bare-rear','OL-bare-rear','PI-bare-rear','XQ-rear','OL-rear','PI-rear']):
         render(name,HERE)
         print('cropped',img(name).size,flush=True)
     assert start=={k:digest(f) for k,f in sources.items()}

@@ -1,7 +1,7 @@
 Straight 0.64 mm square pins, nominal length 11.10 mm, 5.00 mm from carrier top to trimmed strip edge.
 Nominal CAD with generic 17 mm backs. No coax, plugs, antenna load or tolerances included.
 XQ strip at zero lift intersects radio by 11.014 mm3. Raised assembly to bare radio 1.880 mm.
-  Assembly to M3 envelope 1.083 mm. Bulkheads to optional upright headers 5.117 mm.
+  Assembly to M3 courtyard envelope 0.833 mm. Bulkheads to optional upright headers 5.117 mm.
 OL strip at zero lift intersects radio by 11.014 mm3. Raised assembly to bare radio 1.880 mm.
-  Assembly to M3 envelope 1.083 mm. Bulkheads to optional upright headers 5.029 mm.
+  Assembly to M3 courtyard envelope 0.833 mm. Bulkheads to optional upright headers 5.029 mm.
 PI strip at zero lift intersects radio by 0.000 mm3. Raised assembly to bare radio 2.521 mm.

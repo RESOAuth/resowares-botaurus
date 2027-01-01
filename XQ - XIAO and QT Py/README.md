@@ -10,9 +10,15 @@ A four-layer breadboard carrier for a [NiceRF LoRa2021F33-2G4](https://www.nicer
 
 **Supplied with the [SMA breakaway](docs/SMA.md) attached.** The PCB measures 40 × 88.50 mm overall and 40 × 70 mm after separation and edge dressing. The bracket contacts carry ground only. Fit a coax lead for each antenna.
 
+## MCU mounting
+
+The hybrid U1 footprint keeps all 14 socket holes at the original spacing. Each hole shares its net with a longer front pad for optional hand soldering. The standard build uses sockets. The [flush XIAO ESP32-C5 fit](docs/renders/hybrid.png) is a CAD trial. Check underside clearance on hardware before fitting it.
+
+The 5.5 mm square opening has rounded corners and gives access to the battery pads on the XIAO ESP32-C5 and RP2350. The XIAO ESP32-S3 pads fall outside the opening. On the [C5 schematic](https://files.seeedstudio.com/wiki/XIAO_ESP32C5/res/Seeed_Studio_XIAO_ESP32C5.zip), the 5 V pin connects to USB VBUS. Battery power alone leaves the default 5 V radio feed unpowered.
+
 ## Four-layer board
 
-The [copper plots](docs/routing/) show L2 ground and L3 power distribution. SPI clock, MOSI and MISO stay on the top layer. The 5 V region is on the radio side of JP1. A 13 × 13 mm opening in the front solder mask exposes ground beneath the radio. The stencil leaves the square clear.
+The [copper plots](docs/routing/) show L2 ground and L3 power distribution. SCK runs on L4 to J4.7 and continues on L1 to the radio. MOSI, MISO and IRQ stay on L1. NSS runs on L4 between U1.2 and J4.6. Four vias on the MCU side of JP1 join the L3 and L4 VBUS pours. Four vias on the radio side connect JP1 to the L3 radio supply. A 15 × 15 mm opening in the front solder mask exposes ground beneath the radio. The stencil leaves the square clear.
 
 [![Four aligned layers](docs/routing/Copper-preview.png)](docs/routing/Copper.png)
 
@@ -36,7 +42,7 @@ Connect SCK, MISO and MOSI through the MCU hardware SPI peripheral. Use D1/A1 fo
 
 ## Mounting
 
-The four 3.2 mm unplated holes take M3 fasteners on a **33 × 58.30 mm** rectangular pattern. Both pairs sit 3.50 mm from the sides. The top pair sits 3.50 mm from USB and the bottom pair 8.20 mm from the dressed radio edge. Allow up to 6 mm for the head and standoff diameter. Use standoffs high enough to clear the header tails. Leave screws and standoffs off when using the breadboard. Print [page 2 of the guide](assembly/native/Assembly.pdf) at actual size and measure its 50 mm scale bar before using the template.
+The four 3.3 mm unplated holes take M3 fasteners on a **33 × 58.30 mm** rectangular pattern. Both pairs sit 3.50 mm from the sides. The top pair sits 3.50 mm from USB and the bottom pair 8.20 mm from the dressed radio edge. Use screw heads and standoff faces up to 6 mm in diameter. Use standoffs high enough to clear the header tails. Leave screws and standoffs off when using the breadboard. Print [page 2 of the guide](assembly/native/Assembly.pdf) at actual size and measure its 50 mm scale bar before using the template.
 
 ## Breadboard fit
 
@@ -66,16 +72,21 @@ U3 is the **TI TCA9537DGSR** in VSSOP-10. R4 holds its reset input high through 
 
 **R1 biases NSS high at boot** above Qwiic. A 100 kΩ 0603 draws about 33 µA at 3.3 V when NSS is held low. Holding RESET low adds about 33 µA through R5. Using 4.7 kΩ here would draw about 702 µA during the [NiceRF CE shutdown sequence](https://www.nicerf.com/pdf/lora2021f33-2g4-2w-high-power-high-speed-multi-band-lr2021-wireless-communication-module-v1.3.pdf#page=6). The larger value is a prototype choice. Verify the high level at the radio during reset, especially with a breadboard attached. Firmware must drive NSS actively during SPI.
 
-Reflow the small parts and pre-tin the radio edge pads together. Hand solder U2 after checking alignment. C3 beside U3 uses the same 100 nF 0805 part as C1. C2 retains the radio's 47 µF bulk capacitance.
+Reflow the small parts and pre-tin the radio edge pads together. Hand solder U2 after checking alignment. C5 beside U3 uses the same 100 nF 0805 part as C4. C3 provides 47 µF on the radio supply. C1 and C2 are outlined spare 1210 positions with no stencil openings. Leave them empty.
 
 ## Power
 
-JP1 is the single factory-closed copper link on the rear, centred 1.35 mm from the USB edge. The carrier has no diode. J2 pin 1 and J3 pin 1 share the radio rail. Both pin 2 contacts are ground. All grounds stay connected.
+[Jumper copper](docs/routing/JP1-JP2.png) · [Rear markings](docs/routing/JP1-JP2-rear.png)
 
-| JP1 | MCU | Radio |
+| Radio VCC | JP1 | JP2 |
 | --- | --- | --- |
-| Closed, default | USB | Shared USB power within host limits. Leave the external 5 V pins undriven. |
-| Cut and tested open | USB or appropriate battery input | Independent regulated 5 V on J2 or J3 |
+| Host 5 V, factory default | Intact | Open |
+| Separate regulated supply at J3.1, ground at J3.2 | Cut | Open |
+| Host 3.3 V, subject to available current and radio requirements | Cut | Bridged |
+
+**Never close both links.** Disconnect all power, cut JP1 and check isolation with a meter before applying a separate supply or bridging JP2. Leave the radio VCC header undriven whenever either link is closed. Remove any JP2 solder and check the gap before restoring JP1. Grounds stay common. The expander and Qwiic always use host 3.3 V.
+
+J2.1 stays directly connected to the host 5 V pin. J3.1 follows the selected radio VCC. There is no source protection on the carrier.
 
 **Use a single source with JP1 closed.** The [XIAO battery pads](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/#battery-usage) supply no 5 V boost. The [QT Py ESP32-S3](https://learn.adafruit.com/adafruit-qt-py-esp32-s3/pinouts) has an onboard USB diode rated for 1 A peak, with about 500 mA recommended. Use [separate power](assembly/#power-choices) for full-power radio transmission with QT Py. Leave the QT Py's own protection jumper alone.
 
@@ -85,9 +96,9 @@ JP1 is the single factory-closed copper link on the rear, centred 1.35 mm from t
 
 ![Rear pad names and radio connections](docs/renders/rear-map.png)
 
-**Read the rear with USB at the top.** The XIAO name is closest to each U1 socket pad, so the order of the paired legends reverses across the board. The centre table uses XIAO names. The last two rows show the expander ports as EXP P0 for CE and EXP P1 for RESET. The solid lines indicate direct connections, `-/-` is the closed 5 V link JP1 and `-R-` indicates the NSS pull-up. The radio header labels identify radio pins. [Rear view](docs/renders/headers.png)
+**Read the rear with USB at the top.** The XIAO name is closest to each U1 socket pad, so the order of the paired legends reverses across the board. The centre table uses XIAO names. The last two rows show the expander ports as EXP P0 for CE and EXP P1 for RESET. The solid lines indicate direct connections, `-/-` marks the selected radio feed and `-R-` indicates the NSS pull-up. The radio header labels identify radio pins. [Rear view](docs/renders/headers.png)
 
-**Header pinout** — Pin 1 is nearest USB. The front uses XIAO numbers. Choose the matching MCU in firmware. These assignments follow the Arduino ESP32 definitions for [XIAO](https://github.com/espressif/arduino-esp32/blob/master/variants/XIAO_ESP32S3/pins_arduino.h), [QT Py 8 MB](https://github.com/espressif/arduino-esp32/blob/master/variants/adafruit_qtpy_esp32s3_nopsram/pins_arduino.h) and [QT Py 4 MB with PSRAM](https://github.com/espressif/arduino-esp32/blob/master/variants/adafruit_qtpy_esp32s3_n4r2/pins_arduino.h).
+**Header pinout** - Pin 1 is nearest USB. The MCU and radio pin names appear on the rear only. Choose the matching MCU in firmware. These assignments follow the Arduino ESP32 definitions for [XIAO](https://github.com/espressif/arduino-esp32/blob/master/variants/XIAO_ESP32S3/pins_arduino.h), [QT Py 8 MB](https://github.com/espressif/arduino-esp32/blob/master/variants/adafruit_qtpy_esp32s3_nopsram/pins_arduino.h) and [QT Py 4 MB with PSRAM](https://github.com/espressif/arduino-esp32/blob/master/variants/adafruit_qtpy_esp32s3_n4r2/pins_arduino.h).
 
 | Header | XIAO / GPIO | QT Py / GPIO | Use |
 | --- | --- | --- | --- |
@@ -99,7 +110,7 @@ JP1 is the single factory-closed copper link on the rear, centred 1.35 mm from t
 | J1.6 | D5 / 6 | SCL / 6 | J5.4 and U3.6 SCL |
 | J1.7 | D6 / 43 | TX / 5 | UART TX |
 | J1.8 | P2 | P2 | Expander U3.3 |
-| J2.1 | 5V | 5V | Radio supply, linked to U1.14 through JP1 |
+| J2.1 | 5V | 5V | Host 5 V, directly connected to U1.14 |
 | J2.2 | GND | GND | Common return |
 | J2.3 | 3V3 | 3V3 | MCU regulator output and J5.2 |
 | J2.4 | D10 / 9 | MO / 35 | MOSI → U2.15 |
@@ -116,7 +127,7 @@ Read both strips from the USB end. Pins are direct taps. Avoid a second SPI mast
 
 | Pin | J3 left | U2 pad | J4 right | U2 pad |
 | ---: | --- | ---: | --- | ---: |
-| 1 | VCC (RF 5 V) | 1 | IRQ | 18 |
+| 1 | VCC (selected supply) | 1 | IRQ | 18 |
 | 2 | GND | 2 | RESET | 17 |
 | 3 | GND | 3 | MISO | 16 |
 | 4 | GND | 4 | MOSI | 15 |
@@ -133,7 +144,7 @@ Read both strips from the USB end. Pins are direct taps. Avoid a second SPI mast
 | --- | --- |
 | `make setup` | Create a Python environment and install the drawing and geometry dependencies |
 | `make open` | Open the project in KiCad |
-| `make check` | Check the schematic, saved and refilled boards, pin map, copper, silkscreen and JP1 |
+| `make check` | Check the schematic, saved and refilled boards, pin map, copper, silkscreen and jumpers |
 | `make previews` | Render bare and fitted boards |
 | `make pcbway` | Update the XQ review package and native plots |
 

@@ -66,11 +66,11 @@ def main():
   if n:assert net('U3',i)==n
   else:assert net('U3',i).startswith('unconnected-')
  assert net('U2',5)=='CE' and net('U2',17)=='RESET'
- for ref,num,dest in [('R1','100k','NSS'),('R2','4.7k','EXP_RST'),('R3','100k','RESET'),('C3','100 nF','GND')]:
+ for ref,num,dest in [('R1','100k','NSS'),('R2','4.7k','EXP_RST'),('R3','100k','RESET'),('C5','100 nF','GND')]:
   assert net(ref,1)=='3V3' and net(ref,2)==dest
   assert next(t[2] for t in kids(f[ref],'property') if t[1]=='Value')==num
  assert {r for r in f if re.fullmatch('R[0-9]+',r)}=={'R1','R2','R3'}
- assert not any('dnp' in str(kids(t,'attr')) for t in f.values())
+ assert {r for r,t in f.items() if 'dnp' in str(kids(t,'attr'))} == {'C1','C2'}
  assert set(pads(f['U2']))=={str(i) for i in range(1,19)}
  # Keep each antenna on a single isolated land, including when mounted on a breadboard.
  for n in (9,10):
@@ -80,7 +80,8 @@ def main():
   assert not any(value(t,'net').lstrip('/')==ant for k in ('segment','via','arc','zone') for t in kids(board1,k) if kids(t,'net'))
  assert all('F.Paste' in get(p,'layers') for p in pads(f['U2']).values())
  assert net('U1','B1')==net('JP1',1)=='P4_5V'
- assert net('JP1',2)==net('U2',1)==net('J1',1)==net('C1',1)==net('C2',1)=='RF_5V'
+ assert net('JP2',1)=='3V3' and net('JP2',2)=='RF_VCC'
+ assert net('JP1',2)==net('U2',1)==net('J1',1)==net('C1',1)==net('C2',1)==net('C3',1)==net('C4',1)=='RF_VCC'
  assert net('U1','A1')==net('R1',1)==net('J3',2)=='3V3'
  for i,k in [(3,'SDA'),(4,'SCL')]:assert net('J3',i)==net('U1','A'+str(i+5))==k
  assert net('J3',1)=='GND' and net('R1',2)=='NSS'
@@ -133,12 +134,12 @@ def main():
  print('SHA256',hashlib.sha256(source.read_bytes()).hexdigest())
  print('Matched all 40 EXT1/EXT2 pad centres and four DevKit mounting centres to Rev F.')
  print('Six direct radio GPIOs on Rev F. GPIO17 and GPIO19 pass through only. Verified R22/R23 and J3 on GPIO7/8.')
- print('U3 TCA9537. Checked all ten pins, CE, RESET, R1–R3, C3, JP1 and J4.')
+ print('U3 TCA9537. Checked all ten pins, CE, RESET, R1–R3, C5, JP1, JP2 and J4.')
  if inline:
   print('Verified the ten rear MCU and RADIO rows, JP1 and NSS symbols and SDA/SCL labels at GPIO7/8.')
   print('Confirmed 58 distinct contacts over 58 isolated spring groups. P4 B/J 5–24. J4 A33/A34. Radio A/J 42–49.')
   print('Verified all 16 direct radio pad taps and two isolated antenna lands at U2 pads 9 and 10.')
-  assert net('U2',1)=='RF_5V' and point(f['U2'],pads(f['U2'])['1'])[1] < point(f['U2'],pads(f['U2'])['9'])[1]
+  assert net('U2',1)=='RF_VCC' and point(f['U2'],pads(f['U2'])['1'])[1] < point(f['U2'],pads(f['U2'])['9'])[1]
   assert point(f['U2'],pads(f['U2'])['1'])[0]<x
   rf_edge=round(get(f['U2'],'at')[2]-y+36-19.5,3)
   assert rf_edge==94.75
@@ -149,7 +150,7 @@ def main():
    assert px<x-15 and abs(py-y-4)<2
   print('J3 SDA and SCL pad centres are outside the DevKit left edge and within 2 mm longitudinally of the GPIO7/8 pair midpoint.')
  vias=kids(board1,'via')
- expected=Counter({'/GND':len(vias)-8,'/RESET':1,'/RF_5V':4,'/3V3':3})
+ expected=Counter({'/GND':len(vias)-16,'/RESET':1,'/NSS':1,'/RF_VCC':8,'/3V3':6})
  assert Counter(value(t,'net') for t in vias)==expected
  print('Via counts',dict(expected))
  g=unary_union([Polygon([p[1:3] for p in kids(get(i,'pts'),'xy')]).buffer(0) for z in kids(board1,'zone') if value(z,'layer')=='In1.Cu' and kids(z,'net') and value(z,'net')=='/GND' for i in kids(z,'filled_polygon')])
@@ -157,7 +158,7 @@ def main():
  for netname in ('SCK','SDA','SCL','NSS','MISO','MOSI','IRQ','BUSY','CE','EXP_RST','P2','P3','RESET'):
   tlist=[t for t in kids(board1,'segment') if value(t,'net')=='/'+netname]
   if not tlist:continue
-  if netname=='RESET':tlist=[t for t in tlist if value(t,'layer')=='F.Cu']
+  if netname in ('RESET','NSS'):tlist=[t for t in tlist if value(t,'layer')=='F.Cu']
   assert all(value(t,'layer')=='F.Cu' for t in tlist)
   segs=unary_union([LineString([get(t,'start')[1:3],get(t,'end')[1:3]]) for t in tlist])
   outside=segs.difference(g)
@@ -165,17 +166,21 @@ def main():
    for p in kids(e,'pad'):
     if str(p[2])=='thru_hole' and value(p,'net')=='/'+netname:
      outside=outside.difference(Point(*point(e,p)).buffer(1.13))
-  if netname=='RESET':
-   via=next(t for t in vias if value(t,'net')=='/RESET')
+  if netname in ('RESET','NSS'):
+   via=next(t for t in vias if value(t,'net')=='/'+netname)
    outside=outside.difference(Point(get(via,'at')[1:3]).buffer(.6))
   print('%-12s %7.2f mm    Outside ground and own pad clearances %6.3f mm'%(netname,segs.length,outside.length))
   assert outside.length<.001,(netname,outside)
- rf=unary_union([Polygon([p[1:3] for p in kids(get(i,'pts'),'xy')]).buffer(0) for z in kids(board1,'zone') if value(z,'layer')=='In2.Cu' and kids(z,'net') and value(z,'net')=='/RF_5V' for i in kids(z,'filled_polygon')])
- lines=[t for t in kids(board1,'segment') if value(t,'layer')=='B.Cu' and value(t,'net')=='/RESET']
- back=unary_union([LineString([get(t,'start')[1:3],get(t,'end')[1:3]]) for t in lines])
- outside=back.difference(rf).difference(Point(get(via,'at')[1:3]).buffer(.62)).difference(Point(*point(f['J2'],pads(f['J2'])['2'])).buffer(1.13))
- print('RESET on L4 %6.2f mm    Outside L3 RF_5V and own clearances %6.3f mm'%(back.length,outside.length))
- assert outside.length<.001,outside
+ rf=unary_union([Polygon([p[1:3] for p in kids(get(i,'pts'),'xy')]).buffer(0) for z in kids(board1,'zone') if value(z,'layer')=='In2.Cu' and kids(z,'net') and value(z,'net')=='/RF_VCC' for i in kids(z,'filled_polygon')])
+ for netname, pin in [('RESET','2'), ('NSS','6')]:
+  via=next(t for t in vias if value(t,'net')=='/'+netname)
+  lines=[t for t in kids(board1,'segment') if value(t,'layer')=='B.Cu' and value(t,'net')=='/'+netname]
+  back=unary_union([LineString([get(t,'start')[1:3],get(t,'end')[1:3]]) for t in lines])
+  ends=Point(get(via,'at')[1:3]).union(Point(*point(f['J2'],pads(f['J2'])[pin])))
+  assert back.boundary.equals(ends),netname
+  outside=back.difference(rf).difference(Point(get(via,'at')[1:3]).buffer(.62)).difference(Point(*point(f['J2'],pads(f['J2'])[pin])).buffer(1.13))
+  print('%s on L4 %6.2f mm    Outside L3 RF_VCC and own clearances %6.3f mm'%(netname,back.length,outside.length))
+  assert outside.length<.001,outside
  mintrack=min(value(t,'width') for t in kids(board1,'segment'))
  assert mintrack>=.2 and min(value(t,'drill') for t in vias)>=.3
  u3=pads(f['U3'])

@@ -1,0 +1,12 @@
+RESOWares Botaurus-PI v0.1
+Board SHA256 7024319312aa31c5ef8940391c0d434a64ef28a7cd733680d0f0d13386d26d5e
+
+Copper connectivity on the default board and two modified copies
+PI 5 V - supply separation, switch input, C6 and switched output passed.
+PI isolated - supply separation, switch input, C6 and switched output passed.
+PI 3.3 V - supply separation, switch input, C6 and switched output passed.
+
+Default Gerber check
+JP1 bridge 1.10 mm, rear mask opening 1.30 mm, JP2 open.
+Gerber checks passed. L2 is clear below the cut. The switch-input copper connects at both ends. The via between the two jumper pads is clear of both mask openings.
+No bench measurements.

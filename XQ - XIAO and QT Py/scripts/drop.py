@@ -6,6 +6,7 @@ The input is the saved KiCad board, read by tools/sma/copper.py. Set AREA (mm²)
 import os
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -20,6 +21,11 @@ from copper import geometry
 g=geometry("XQ")
 keys = "FGPB" if len(g["layers"]) == 4 else "FB"
 g.update(dict(zip(keys, g["layers"])))
+section = g["section_mm"]
+assert len(section) == 2 * len(keys) - 1
+foil_um = {l: 1000 * t for l, t in zip(keys, section[::2])}
+barrel_mm = [(a + c) / 2 + b for a, b, c in
+             zip(section[::2], section[1::2], section[2::2])]
 
 
 def rr(x, y, w, h, r):
@@ -73,7 +79,7 @@ def netcu(l, nets):
 
 
 ground = {l: netcu(l, ["GND"]) for l in keys}
-power = {l: netcu(l, ["RF_5V", "VBUS", "JP1"]) for l in keys}
+power = {l: netcu(l, ["RF_VCC", "VBUS", "JP1"]) for l in keys}
 pads = {p: (n, x, y, w, h, r) for l in keys for n, p, x, y, w, h, r in g[l]["pads"]}
 area = float(os.getenv("AREA", "0.022"))
 thickness = float(os.getenv("PLATING", "20"))  # um
@@ -118,7 +124,7 @@ def system(cu, nets):
             pts.append(vtx)
             tri.append(ts + nvert)
             nvert += len(vtx)
-            resistances.extend([17.24 / (35 if l in "FB" else 18)] * len(ts))
+            resistances.extend([17.24 / foil_um[l]] * len(ts))
         offset[l] = (low, nvert)
     pts = np.vstack(pts)
     tri = np.vstack(tri)
@@ -134,10 +140,16 @@ def system(cu, nets):
         np.asarray(resistances)[:, None, None] * 2 * twice_area[:, None, None]
     )
     nodes = np.arange(len(pts))
+    # Each SMA anchor has two drilled pads and surface copper with one pad
+    # number. Match every barrel by centre instead of collapsing those pads.
+    diameters = {(x, y): dia for x, y, dia in g["holes"]}
+    drilled = [(ref, x, y, diameters[x, y])
+               for n, ref, x, y, *_ in g["F"]["pads"] if (x, y) in diameters]
+    assert len(drilled) == len(diameters) and {(x, y) for _, x, y, _ in drilled} == set(diameters)
+    counts = Counter(ref for ref, *_ in drilled)
     pths = [
-        (id, x, y, 1.05)
-        for id, (n, x, y, *_) in pads.items()
-        if n in nets and [x, y, 1.05] in g["holes"]
+        (ref if counts[ref] == 1 else f"{ref}@{x},{y}", x, y, dia)
+        for ref, x, y, dia in drilled if pads[ref][0] in nets
     ]
     pths.extend(
         [
@@ -159,7 +171,7 @@ def system(cu, nets):
             terminals[name + l] = ind[0]
         # Barrel sections between the copper midplanes, in stack order.
         for start, end, L in zip(
-            ends, ends[1:], ([0.2065, 1.132, 0.2065] if len(ends) == 4 else [1.545])
+            ends, ends[1:], barrel_mm
         ):
             vias.append((start, end, 1.60 / (Rvia(dia) * L)))
     for name, (n, x, y, w, h, r) in pads.items():
@@ -189,6 +201,9 @@ def system(cu, nets):
         values = np.r_[values, c, -c, -c, c]
     A = coo_matrix((values, (rows, cols)), shape=(num, num)).tocsr()
 
+    from scipy.sparse.csgraph import connected_components
+    count = connected_components(A, directed=False, return_labels=False)
+    assert count == 1, f"{nets} has {count} disconnected copper regions in the DC model"
     return A, terms
 
 
@@ -217,7 +232,7 @@ if __name__ == "__main__":
         "U2 Ground",
     )
     feed = resistance(
-        system(power, ["VBUS", "RF_5V", "JP1"]),
+        system(power, ["VBUS", "RF_VCC", "JP1"]),
         ["U1.14F", "J2.1B", "J3.1B"],
         ["U2.1"],
         "U2.1",

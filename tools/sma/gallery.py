@@ -181,6 +181,56 @@ def detail(key):
     p.save(where / "SMA-Assembly.png")
 
 
+def closeups(key):
+    """Use the same orthographic renders as the overview for assembly details."""
+    base = SOURCES[key].parents[1] / "docs"
+    def crop(view, bounds):
+        im = picture(key + "-" + view)
+        w, h = DIMS[key]
+        return im.crop(tuple(round(a * scale) for a, scale in zip(bounds, (im.width/w, im.height/h)*2)))
+
+    def strip(name, columns):
+        height = 810
+        images = [(label, crop(view, area)) for label, view, area in columns]
+        widths = [round(im.width * height / im.height) for _, im in images]
+        sheet = Image.new("RGB", (sum(widths)+40+28*len(images), height+146), WHITE)
+        draw = ImageDraw.Draw(sheet)
+        left = 34
+        for (text, im), width in zip(images, widths):
+            font = typeface(1.7, True)
+            assert draw.textlength(text, font=font) < width
+            draw.text((left, 57), text, font=font, anchor="lm", fill=INK)
+            tile = im.resize((width,height), Image.Resampling.LANCZOS)
+            sheet.paste(tile, (left,112), tile)
+            left += width+28
+        sheet.save(base / (name + ".png"))
+
+    if key == "XQ":
+        strip("renders/components", [
+            ("Radio supply", "smt", (0,18.60,11.22,43.99)),
+            ("GPIO expander", "smt", (10.96,20.04,26.0,28.70)),
+        ])
+        strip("renders/pullups", [
+            ("NSS", "smt", (0,0,7.30,10.13)),
+            ("TCA9537", "smt", (10.96,20.04,26.0,28.7)),
+            ("P2", "smt", (7.2,16.65,11.26,21.75)),
+            ("P3", "smt", (28.70,16.65,32.80,21.75)),
+        ])
+        strip("renders/detail", [
+            ("Front", "bare", (0,0,40,33.61)),
+            ("Rear", "bare-rear", (0,0,40,31.25)),
+        ])
+        strip("renders/rear-map", [
+            ("MCU", "bare-rear", (0,0,40,21.22)),
+            ("Radio", "bare-rear", (0,31.30,40,58.1)),
+        ])
+    elif key == "OL":
+        strip("silkscreen", [
+            ("Front", "bare", (0,72,40,101.48)),
+            ("Rear", "bare-rear", (0,72,40,101.48)),
+        ])
+
+
 def placement():
     """Use actual U1/U3 pad centres and the packaged placement angles."""
     from zipfile import ZipFile
@@ -218,7 +268,7 @@ def placement():
         ]:
             sheet.text(x, y, value, 3, field, x == 144, "rm" if x == 205 else "lm")
     sheet.text(
-        5, 112, "Red rings mark pin 1. Leave C5 and C6 empty. Hand solder J1 and U2.", 3, SUB, False, "lm"
+        5, 112, "Red rings mark pin 1. Leave C1 and C2 empty. Hand solder J1 and U2.", 3, SUB, False, "lm"
     )
     sheet.text(205, 112, "Angles from KiCad zero, CCW", 3, SUB, False, "rm")
     sheet.art.save(project / "docs/placement.png")
@@ -250,6 +300,8 @@ def main(cache=False):
     placement()
     for k in MODELS:
         detail(k)
+        if k in ("XQ", "OL"):
+            closeups(k)
     for name in [
         "Top-down",
         "Top-down-bare",

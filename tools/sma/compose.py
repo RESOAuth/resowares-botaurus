@@ -49,7 +49,7 @@ def full():
             txt(p,94,131,'40 × 16.50 mm',1.95,muted,'lm')
             txt(p,94,139,f'SMA centres {2*HALF_PITCH:.2f} mm apart',1.95,muted,'lm')
             txt(p,94,143,'Four GND holes on a 2.54 mm grid',1.95,muted,'lm')
-            txt(p,94,147,'One central M2.5 mounting hole',1.95,muted,'lm')
+            txt(p,94,147,'One central M3 mounting hole',1.95,muted,'lm')
         else:
             x=3
             txt(p,3,y-3.7,'Botaurus-'+n,2.6,ink,'lm')
@@ -90,7 +90,7 @@ def dimensioned():
         tick(51,y)
     line((51,axis),(51,base))
     note(52.9,(axis+base)/2,f'{base-axis:.2f}',1.04)
-    txt(p,56,52.7,f'{WIDTH:g} × {DEPTH:g} mm     /     M2.5 at centre     /     Outer R{OUTER:.2f}     /     Inner R{INNER:.2f}',1.91,muted)
+    txt(p,56,52.7,f'{WIDTH:g} × {DEPTH:g} mm     /     M3 at centre     /     Outer R{OUTER:.2f}     /     Inner R{INNER:.2f}',1.91,muted)
     export(p,'Strip-dimensions')
 def top_down(bare=False,rear=False):
     # The attached strips point to the left on all boards, as viewed from the front.
@@ -150,6 +150,6 @@ if __name__=='__main__':
         readable(bare)
     breakaway_labels()
     panel([''],[''],'Breakaways')
-    panel(['-bare','-bare-rear'],['Front','Rear ground links'],'Bare-ends')
+    panel(['-bare','-bare-rear'],['Front','Rear'],'Bare-ends')
     full()
     dimensioned()

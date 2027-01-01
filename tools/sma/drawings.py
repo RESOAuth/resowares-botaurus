@@ -21,7 +21,7 @@ ox, oy = g(g(board, "setup"), "aux_axis_origin")[1:]
 shape = solid(board, (ox + 20, oy - 87))
 holes = [(x, y, v(p, "drill")) for _, p, x, y, _ in pads(board) if v(p, "drill")]
 holes.extend((*g(t, "at")[1:3], v(t, "drill")) for t in kids(board, "via"))
-assert len(holes) == 118
+assert len(holes) == 124  # 67 footprint drills and 57 vias
 INK = "#142f3b"
 TEAL = "#006d66"
 MUTED = "#415968"
@@ -111,14 +111,14 @@ def top():
         207,
         78,
         "Radio lands",
-        "Pre-tin all 18 edge lands. Leave the 13 x 13 ground square free of paste and solder. Hand solder U2 after inspection.",
+        "Pre-tin all 18 edge lands. Leave the 15 x 15 ground square free of paste and solder. Hand solder U2 after inspection.",
     )
     note(
         16,
         247,
         170,
         "Breakaway",
-        "Leave both tabs intact during fabrication and assembly. The two white lines at each tab identify the user separation area. Keep both exposed ground links intact on the rear.",
+        "Leave both tabs intact during fabrication and assembly. The two white lines at each tab identify the user separation area. Preserve the ground connections on all four layers.",
     )
 
 
@@ -129,7 +129,7 @@ def draw():
     image("XQ", 16, 48, 80)
     for i, (title, body) in enumerate(
         [
-            ("01    Reflow", "Fit the ten front parts. Check J5, U3 pin 1 and the 18 pre-tinned U2 lands."),
+            ("01    Reflow", "Fit the ten front parts. Leave C1 and C2 empty. Check J5, U3 pin 1 and all 18 U2 lands."),
             (
                 "02    Hand solder U2",
                 "Orient pin 1 at the upper left and the coax sockets towards the breakaway. Check clearance under the module.",
@@ -165,7 +165,7 @@ def draw():
         210,
         82,
         "Mounting",
-        "Four 3.2 mm holes on 33 x 58.3 centres. Each is 3.5 from its side. The lower pair sits 8.2 from the dressed carrier edge.",
+        "Four 3.30 mm holes on 33 x 58.3 centres. Each is 3.5 from its side. The lower pair sits 8.2 from the dressed carrier edge.",
     )
     note(
         110,
@@ -191,7 +191,7 @@ def draw():
         16,
         207,
         82,
-        "JP1 closed",
+        "JP1 closed, JP2 open",
         "Use one 5 V source. Keep the total load within the limits of the host and supply.",
     )
     note(
@@ -199,7 +199,7 @@ def draw():
         207,
         82,
         "JP1 open",
-        "Disconnect all power, cut the rear JP1 bridge and verify isolation. Power the radio through J2.1 or J3.1 with a common ground.",
+        "Disconnect power, cut JP1 and check isolation. Use J3.1 for external VCC with JP2 open, or bridge JP2 for MCU 3.3 V.",
     )
     note(
         16,
@@ -217,12 +217,12 @@ def draw():
         [
             (
                 "40 x 88.50 overall",
-                "Four-layer FR-4, 1.6 thick. ENIG finish, black mask and white silk. Copper weights in µm from front to rear are 35, 18, 18, 35.",
+                "Four-layer FR-4, 1.6 thick. ENIG finish, black mask and white silk. Use 1 oz copper on all four layers (35 µm nominal).",
             ),
-            ("Plated drills", "51 vias at 0.30 and 54 holes at 1.05, including eight ground contacts."),
+            ("Plated drills", f"{len(kids(board, 'via'))} vias at 0.30 and 54 holes at 1.05, including eight ground contacts."),
             (
                 "Unplated drills",
-                "Four at 3.20 for M3, one at 2.75 for M2.5 and eight at 0.55 for separation.",
+                "Five at 3.30 for M3, including the strip, and eight at 0.55 for separation.",
             ),
             (
                 "Antenna bracket",
@@ -230,7 +230,7 @@ def draw():
             ),
             (
                 "Factory routing",
-                "Supply the full outline. Retain both breakaway tabs and both rear ground links. Keep factory tabs off the strip.",
+                "Supply the full outline. Retain both tabs with ground intact on all four layers. Keep factory tabs off the strip.",
             ),
         ]
     ):

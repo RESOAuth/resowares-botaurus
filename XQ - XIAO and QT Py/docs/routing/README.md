@@ -6,12 +6,12 @@
 
 Open the HTML locally. Select a colour to highlight its net or select a layer to enlarge it. Flip rear shows the solder side. Press Escape to return to the overview. USB is at the top on every layer.
 
-- **L1, front** carries SPI, I²C and the short radio feed. SCK runs outside the right headers with a 1.399 mm tap to J4.7.
-- **L2, ground** lies 0.18 mm below the front copper. The blue-grey area covers all three SPI data and clock traces outside their own drilled pads.
-- **L3, power** distributes 3.3 V to the expander and Qwiic, with a separate 5 V region feeding the radio. The two regions stay electrically separate.
-- **L4, rear** includes the 1 mm radio supply feed, control signals and normally closed JP1 bridge. Cutting the bridge disconnects U1 VBUS from both external 5 V pins and the radio. Ground remains common.
+- **L1, front** carries MOSI, MISO, IRQ, I²C, the local NSS links, the short radio feed and SCK from J4.7 to U2.12. The MCU 5 V vias have individual rings.
+- **L2, ground** lies 0.18 mm below the front copper. It provides the reference for the front signal traces.
+- **L3, power** carries VBUS from U1.14 and J2.1 to JP1.1. RF_VCC links JP1.2 and JP2.2 through the shared rear pour to J3.1 and the radio bypass bank. The 3V3 region supplies Qwiic, the expander and the rear clock reference. GND fills the antenna end and extends diagonally under the radio to cover its entire 15 × 15 mm thermal square.
+- **L4, rear** carries SCK, NSS, BUSY, RESET and P3. The MCU 5 V pour matches L3. JP2.1 connects to host 3.3 V. Cut JP1 and verify isolation before bridging JP2. J2.1 stays on VBUS. J3.1 follows the selected radio supply. [Jumper detail](JP1-JP2.png)
 
-The views use the saved PCB geometry. Each strip has ground pours on all four layers. Only the two 0.20 mm ground links on L4 cross the perforations. Use the [manufacturing package](../../manufacturing/) for fabrication review.
+The views use the saved PCB geometry. Each strip has ground pours on all four layers. GND crosses each perforation row on all four layers. Each crossing is 0.23 mm wide. Use the [manufacturing package](../../manufacturing/) for fabrication review.
 
 ## TCA9537 detail
 

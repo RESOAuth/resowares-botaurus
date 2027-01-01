@@ -10,7 +10,7 @@ The [SMT review ZIP](native/RESOWares_Botaurus_XQ_0.1_PCBWay_SMD_REVIEW.zip) inc
 
 ## Radio mounting
 
-Dry-fit U2 with VCC at the top left. If the pre-tinned pads make the module rock or lift, level excess solder with flux and wick before tacking it. Check the underside against the exposed ground square. Solder the 18 edge lands, leaving the 13 × 13 mm square free of solder and paste. If using an electrically insulating thermal interface, measure the assembled gap first. Verify that all edge lands sit flat. No interface material is specified in the BOM.
+Dry-fit U2 with VCC at the top left. If the pre-tinned pads make the module rock or lift, level excess solder with flux and wick before tacking it. Check the underside against the exposed ground square. Solder the 18 edge lands, leaving the 15 × 15 mm square free of solder and paste. If using an electrically insulating thermal interface, measure the assembled gap first. Verify that all edge lands sit flat. No interface material is specified in the BOM.
 
 ## Parts for one carrier
 
@@ -22,12 +22,12 @@ Dry-fit U2 with VCC at the top left. If the pre-tinned pads make the module rock
 | U3 | 1 | [TI TCA9537DGSR](https://www.ti.com/product/TCA9537), DGS VSSOP-10, 0.50 mm pitch, address 0x49 |
 | J1 to J4 | 4 | Identical 1×8 male, 2.54 mm pitch, 0.64 mm square, long pins towards breadboard |
 | J5 | 1 | JST SM04B-SRSS-TB, horizontal 4-pin JST-SH, 1 mm pitch |
-| C1, C3 | 2 | 100 nF 0805 X7R ceramic rated for at least 16 V |
-| C2 | 1 | 47 µF 1210 16 V X5R MLCC, e.g. [Murata GRM32ER61C476KE15](https://ds.murata.com/simsurfing/mlcc.html?partnumbers=%5B%22GRM32ER61C476KE15%22%5D) |
+| C4, C5 | 2 | 100 nF 0805 X7R ceramic rated for at least 16 V |
+| C3 | 1 | 47 µF 1210 16 V X5R MLCC, Samsung CL32A476KOJNNNE |
 | R1, R5 | 2 | 100 kΩ, 0603, 1%, NSS and radio RESET pull-ups |
 | R2, R3, R4 | 3 | 4.7 kΩ, 0603, 1%, SDA, SCL and expander reset pull-ups to 3V3 |
 
-All capacitors are non-polar. Check C2's effective capacitance at 5 V and measure supply droop under transmit load. Fit the two U1 socket strips by hand after reflow. JP1 is etched rear copper and takes no purchased part. J3.1 carries 5 V between layers even if the outer pins are omitted.
+C1 and C2 are outlined spare 1210 positions in parallel with C3. Leave them empty. They have no stencil openings. All capacitors are non-polar. Check C3's effective capacitance at 5 V and measure supply droop under transmit load. Fit the two U1 socket strips by hand after reflow. JP1 is etched rear copper and takes no purchased part. J3.1 carries 5 V between layers even if the outer pins are omitted.
 
 ## Component markings
 
@@ -39,9 +39,9 @@ The front legend uses compact value markings. Keep the schematic references when
 | R2, R3 | SDA and SCL pull-ups between the modules | 4.7 kΩ each | `4K7` below each resistor | 472 |
 | R4 | Expander reset pull-up, upper right of EXP | 4.7 kΩ | 4K7 | 472 |
 | R5 | Radio RESET pull-up, lower right of EXP | 100 kΩ | 100K | 104 |
-| C1 | Radio bypass beside U2 pin 1 | 100 nF | `0.1uF` | 104 |
-| C3 | Expander bypass beside EXP | 100 nF | `0.1uF` | 104 |
-| C2 | Bulk capacitor immediately above C1 | 47 µF | `47uF` | 476 |
+| C4 | Radio supply bypass to the right of C2, above the four vias | 100 nF | `0.1uF` | 104 |
+| C5 | Expander bypass beside EXP | 100 nF | `0.1uF` | 104 |
+| C3 | Fitted bulk capacitor nearest J3 | 47 µF | `C3` | 476 |
 
 The [IEC 60062 marking standard](https://webstore.iec.ch/en/publication/65655) covers letter and numeric codes. In a three-digit code the first two digits give the significant figures and the last digit gives the power of ten. The base units are ohms for resistors and picofarads for capacitors. R1, R5 and the two bypass capacitors have the code 104. Use the locations above to distinguish them. Physical parts may carry other markings or none at all.
 
@@ -49,7 +49,7 @@ The [IEC 60062 marking standard](https://webstore.iec.ch/en/publication/65655) c
 
 [![R1, TCA9537 and the two spare GPIO pins](../docs/renders/pullups.png)](native/Assembly.pdf#page=3)
 
-Looking at the front with USB up, R1 sits vertically between the upper left mounting hole and Qwiic. In the gap between the MCU and radio, the components from left to right are R2, R3, C3, U3 and a column with R4 above R5. The upper resistor reads 4K7, the lower one 100K. C1 and C3 both use a 100 nF 0805 marked on the board as 0.1uF. The label is horizontal at C1 and vertical at C3. [See the close-up](../docs/renders/components.png). EXP identifies U3. **U3 pin 1 is the lower left lead indicated by the [white triangle](../docs/renders/detail.png).** Fit the 10-pin DGS part. See the [trace and mask detail](../docs/routing/U3.png). The passives and U3 remain accessible with either MCU plugged in.
+Looking at the front with USB up, R1 sits vertically between the upper left mounting hole and Qwiic. In the gap between the MCU and radio, the components from left to right are R2, R3, C5, U3 and a column with R4 above R5. The upper resistor reads 4K7, the lower one 100K. C4 and C5 both use a 100 nF 0805 marked on the board as 0.1uF. The vertical labels sit above C4 and beside C5. [See the close-up](../docs/renders/components.png). EXP identifies U3. **U3 pin 1 is the lower left lead indicated by the [white triangle](../docs/renders/detail.png).** Fit the 10-pin DGS part. See the [trace and mask detail](../docs/routing/U3.png). The passives and U3 remain accessible with either MCU plugged in.
 
 ## SMA mounting
 
@@ -57,7 +57,7 @@ Keep the breakaway attached for flat use. Choose suitable SMA bulkheads and rout
 
 ## Mounting hardware
 
-Use H1 to H4 for M3 fasteners. The holes are unplated, 3.2 mm in diameter and on 33 × 58.30 mm centres. The lower pair sits 8.20 mm from the dressed radio edge. The M2.5 hole belongs to the SMA strip. The corner radius is 3.5 mm. For an enclosure, choose standoffs that clear all leads and downward-facing pins, with screw heads and support faces no larger than 6 mm. Keep the antenna leads clear of the screws. The holes do not provide a chassis ground.
+Use H1 to H4 for M3 fasteners. The holes are unplated, 3.3 mm in diameter and on 33 × 58.30 mm centres. The lower pair sits 8.20 mm from the dressed radio edge. The fifth M3 hole is at the centre of the SMA strip. The corner radius is 3.5 mm. For an enclosure, choose standoffs that clear all leads and downward-facing pins, with screw heads and support faces no larger than 6 mm. Keep the antenna leads clear of the screws. The holes do not provide a chassis ground.
 
 For a breadboard, leave the mounting hardware out. The board covers both banks of terminal holes. Prewire jumpers before insertion, or use stacking headers for access. Check for clearance at the power rails.
 
@@ -68,10 +68,10 @@ With USB at the top and the components facing you, J1 is the upper left strip an
 ## Assembly order
 
 1. Compare the radio to the [footprint notes](../manufacturing/#radio-footprint) and print the [fit template](native/Assembly.pdf) at actual size. Check USB access, the three header spans and RF port locations.
-2. Print all 50 top openings. Fit U3, C1–C3, R1–R5 and J5 on F. Leave U2 empty during reflow. J5 opens to the left. Verify J5 pin 1 to GND and pin 2 to U1.12.
-3. On the **radio side (F)** with the USB end up, U2 pin 1 sits at the upper left. The horizontal VCC label is to its right, just past the ground via. Align both castellated edges and the coax connectors at the bottom. Tack diagonally opposite corners. Inspect all 18 joints after soldering. Check CE continuity to J3 pin 5. Keep isolated antenna lands 9 and 10 separate from ground.
+2. Print all 50 top openings. Fit U3, C3–C5, R1–R5 and J5 on F. Leave U2 empty during reflow. J5 opens to the left. Verify J5 pin 1 to GND and pin 2 to U1.12.
+3. On the **radio side (F)** with the USB end up, U2 pin 1 sits at the upper left. Check VCC against the rear pin map and the square J3 pin 1 pad. Align both castellated edges and the coax connectors at the bottom. Tack diagonally opposite corners. Inspect all 18 joints after soldering. Check CE continuity to J3 pin 5. Keep isolated antenna lands 9 and 10 separate from ground.
 4. Use the unpowered MCU as an alignment jig for the two inner sockets. Remove U1 before finishing. Tack J1 to J4 on B with the long ends down. Check the [fit diagram](native/Assembly.pdf) before completing the joints. Trim other leads to clear the breadboard.
-5. With U1 removed and no power attached, check J1.1 to U1.1, J2.1 to J3.1 and U2.1, and J2.2 to U1.13 and all radio grounds. Verify continuity through intact JP1 from U1.14 to J2.1. Check for shorts to ground.
+5. With U1 removed and power disconnected, check J1.1 to U1.1, J2.1 to U1.14, J3.1 to U2.1 and continuity between all grounds. Intact JP1 links J2.1 and J3.1. Check JP2 is open and neither supply is shorted to ground.
 6. Choose a power configuration below. Before connecting power fit U1, secure suitable antennas or loads, and support the board. Start with transmit disabled. Measure U2 VCC under load.
 
 ## Power choices
@@ -80,9 +80,11 @@ With USB at the top and the components facing you, J1 is the upper left strip an
 
 **QT Py ESP32-S3.** The onboard USB diode has a [recommended load of about 500 mA and a 1 A peak limit](https://learn.adafruit.com/adafruit-qt-py-esp32-s3/pinouts). This includes MCU and accessory demand. Use separate regulated power for the radio for full-power transmission. Leave the QT Py protection diode intact. Only cut the carrier JP1.
 
-**Separate supplies, JP1 cut.** Disconnect USB, any battery and all external supplies. Remove the carrier and U1. With the rear facing you and USB uppermost, find JP1 at the top centre between the MCU socket rows. The [JP1 label](../docs/renders/detail.png) sits just below the bridge, which is centred 1.35 mm from the USB edge. Secure the board and keep your hands out of the cutting path. Cut only across the exposed neck, working towards the USB edge. The [main 5 V rail](../docs/routing/Copper.png) runs 2.34 mm inboard of the neck. Clear debris and verify an open circuit between U1.14 and J2.1. Confirm that J2.1, J3.1 and U2.1 remain connected. All grounds must stay common. To restore shared power, remove power, bridge JP1 with solder and recheck continuity.
+**Separate supplies, both links open.** Disconnect all sources and remove U1. Cut the 1.10 mm wide copper neck of JP1 on the rear. Clear debris. J2.1 must remain connected to U1.14, J3.1 to U2.1. Verify there is no continuity from J3.1 to either J2.1 or J2.3. Leave JP2 open.
 
-With JP1 open, power the MCU through USB or its supported battery input. Connect a regulated 5 V radio supply to J2 or J3, positive on pin 1 and return on pin 2. Use a single radio supply with short rated leads directly at the pins. Avoid routing transmit current through ordinary breadboard strips. Power both modules before driving signals. JP1 separates only the positive supplies. The SPI and control lines remain connected, including the pull-ups on NSS and radio RESET.
+Power the host normally. Feed only J3.1 with the independent radio supply, using J3.2 as return. Keep transmit current out of breadboard contacts. Power both modules before driving signals. Control signals and pull-ups remain connected.
+
+**Host 3.3 V.** After checking isolation, with all power removed and no independent supply, solder across JP2. Verify J3.1 connects to J2.3 and remains isolated from J2.1. Check the combined current budget under transmit load. Never close both links. Remove the JP2 bridge and verify isolation before restoring JP1.
 
 **Battery operation.** [Seeed confirms](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/#battery-usage) that the XIAO supplies no 5 V from its battery pads alone. Use a suitable USB power bank with the XIAO and JP1 closed to power both modules from one battery source.
 

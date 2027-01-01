@@ -9,14 +9,14 @@ from pathlib import Path
 
 from PIL import Image
 
-from build import HEIGHT, WIDTH
+from build import dimensions
 
 Image.MAX_IMAGE_PIXELS = 180_000_000
 
 
-def render(path, out):
+def render(path, out, centre=None):
     n = int(path.stem.split("-")[1][0])
-    w, h = WIDTH[n], HEIGHT[n]
+    w, h = dimensions(n, path.stem.endswith("-EdgeSnap"))
     with tempfile.TemporaryDirectory() as td:
         scene = Path(td) / "scene.kicad_pcb"
         scene.write_text(
@@ -55,11 +55,22 @@ def render(path, out):
             str(pic),
             str(scene),
         ]
+        if centre:
+            # KiCad pivot is relative to the panel centre, in cm, Y up.
+            x, y = centre
+            cmd[cmd.index("--zoom") + 1] = "50"
+            cmd[cmd.index("-w") + 1] = "1280"
+            cmd[cmd.index("-h") + 1] = "896"
+            cmd[-1:-1] = ["--pivot", f"{(x-w/2)/10},{(h/2-y)/10},0"]
         proc = subprocess.run(cmd, text=True, capture_output=True)
         if proc.returncode:
             raise RuntimeError(str(proc.stderr)[-900:])
         im = Image.open(pic).convert("RGBA")
         a = im.getchannel("A").point(lambda v: 255 if v >= 235 else 0)
+        if centre:
+            base = Image.new("RGB", im.size, "white")
+            base.paste(im, (0, 0), a)
+            return base
         bb = a.getbbox()
         print(path.stem, im.size, bb, flush=True)
         assert min(bb[0], bb[1], im.width - bb[2], im.height - bb[3]) > 4

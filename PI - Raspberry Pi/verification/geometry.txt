@@ -1,43 +1,46 @@
 All 18 U2 lands are 3.30 x 1.60 mm, 1.80 mm inboard and 1.50 mm outboard.
-U2 2.00 mm contact envelope to unrelated L1 track edges 0.525 mm minimum, via rings 0.555 mm minimum.
-MOSI and MISO through U2.4–U2.3 on L1, 0.55 mm straight-section gap. Ground via below U2.4.
-Straight SPI pad entries at U2.15 and U2.16. Three centred ground vias at 5.25 mm pitch.
+U2 2.00 mm contact envelope to unrelated L1 track edges 0.597 mm minimum, via rings 0.583 mm minimum.
+Seven radio vias at y = 96.6 mm. Ground stitching midway between MOSI and MISO, and between NSS and SCK.
+NSS and SCK between pads 16 and 17. Edge clearance 0.6345 mm.
+Straight SPI pad entries at U2.15 and U2.16. Three centred ground vias at 2.40 mm pitch.
 U1 right edge on the H2 and H3 centreline. Both front Qwiic markings below J2.
-SDA 65.70 mm total, 64.00 mm on L4, 1.70 mm on L1.
-SCL 63.41 mm total, 61.71 mm on L4, 1.70 mm on L1.
-J2 faces right at 30.9 mm from the top. Both Qwiic lines pass below the RESET and IRQ vias.
+SDA 65.61 mm total, 63.91 mm on L4, 1.70 mm on L1.
+SCL 62.61 mm total, 60.91 mm on L4, 1.70 mm on L1.
+J2 faces right at 36.7 mm from the top. Both Qwiic lines pass below the RESET and IRQ vias.
 Checked RESOWares Botaurus-PI v0.1
-SHA256 a40b6f2abe3dc8c4b067791d15b7b70e6e3201e180298a24dddc2cb152f622e0
+SHA256 7024319312aa31c5ef8940391c0d434a64ef28a7cd733680d0f0d13386d26d5e
 J1 pin 1 on inner row at (26.87, 4.77) from the attached board upper left. Checked all 40 holes and assigned nets.
 Four M2.5 centres with 58 x 49 mm spacing. Antenna end at left.
 Checked radio, switch, ID, Qwiic and isolated CE test pad assignments.
-SPI clock 56.80 mm F.Cu, zero vias. Centreline over filled In1 ground outside 1.14 mm header radius.
 14 front placements match PCB centres. Physical and electrical behaviour require bench testing.
-SCK      56.80 mm   vias 0   L1/GND   continuous outside own launches
-NSS      59.16 mm   vias 0   L1/GND   continuous outside own launches
-MOSI     41.10 mm   vias 1   L1/GND, L4/3V3   continuous outside own launches
-MISO     41.88 mm   vias 1   L1/GND, L4/3V3   continuous outside own launches
-BUSY     44.33 mm   vias 1   L1/GND, L4/3V3   continuous outside own launches
-IRQ      41.10 mm   vias 1   L1/GND, L4/3V3   continuous outside own launches
-RESET    41.68 mm   vias 1   L1/GND, L4/3V3   continuous outside own launches
-RF_EN    43.43 mm   vias 1   L1/GND, L4/3V3   continuous outside own launches
-ID_SC    29.99 mm   vias 0   L1/GND   continuous outside own launches
-ID_SD    30.27 mm   vias 0   L1/GND   continuous outside own launches
-SDA      65.70 mm   vias 1   L1/GND, L4/3V3   continuous outside own launches
-SCL      63.41 mm   vias 1   L1/GND, L4/3V3   continuous outside own launches
-WP        9.83 mm   vias 0   L1/GND   continuous outside own launches
-RF_5V    27.57 mm   vias 0   L1/GND   continuous outside own launches
+BUSY     50.69 mm excluding pull-up branch, vias 1
+MOSI     43.39 mm excluding pull-up branch, vias 1
+MISO     43.16 mm excluding pull-up branch, vias 1
+NSS      63.97 mm excluding pull-up branch, vias 1
+SCK      67.65 mm excluding pull-up branch, vias 1
+RESET    41.68 mm excluding pull-up branch, vias 1
+IRQ      41.10 mm excluding pull-up branch, vias 1
+RF_EN    43.26 mm excluding pull-up branch, vias 1
+ID_SC    29.99 mm excluding pull-up branch, vias 0
+ID_SD    30.27 mm excluding pull-up branch, vias 0
+SDA      65.61 mm excluding pull-up branch, vias 1
+SCL      62.61 mm excluding pull-up branch, vias 1
+WP        9.83 mm excluding pull-up branch, vias 0
+CE        4.30 mm excluding pull-up branch, vias 0
+All seven radio paths and both rear Qwiic tracks have ground coverage outside their own launches.
+ID, WP, the NSS pull-up and the short front Qwiic runs reference 3V3. RF_EN crosses the split on L1.
 Bias resistors, separate ID bus, antenna isolation and front rotations checked.
-Ground via centred between U2.1 and U2.2. Direct L1 ground from C2 to U2.2 and the via.
-RF_EN on BCM5, header pin 29. One via. No overlap with the L3 Pi supply or either L1 power route.
-Direct U1.8 supply bypass and WP probe net checked. Rear host marking present.
-L3 through J1.6 has 1.088 mm combined PI_5V copper across the two gaps.
-Four PI_5V vias in an L link L3 to U3 pin 1 and the full 1.15 mm width of the C3 pad. All other vias and their clearances are outside the L3 5 V outline.
+Rear PIN / GPIO / FUNC table checked against J1, NSS pull-up and switched power circuit.
+Ground via centred between U2.1 and U2.2. Direct L1 ground from C3 to U2.2 and the via.
+RF_EN on BCM5, header pin 29. One via. No overlap with the L2 Pi supply or either L1 power route.
+Direct U1.8 supply bypass and WP probe net checked.
+J1.1 and J1.17 tied on L1. Four PI_5V vias, five SW_IN vias, cut channel and JP2 checked.
 ID_SD routes around the right of R4. ID_SC enters R5 at 45 degrees from the left.
-The input to U3 lines up with C3. C3, C2, C1 and C4 sit 17.85 mm from the top edge.
+The input to U3 lines up with C6. C6, C3, C4 and C5 sit 17.85 mm from the top edge.
+SW centred above U3 at 90 degrees. Both rear switch rows marked SW.
 U3 pins 5 and 6 joined across a 1.00 mm land. A 0.22 mm ground trace links pin 2 to the front pour.
-Continuous 0.50 mm L1 ground path verified above C6, connected to J1.25.
-C2, C5 and C6 labels form a vertical column. C5, C6 and SW have matching outline offsets.
-The 5 V pad centres of C6, C5 and C2 align with U2.1 at x = 60.2156 mm.
-C1 sits beside C2. C1 and C4 have matching pad rows and aligned legends.
-C2 fitted 100 uF. C5 and C6 have parallel bare lands, no stencil apertures or placements. C3 stays 47 uF.
+Continuous 0.50 mm L1 ground path verified above C1, connected to J1.25.
+C3, C2 and C1 labels form a vertical column. C2 and C1 have matching outline offsets.
+The 5 V pad centres of C1, C2 and C3 align with U2.1 at x = 60.2156 mm.
+C4 sits beside C3. C4 and C5 have matching pad rows and aligned legends.
+C3 and C6 fitted with 47 uF. C1 and C2 have parallel bare lands, no stencil apertures or placements.

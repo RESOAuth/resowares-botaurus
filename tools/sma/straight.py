@@ -65,8 +65,8 @@ def report():
             library=Path(os.environ['KICAD10_3DMODEL_DIR'])/'Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x08_P2.54mm_Vertical.step'
             h=read(library)
             hdr=cq.Compound.makeCompound([h.translate((x,34.44 if name=='XQ' else 31.27,0)) for x in [-13.97,13.97]])
-            screw=cq.Compound.makeCompound([cyl(x,8.2,3.25,-4,7.25).val() for x in [-16.5,16.5]])
-            print('  Assembly to M3 envelope %.3f mm. Bulkheads to optional upright headers %.3f mm.'%(body.distance(screw),hardware.distance(hdr)))
+            screw=cq.Compound.makeCompound([cyl(x,8.2,3.5,-4,7.25).val() for x in [-16.5,16.5]])
+            print('  Assembly to M3 courtyard envelope %.3f mm. Bulkheads to optional upright headers %.3f mm.'%(body.distance(screw),hardware.distance(hdr)))
             assert body.distance(screw)>.2 and hardware.distance(hdr)>.2
         if name=='XQ':
             step=cq.Assembly()

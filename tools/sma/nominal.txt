@@ -1,16 +1,16 @@
 XQ
   Strip headers to radio 1.18 mm
   Upright metal to radio 4.857 mm
-  Upright hardware to M3 envelopes 1.073 mm
+  Upright hardware to M3 courtyard envelopes 0.823 mm
   Edge jacks to radio 1.74 mm
-  Edge jacks to M3 envelopes 1.027 mm
+  Edge jacks to M3 courtyard envelopes 0.777 mm
   Inner strip face beyond board edge 2.6 mm
   4 mm ground legs to drill, signed -1.275 mm
 OL
   Strip headers to radio 1.18 mm
   Upright metal to radio 4.857 mm
-  Upright hardware to M3 envelopes 1.073 mm
+  Upright hardware to M3 courtyard envelopes 0.823 mm
   Edge jacks to radio 1.74 mm
-  Edge jacks to M3 envelopes 1.027 mm
+  Edge jacks to M3 courtyard envelopes 0.777 mm
   Inner strip face beyond board edge 2.6 mm
   4 mm ground legs to drill, signed -1.275 mm

@@ -1,11 +1,15 @@
 RESOWares Botaurus-XQ v0.1 - single carrier with SMA breakaway
 Engineering review only. Supply the complete 40 x 88.5 mm outline with strip attached.
-Keep both four-hole tabs and both 0.20 mm rear GND links intact. No cutting or scoring at the white bars.
+Keep both four-hole tabs intact. Preserve the 0.23 mm GND necks on all four layers. No cutting or scoring at the white bars.
 The eight 0.55 mm NPTH holes are part of the product. Preserve both D cuts, all mounting holes and exposed GND rings.
-Four layers, 1.6 mm FR-4, 35 / 18 / 18 / 35 um copper, ENIG, black mask, white silk, vias tented both sides.
+Four layers, 1.6 mm FR-4, 1 oz copper on all four layers (35 um nominal), ENIG, black mask, white silk, vias tented both sides.
 Confirm mask dams at U3. Coordinates in mm from the lower left of the full attached outline in front view.
 Only fit the 10 parts in Placement.csv. Confirm tape orientation, pin 1 and stencil before release.
-J5 opens to the left, with USB at the top. Check the U3 pin 1 triangle. Keep JP1 closed.
+Please panelise for SMT with temporary rails along both long sides, fiducials and tooling holes.
+Keep factory tabs clear of the J5 opening and the two SMA joins. Remove only factory rails and tabs.
+Route the 5.50 mm square battery access window with R0.75 corners. J5 opens to the left, with USB at the top. Check the U3 pin 1 triangle. Keep JP1 closed and JP2 open. No paste on either link.
+Keep all ten U3 mask openings separate (0.23 mm copper gap, 0.128 mm nominal web).
+Leave the two outlined 1210 positions C1 and C2 empty. No paste on either footprint.
 Please confirm pre-tinning of all 18 U2 lands including pins 9 and 10. Retain all 50 front paste openings.
-Leave U2 empty for later hand soldering. Keep the exposed 13 x 13 mm square free of solder and paste.
+Leave U2 empty for later hand soldering. Keep the exposed 15 x 15 mm square free of solder and paste.
 Do not supply headers, hosts, radio, antenna hardware or coax. No solder paste on the SMA contacts.

@@ -10,7 +10,7 @@ WIDTH,DEPTH,GAP=40.0,16.5,2.00
 OUTER=6.50                           # centre setback from the free long edge and nearest short end
 SOCKET=round(DEPTH-OUTER,2)            # from the trimmed edge with the plated holes
 INNER=3.5
-MOUNT_DRILL=2.75
+MOUNT_DRILL=3.3
 HALF_PITCH=round(WIDTH/2-OUTER,2)
 CENTRES=(OUTER,round(WIDTH-OUTER,2))
 GROUPS=(4.76,35.24)
@@ -76,12 +76,12 @@ def add_strip(board,folder,variant,x0,y0):
             pad.append([sx.Symbol('uuid'),uid(ref+'-'+str(i))])
             if ground:pad.append([sx.Symbol('net'),'/GND'])
         board.append(fp)
-    # Reuse the PI M2.5 hole, clearances and white legends in all three local libraries.
-    library=Path(__file__).resolve().parents[2]/'design/library/Botaurus.pretty/Mount_M2.5.kicad_mod'
+    # Reuse the strip M3 hole, clearances and white legends in all three local libraries.
+    library=Path(__file__).resolve().parents[2]/'design/library/SMA.pretty/Mount_M3.kicad_mod'
     data=library.read_text()
     (folder/'SMA.pretty'/library.name).write_text(data)
     mount=sx.loads(data)
-    mount[1]='SMA:Mount_M2.5'
+    mount[1]='SMA:Mount_M3'
     mount[:]=[it for it in mount if not (isinstance(it,list) and str(it[0]) in ('version','generator'))]
     mount.insert(3,sx.loads(f'(at {xy((-GAP-DEPTH/2,WIDTH/2))})'))
     mount.append([sx.Symbol('uuid'),uid('MH1')])
@@ -111,17 +111,18 @@ def add_strip(board,folder,variant,x0,y0):
         footprint(f'MB{i+1}','Snap_4x055',(-GAP/2,t),(-1.60,-.70,.70,1.60),False)
         footprint(f'MP{i+3}',('Bond_Outer_R' if i else 'Bond_Outer_L'),(-GAP-2.54,group),(-2.54,2.54),True)
         # Twin 0.50 mm strokes run just inside the routed opening. The closest
-        # exposed rear link is 0.23 mm away. The plated toes are >=0.29 mm away.
+        # plated toes are at least 0.29 mm away.
         for face in ('F','B'):
             for u in (-GAP/2-.86,-GAP/2+.86):
                 add(f'(gr_line (start {xy((u,t-1.625))}) (end {xy((u,t+1.625))}) (stroke (width 0.50) (type default)) (layer "{face}.SilkS"))')
-        # Tented planes stop at each end of the bridges. Only a 0.20 mm rear
-        # conductor passes through each central 0.85 mm web between the drills.
-        pin=round(group+direction*2.54,2)
-        path=[(-GAP-2.54,pin),(-GAP-1.99,t),(1.25,t),(1.80,pin),(carrier,pin)]
-        for a,b in zip(path,path[1:]):
-            add(f'(segment (start {xy(a)}) (end {xy(b)}) (width 0.2) (layer "B.Cu") (net "/GND"))')
-        add(f'(gr_rect (start {xy((-GAP/2-.38,t-.21))}) (end {xy((-GAP/2+.38,t+.21))}) (stroke (width 0) (type default)) (fill yes) (layer "B.Mask"))')
+        # Masked ground connections with a 0.23 mm waist and 45 degree shoulders.
+        # Keep 0.31 mm to the nearest unplated hole on every layer.
+        profile=((-2.25,-1.85),(2.25,-1.85),(2.25,-.625),(.44,-.625),(.115,-.30),
+                 (.115,.30),(.44,.625),(2.25,.625),(2.25,1.85),(-2.25,1.85),
+                 (-2.25,.625),(-.44,.625),(-.115,.30),(-.115,-.30),(-.44,-.625),(-2.25,-.625))
+        pts=' '.join(f'(xy {xy((-GAP/2-y,t+x))})' for x,y in profile)
+        for layer in LAYERS:
+            add(f'(zone (net "/GND") (layer "{layer}") (name "SMA MB{i+1} ground") (priority 1) (hatch edge 0.5) (connect_pads yes (clearance 0.31)) (min_thickness 0.20) (fill yes (thermal_gap 0.30) (thermal_bridge_width 0.38) (island_removal_mode 0)) (polygon (pts {pts})))')
     for end,sgn in ((0,1),(WIDTH,-1)):
         bend((-GAP,end+sgn*INNER),(-GAP-INNER,end+sgn*INNER),(-GAP-INNER,end))
         line((-GAP-INNER,end),(-GAP-SOCKET,end))

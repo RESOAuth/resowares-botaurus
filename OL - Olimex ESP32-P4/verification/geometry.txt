@@ -1,31 +1,32 @@
 File RESOWares-Botaurus-OL.kicad_pcb
-SHA256 09b1c3df559d1f657743fee8906725b21844f8958e7e5b712815a105c8d8d112
+SHA256 841c642fffbeb58924098f2ee7e351156f163851a1f2151d56add49e4dd09af7
 Reference ESP32-P4-DevKit_Rev_F.kicad_pcb
 SHA256 c55e8206a445bc9fc373da87ebae092b8b2ed21df0858a3e26b682e6c2c64d03
 Matched all 40 EXT1/EXT2 pad centres and four DevKit mounting centres to Rev F.
 Six direct radio GPIOs on Rev F. GPIO17 and GPIO19 pass through only. Verified R22/R23 and J3 on GPIO7/8.
-U3 TCA9537. Checked all ten pins, CE, RESET, R1–R3, C3, JP1 and J4.
+U3 TCA9537. Checked all ten pins, CE, RESET, R1–R3, C5, JP1, JP2 and J4.
 Verified the ten rear MCU and RADIO rows, JP1 and NSS symbols and SDA/SCL labels at GPIO7/8.
 Confirmed 58 distinct contacts over 58 isolated spring groups. P4 B/J 5–24. J4 A33/A34. Radio A/J 42–49.
 Verified all 16 direct radio pad taps and two isolated antenna lands at U2 pads 9 and 10.
 Radio orientation checked. VCC upper left and antenna sockets towards far end.
 Geometry in mm. RF edge 94.75, USB face 72.75, gap 22.00. A 19.5 mm housing leaves 2.50.
 J3 SDA and SCL pad centres are outside the DevKit left edge and within 2 mm longitudinally of the GPIO7/8 pair midpoint.
-Via counts {'/GND': 52, '/RESET': 1, '/RF_5V': 4, '/3V3': 3}
+Via counts {'/GND': 51, '/RESET': 1, '/NSS': 1, '/RF_VCC': 8, '/3V3': 6}
 F.Cu centreline lengths include header branches. Underlying In1.Cu ground checked outside same-net through-hole clearances.
 SCK           100.90 mm    Outside ground and own pad clearances  0.000 mm
 SDA            45.37 mm    Outside ground and own pad clearances  0.000 mm
 SCL            44.54 mm    Outside ground and own pad clearances  0.000 mm
-NSS           105.24 mm    Outside ground and own pad clearances  0.000 mm
+NSS            81.91 mm    Outside ground and own pad clearances  0.000 mm
 MISO          101.92 mm    Outside ground and own pad clearances  0.000 mm
 MOSI          101.95 mm    Outside ground and own pad clearances  0.000 mm
 IRQ           105.15 mm    Outside ground and own pad clearances  0.000 mm
 BUSY          100.14 mm    Outside ground and own pad clearances  0.000 mm
-CE             43.18 mm    Outside ground and own pad clearances  0.000 mm
+CE             43.84 mm    Outside ground and own pad clearances  0.000 mm
 EXP_RST         2.67 mm    Outside ground and own pad clearances  0.000 mm
 P2              2.39 mm    Outside ground and own pad clearances  0.000 mm
 P3              5.92 mm    Outside ground and own pad clearances  0.000 mm
 RESET          15.96 mm    Outside ground and own pad clearances  0.000 mm
-RESET on L4  36.39 mm    Outside L3 RF_5V and own clearances  0.000 mm
-Minimum track 0.200 mm. U3 copper gap 0.230 mm. Via drill >= 0.30 mm.
+RESET on L4  36.39 mm    Outside L3 RF_VCC and own clearances  0.000 mm
+NSS on L4  23.38 mm    Outside L3 RF_VCC and own clearances  0.000 mm
+Minimum track 0.230 mm. U3 copper gap 0.230 mm. Via drill >= 0.30 mm.
 Completed geometric and net checks only. No electrical, mechanical, timing or RF tests on hardware.

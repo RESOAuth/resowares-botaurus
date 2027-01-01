@@ -16,7 +16,7 @@ for name,depth,md in [('XQ',3.25,21.87),('OL',3.25,21.87)]:
     make_edge(component['edge'])
     base=next(root.glob(name+' - *'))
     radio=cq.Compound.makeCompound(cq.importers.importStep(str(base/'design/3D/NiceRF-39x21.step')).vals()).translate((20,md,0))
-    screws=cq.Compound.makeCompound([cyl(x,8.2,3.25,-4,7.25).val() for x in (3.5,36.5)])
+    screws=cq.Compound.makeCompound([cyl(x,8.2,3.5,-4,7.25).val() for x in (3.5,36.5)])
     def fit(obj,mode='up'):
         offset=0 if mode=='edge' else depth-4.6
         return obj.rotate((0,0,0),(0,0,1),90).translate((-4.5,3.5+offset,0))
@@ -25,7 +25,7 @@ for name,depth,md in [('XQ',3.25,21.87),('OL',3.25,21.87)]:
     hardware=fit(erect(WP(obj=cq.Compound.makeCompound(metal))).val())
     pins=fit(cq.Compound.makeCompound(header))
     print(name,flush=True)
-    for label,a,b in [('Strip headers to radio',pins,radio),('Upright metal to radio',hardware,radio),('Upright hardware to M3 envelopes',up,screws),('Edge jacks to radio',edge,radio),('Edge jacks to M3 envelopes',edge,screws)]:
+    for label,a,b in [('Strip headers to radio',pins,radio),('Upright metal to radio',hardware,radio),('Upright hardware to M3 courtyard envelopes',up,screws),('Edge jacks to radio',edge,radio),('Edge jacks to M3 courtyard envelopes',edge,screws)]:
         dist=a.distance(b)
         print(' ',label,round(dist,3),'mm',flush=True)
         assert dist>.15

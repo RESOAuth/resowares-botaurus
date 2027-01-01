@@ -3,12 +3,12 @@ Customer panel for DFM review - 9up-Route only
 
 Please quote the supplied 274.50 x 210.00 mm panel as drawn. Each panel yields three Botaurus-XQ, three Botaurus-OL and three Botaurus-PI. Each carrier includes an integral, user-removable SMA strip. Please confirm your design count and price treatment of these strips before proceeding.
 
-Four-layer FR-4, 1.60 mm nominal, 35 / 18 / 18 / 35 micrometre copper, black solder mask on both faces, white silkscreen and ENIG. Confirm the stack, black mask dams and tented vias. The routing gap is 2.00 mm. Keep the existing rails, fiducials, tooling holes and tab geometry. No V-scoring. Please provide a CAM proof before manufacture.
+Four-layer FR-4, 1.60 mm nominal, 1 oz copper on all four layers (35 um nominal), black solder mask on both faces, white silkscreen and ENIG. Confirm the stack, black mask dams and tented vias. The routing gap is 2.00 mm. Keep the existing rails, fiducials, tooling holes and tab geometry. No V-scoring. Please provide a CAM proof before manufacture.
 
 DELIVERY REQUIREMENT
 
 If supplying individual units, remove only the 32 solid factory tabs marked orange on the separate cut map. Support the boards during depanelisation. Machine the tabs flush to the nominal carrier edges. Please confirm cutter clearance by the PI header, final edge tolerances and fixture access. Do not flex the antenna strips. Please advise if you need to ship the complete panels instead.
 
-Every unit must retain its SMA strip, both four-hole tabs with twin white bars, and both narrow rear copper GND links. All 72 diameter 0.55 mm unplated holes belong to the product. Do not cut, snap, score, drill out, disconnect or modify these features. Please confirm the intentional 0.20 mm copper links and the 0.85 mm central webs. If selective separation cannot be guaranteed, leave the entire panel intact.
+Every unit must retain its SMA strip, both four-hole tabs with twin white bars, and both GND links on all four copper layers. All 72 diameter 0.55 mm unplated holes belong to the product. Do not cut, snap, score, drill out, disconnect or modify these features. Please confirm the intentional 0.23 mm copper links and the 0.85 mm central webs. If selective separation cannot be guaranteed, leave the entire panel intact.
 
 Please quote bare panels and selective factory depanelisation separately. These are bare-board artwork files. Assembly pricing, placement files and stencil approval are separate.

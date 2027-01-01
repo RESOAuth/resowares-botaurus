@@ -1,0 +1,44 @@
+RESOWares Botaurus v0.1 - 6up-EdgeSnap
+PCBWay CAM review - Panel by Customer
+
+Use Botaurus-6up-EdgeSnap-DFM.zip for one 193 x 196 mm panel.
+Three designs, two each of OL, PI and XQ. Each has its own SMA strip.
+Five panels yield ten of each model. Quote for intact panels, no X-outs.
+Please confirm the design count and support for the stepped opening.
+
+Four-layer FR-4, 1.60 mm nominal, ENIG, black mask and white legend both sides.
+Use 1 oz copper on all four layers (35 um nominal per layer).
+Use the standard PCBWay 1.6 mm build. No custom dielectric thickness required.
+Minimum track and clearance 0.20 mm, minimum finished hole 0.30 mm.
+Order as 6/6 mil process or finer. Confirm U3 mask webs and tented vias.
+Retain the 2 mm routed gaps, 5 mm minimum rails, tooling holes, fiducials,
+slots, SMA D cuts, ground windows and original drill sizes. No V-scoring.
+XQ and OL carrier mounts and all SMA strip centres are 3.30 mm NPTH.
+Retain four 2.75 mm NPTHs with 6.24 mm mask openings on each PI carrier.
+Gerber and drill data use the bottom-left origin. Review layers in this order
+F_Cu.gtl, In1_Cu.g1, In2_Cu.g2, B_Cu.gbl.
+
+FACTORY TABS - RED ON THE MAP ONLY
+
+Leave all 20 tabs intact through assembly and shipping. Each of the 8 frame
+tabs has one row of five 0.55 mm NPTHs. Each of the 12 shared bridges has
+two rows, one at each product edge. Total 32 rows and 160 holes, 0.90 mm
+pitch, 4.20 mm waist with R1 shoulders. If separation is requested later,
+support each carrier and SMA strip, separate at all 32 five-hole rows
+and remove all 12 short bridge offcuts. Check clearance near PI J1.
+Trial a supported sample before separating assembled boards.
+
+SMA TABS - GREEN ON THE MAP ONLY
+
+Keep all 12 four-hole tabs with twin white bars and all 12 intentional
+0.23 mm ground links on each copper layer. The 48 customer drill holes belong to the units.
+Do not score, cut or disconnect these tabs at any stage.
+
+OPTIONAL ASSEMBLY
+
+Use Botaurus-6up-EdgeSnap-SMT.zip only for assembly. Fit the 62 listed
+front parts per panel. Leave all six U2 modules off. Confirm pre-tinning
+their edge lands. Keep all six 15 x 15 mm ground windows free of paste
+and solder. Confirm fixture and conveyor support.
+
+Please provide a CAM proof for approval before manufacture.
