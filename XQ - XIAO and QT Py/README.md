@@ -12,7 +12,7 @@ A four-layer breadboard carrier for a [NiceRF LoRa2021F33-2G4](https://www.nicer
 
 ## MCU mounting
 
-The hybrid U1 footprint keeps all 14 socket holes at the original spacing. Each hole shares its net with a longer front pad for optional hand soldering. The standard build uses sockets. The [flush XIAO ESP32-C5 fit](docs/renders/hybrid.png) is a CAD trial. Check underside clearance on hardware before fitting it.
+Each of the 14 U1 socket holes shares one continuous exposed front pad with its matching J1 or J2 header hole. The two extra header pins for P2 and P3 remain separate. All holes retain their original positions. The standard build uses sockets. The [flush XIAO ESP32-C5 fit](docs/renders/hybrid.png) is a CAD trial. Check underside clearance on hardware before fitting it.
 
 The 5.5 mm square opening has rounded corners and gives access to the battery pads on the XIAO ESP32-C5 and RP2350. The XIAO ESP32-S3 pads fall outside the opening. On the [C5 schematic](https://files.seeedstudio.com/wiki/XIAO_ESP32C5/res/Seeed_Studio_XIAO_ESP32C5.zip), the 5 V pin connects to USB VBUS. Battery power alone leaves the default 5 V radio feed unpowered.
 

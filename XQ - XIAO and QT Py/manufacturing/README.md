@@ -17,7 +17,8 @@ For a later run with U2 populated, keep the same top paste artwork, add the exac
 | Routing rules | 0.20 mm minimum track and clearance, 0.35 mm minimum copper to edge |
 | Plated holes | 46 × 1.05 mm for MCU sockets and outer strips, plus 8 × 1.05 mm for the SMA ground contacts |
 | Mounting | 4 × 3.3 mm unplated for M3 on 33 × 58.30 mm centres. The strip has one 3.3 mm unplated M3 hole. |
-| Battery access | Route the 5.50 × 5.50 mm window with 0.75 mm corner radii between the U1 rows. No paste on the hybrid U1 lands. |
+| MCU pads | Keep all 14 paired U1 and J1/J2 pads open across their full length on the front mask. Each 4.06 × 1.70 mm copper extension reaches the centre of its outer hole. Keep the rear openings separate. No paste on U1, J1 or J2. |
+| Battery access | Route the 5.50 × 5.50 mm window with 0.75 mm corner radii between the U1 rows. |
 | Breakaway | Two tabs with four 0.55 mm NPTH each. Retain GND on all four layers across each tab. [Tab detail](../../tools/sma/XQ-tab-detail.png) |
 | Small components | U3 VSSOP-10 DGS. R1–R5 in 0603. C4 and C5 in 0805. C3 in 1210. Leave C1 and C2 empty. |
 | U3 lands | 0.50 mm pitch, 0.27 × 1.45 mm, 0.23 mm between adjacent copper pads |

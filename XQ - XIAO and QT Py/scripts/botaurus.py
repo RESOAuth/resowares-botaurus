@@ -73,8 +73,16 @@ def copper(path):
     pads = {}
     pin = None
     hybrid = {}
+    aperture = None
+    rounded = {}
+    for code, geometry in re.findall(r"%ADD(\d+)RoundRect,([\d.X-]+)\*%", layer):
+        radius, *corners, angle = map(float, geometry.split("X"))
+        rounded[code] = tuple(round(2*(radius + max(map(abs, corners[i::2]))), 6)
+                              for i in (0, 1)) + (angle,)
     for line in layer.splitlines():
-        if line.startswith("%TO.P,"):
+        if m := re.fullmatch(r"D(\d+)\*", line):
+            aperture = m[1]
+        elif line.startswith("%TO.P,"):
             pin = ".".join(line[6:-2].split(",")[:2])
         elif line.startswith("%TO.N,"):
             net = line[6:-2].lstrip("/")
@@ -84,7 +92,7 @@ def copper(path):
             flash = (net, int(m[1])/1e6, int(m[2])/1e6)
             # KiCad groups both flashes for one numbered land under one X2 attribute.
             if pin.startswith("U1.") and path.suffix == ".gtl":
-                hybrid.setdefault(pin, []).append(flash)
+                hybrid.setdefault(pin, []).append((flash, aperture))
             else:
                 require(pin not in pads, "Duplicate pad " + pin)
                 pads[pin] = flash
@@ -93,8 +101,10 @@ def copper(path):
         require(set(hybrid) == {f"U1.{i}" for i in range(1, 15)}, "Check U1 pin count")
         for name, lands in hybrid.items():
             require(len(lands) == 2, f"Missing hole or toe at {name}")
-            hole, toe = sorted(lands, key=lambda pos: abs(pos[1]-20))
-            dx = -.8 if hole[1] < 20 else .8
+            (hole, _), (toe, code) = sorted(lands, key=lambda row: abs(row[0][1]-20))
+            # The 4.06 mm land starts 0.25 mm inboard and ends on the header centre.
+            require(rounded.get(code) == (4.06, 1.7, 0), f"Check joined copper size at {name}")
+            dx = -1.78 if hole[1] < 20 else 1.78
             require(toe == (hole[0], round(hole[1]+dx, 6), hole[2]), f"Check hybrid extension at {name}")
             pads[name] = hole
     return pads
@@ -532,13 +542,20 @@ def plot(work, fab, pins):
                   for x,y in re.findall(r"X(\d+)Y(\d+)D0[12]\*", r)]) for r in regions]
     require(sum(p.equals(planes.box(12.35, 26.95, 27.35, 41.95)) for p in openings) == 1,
             "Expected the 15 mm U2 ground opening on F.Mask")
-    # Both sides of each hybrid land must remain exposed through the top mask.
-    mask_area = planes.unary_union(openings)
-    for pin in range(1,15):
-        _, px, py = pads[f"U1.{pin}"]
-        sign = 1 if px > 20 else -1
-        require(mask_area.covers(planes.LineString([(px,py),(px+1.85*sign,py)])),
-                f"Check mask at U1.{pin}")
+    # Each row has one continuous front opening. P2 and P3 stay separate.
+    joined = set()
+    for i in range(7):
+        for pin, header in [(f"U1.{i+1}", f"J1.{i+1}"), (f"U1.{14-i}", f"J2.{i+1}")]:
+            name, px, py = pads[pin]
+            other, hx, hy = pads[header]
+            require(name == other and py == hy, f"Check net and alignment at {pin} and {header}")
+            span = planes.LineString([(px, py), (hx, hy)]).buffer(.70)
+            hits = [j for j, opening in enumerate(openings) if opening.covers(span)]
+            require(len(hits) == 1 and hits[0] not in joined, f"Check joined mask at {pin} and {header}")
+            joined.add(hits[0])
+    for header in ("J1.8", "J2.8"):
+        point = planes.Point(*pads[header][1:])
+        require(not any(openings[j].covers(point) for j in joined), f"Keep {header} separate")
     # Independent expectations in the view looking at the radio, USB uppermost.
     for i in range(7):
         y = round(85.96 - 2.54*i, 2)

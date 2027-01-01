@@ -8,7 +8,8 @@ KiCad 10.0.9 passed the following checks on the Botaurus-XQ v0.1 design. Run `ma
 | [Saved board](drc-saved.rpt) and [refilled zones](drc-refilled.rpt) | Zero violations, open pads or parity issues |
 | [JP1 cut](jp1-cut.rpt) | No alternate short with the bridge and net-tie exception removed on a temporary copy |
 | [Net map](Nets.txt) | 104 numbered pad assignments match the schematic and the two outer copper X2 plots |
-| [Drills and geometry](checks.json) | 32 distinct breadboard strips, 14 MCU socket holes with extended front lands and four 3.3 mm mounting holes checked |
+| [Drills and geometry](checks.json) | 32 distinct breadboard strips, 14 MCU socket holes and four 3.3 mm mounting holes checked |
+| MCU pads | The front copper plot has fourteen 4.06 × 1.70 mm extensions. Each U1 pin shares one front mask opening with its matching J1 or J2 pin. J1.8 and J2.8 remain separate. |
 | [Clock routing](checks.json) | SCK runs 43.979 mm on L4 from U1.9 through J2.6 to J4.7. The plated hole at J4.7 connects to the final 6.625 mm on L1 to U2.12. |
 | Via drills | 40 ground, four VBUS, eight RF_VCC, three 3V3, one RESET and one P3 via. Each location matches the plated drill file. |
 | MCU clearance | All other front SMT lands clear a centred 19.2 × 21 mm area from the USB edge. R2 to R5, C5 and U3 are between Y 21 and 28.38 mm from that edge. |

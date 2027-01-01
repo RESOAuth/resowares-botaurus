@@ -8,6 +8,10 @@
 
 The [SMT review ZIP](native/RESOWares_Botaurus_XQ_0.1_PCBWay_SMD_REVIEW.zip) includes the ten front placements, their specifications, top paste and assembly drawings. Order U3 as TI TCA9537DGSR. U2 is excluded from the SMT BOM and placement CSV. Keep all 18 U2 edge openings in the top stencil. Follow the [assembly notes](Assembly-notes.txt) to pre-tin those pads during reflow for later hand soldering. The [full KiCad positions](native/Footprints.csv) include the radio, sockets and headers for reference. Use the [complete package](../manufacturing/packages/RESOWares_Botaurus_XQ_0.1_SMD.zip) for both PCB and assembly review.
 
+## MCU and outer headers
+
+The first seven holes on each of J1 and J2 share exposed front copper with the corresponding U1 holes. Fit the intended pins and sockets before soldering either row so solder cannot block an empty hole. For a flush XIAO build, omit the U1 sockets and dry-fit the module with any outer headers in place. Keep solder clear of adjacent rows and the separate P2 and P3 pads.
+
 ## Radio mounting
 
 Dry-fit U2 with VCC at the top left. If the pre-tinned pads make the module rock or lift, level excess solder with flux and wick before tacking it. Check the underside against the exposed ground square. Solder the 18 edge lands, leaving the 15 × 15 mm square free of solder and paste. If using an electrically insulating thermal interface, measure the assembled gap first. Verify that all edge lands sit flat. No interface material is specified in the BOM.

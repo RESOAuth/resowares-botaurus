@@ -215,5 +215,5 @@
     "QT_Py_ESP32_S3": 17,
     "pullup_ohms": 100000
   },
-  "pcb_sha256": "54c56fe9402bb03ee5eaf00adb6b045a846e5f0dbec2d556a476c6533f80d515"
+  "pcb_sha256": "e682fece016b2bc65c2754fb13a42d901dfdeb8443d6df08e5dc896db74d6cb6"
 }
