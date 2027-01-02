@@ -1,11 +1,11 @@
 File RESOWares-Botaurus-OL.kicad_pcb
-SHA256 841c642fffbeb58924098f2ee7e351156f163851a1f2151d56add49e4dd09af7
+SHA256 b93ad78386312466d4a847104afd2899777020187b687b6efe159b9f341ffaf9
 Reference ESP32-P4-DevKit_Rev_F.kicad_pcb
 SHA256 c55e8206a445bc9fc373da87ebae092b8b2ed21df0858a3e26b682e6c2c64d03
 Matched all 40 EXT1/EXT2 pad centres and four DevKit mounting centres to Rev F.
 Six direct radio GPIOs on Rev F. GPIO17 and GPIO19 pass through only. Verified R22/R23 and J3 on GPIO7/8.
 U3 TCA9537. Checked all ten pins, CE, RESET, R1–R3, C5, JP1, JP2 and J4.
-Verified the ten rear MCU and RADIO rows, JP1 and NSS symbols and SDA/SCL labels at GPIO7/8.
+Verified both VCC feeds, eight radio signals, the TCA9537 address and both starred I2C rows against GPIO7/8.
 Confirmed 58 distinct contacts over 58 isolated spring groups. P4 B/J 5–24. J4 A33/A34. Radio A/J 42–49.
 Verified all 16 direct radio pad taps and two isolated antenna lands at U2 pads 9 and 10.
 Radio orientation checked. VCC upper left and antenna sockets towards far end.

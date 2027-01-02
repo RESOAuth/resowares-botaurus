@@ -96,7 +96,7 @@ J2.1 stays directly connected to the host 5 V pin. J3.1 follows the selected rad
 
 ![Rear pad names and radio connections](docs/renders/rear-map.png)
 
-**Read the rear with USB at the top.** The XIAO name is closest to each U1 socket pad, so the order of the paired legends reverses across the board. The centre table uses XIAO names. The last two rows show the expander ports as EXP P0 for CE and EXP P1 for RESET. The solid lines indicate direct connections, `-/-` marks the selected radio feed and `-R-` indicates the NSS pull-up. The radio header labels identify radio pins. [Rear view](docs/renders/headers.png)
+**Read the rear with USB at the top.** The XIAO name is closest to each U1 socket pad, so the order of the paired legends reverses across the board. The centre table maps XIAO pins and expander ports in **MCU** to radio functions in **FUNC**. The tee shows how JP1 (5 V) and JP2 (3.3 V) feed VCC. Leave JP1 closed by default. Cut JP1 before bridging JP2. **R** marks the on-board pull-ups on NSS, SDA and SCL. The asterisks on `SDA*` and `SCL*` identify the I²C bus shared by Qwiic and the expander. The final two rows show EXP P0 for CE and EXP P1 for RESET. The radio header labels identify radio pins. [Rear view](docs/renders/headers.png)
 
 **Header pinout** - Pin 1 is nearest USB. The MCU and radio pin names appear on the rear only. Choose the matching MCU in firmware. These assignments follow the Arduino ESP32 definitions for [XIAO](https://github.com/espressif/arduino-esp32/blob/master/variants/XIAO_ESP32S3/pins_arduino.h), [QT Py 8 MB](https://github.com/espressif/arduino-esp32/blob/master/variants/adafruit_qtpy_esp32s3_nopsram/pins_arduino.h) and [QT Py 4 MB with PSRAM](https://github.com/espressif/arduino-esp32/blob/master/variants/adafruit_qtpy_esp32s3_n4r2/pins_arduino.h).
 
@@ -106,8 +106,8 @@ J2.1 stays directly connected to the host 5 V pin. J3.1 follows the selected rad
 | J1.2 | D1 / 2 | A1 / 17 | NSS → U2.13 |
 | J1.3 | D2 / 3 | A2 / 9 | Free. Keep XIAO GPIO3 undriven at reset. |
 | J1.4 | D3 / 4 | A3 / 8 | BUSY ← U2.14 |
-| J1.5 | D4 / 5 | SDA / 7 | J5.3 and U3.7 SDA |
-| J1.6 | D5 / 6 | SCL / 6 | J5.4 and U3.6 SCL |
+| J1.5 | D4 / 5 | SDA / 7 | J5.3 and U3.9 SDA |
+| J1.6 | D5 / 6 | SCL / 6 | J5.4 and U3.8 SCL |
 | J1.7 | D6 / 43 | TX / 5 | UART TX |
 | J1.8 | P2 | P2 | Expander U3.3 |
 | J2.1 | 5V | 5V | Host 5 V, directly connected to U1.14 |

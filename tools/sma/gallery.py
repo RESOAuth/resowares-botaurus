@@ -225,6 +225,10 @@ def closeups(key):
             ("Radio", "bare-rear", (0,31.30,40,58.1)),
         ])
     elif key == "OL":
+        strip("legends", [
+            ("Front", "bare", (0,72,40,103.52)),
+            ("Rear pin table", "bare-rear", (0,17.24,40,52.80)),
+        ])
         strip("silkscreen", [
             ("Front", "bare", (0,72,40,101.48)),
             ("Rear", "bare-rear", (0,72,40,101.48)),

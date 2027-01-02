@@ -85,27 +85,40 @@ def main():
  assert net('U1','A1')==net('R1',1)==net('J3',2)=='3V3'
  for i,k in [(3,'SDA'),(4,'SCL')]:assert net('J3',i)==net('U1','A'+str(i+5))==k
  assert net('J3',1)=='GND' and net('R1',2)=='NSS'
+ assert net('U1','A2')==net('U2',2)=='GND'
  # Check the rear legend against the verified pad nets in physical row order.
  if inline:
-  labels={(get(k,'at')[1],get(k,'at')[2]):k[1] for k in kids(board1,'gr_text')
-          if value(k,'layer')=='B.SilkS' and 134<value(k,'at')<149 and 45<get(k,'at')[2]<76}
-  linked={(get(k,'start')[2]) for k in kids(board1,'gr_line') if value(k,'layer')=='B.SilkS'
-          and abs(abs(get(k,'start')[1]-get(k,'end')[1])-3.70)<.001}
-  assert labels[(145.99,47.03)]=='MCU' and labels[(136.55,47.03)]=='RADIO'
-  for row,pad in enumerate((1,2,18,13,14,12,16,15,5,17)):
-   yrow=round(49.57+2.54*row,2)
-   host=labels[(145.99,yrow)]
-   radio=labels[(136.55,yrow)]
-   if pad==1:
-    assert (host,radio,labels[(x,yrow)])==('5V','VCC','-/-')
-    continue
+  def legend_row(yrow):
+   cells=sorted((value(t,'at'),t[1]) for t in kids(board1,'gr_text')
+                if value(t,'layer')=='B.SilkS' and 134<value(t,'at')<149 and get(t,'at')[2]==yrow)
+   return [text for _,text in reversed(cells)]
+  linked={(value(k,'start'),value(k,'end'),get(k,'start')[2]) for k in kids(board1,'gr_line')
+          if value(k,'layer')=='B.SilkS' and get(k,'start')[2]==get(k,'end')[2]}
+  assert legend_row(50.95)==['MCU','FUNC']
+  assert legend_row(72.758007)==['EXP TCA9537 0x49']
+  assert legend_row(74.5)==['*FOR I²C Qwiic AND EXP']
+  assert legend_row(53.51)==['5V','JP1','VCC'] and legend_row(55.03)==['3V3','JP2']
+  wires={(tuple(get(k,'start')[1:]),tuple(get(k,'end')[1:])) for k in kids(board1,'gr_line')
+         if value(k,'layer')=='B.SilkS' and 139<=value(k,'start')<=144 and 53<=get(k,'start')[2]<=56}
+  assert wires=={((143.51,53.51),(142.64,53.51)),((143.51,55.03),(142.64,55.03)),
+                 ((139.98,53.51),(138.31,53.51)),((139.98,55.03),(139.145,55.03)),
+                 ((139.145,53.51),(139.145,55.03))}
+  # Starred rows connect to Qwiic and the expander. Only the host has I2C pull-ups.
+  for row,pad in enumerate((18,13,14,12,16,15,None,None,5,17),start=2):
+   yrow=round(53.51+1.52*row,2)
+   host,*markers,radio=legend_row(yrow)
    if host.startswith('EXP P'):
     source_net=net('U3',int(host[-1])+1)
-   elif host=='GND':source_net=net('U1','A2')
    else:source_net=net('U1','A'+str(int(host)+1))
-   assert source_net==net('U2',pad)==radio
-   if pad==13:assert labels[(x,yrow)]=='-R-'
-   else:assert yrow in linked
+   if pad is None:
+    gpio,signal,qwiic,expander=[('7','SDA',3,9),('8','SCL',4,8)][row-8]
+    assert (host,radio)==(gpio,signal+'*')
+    assert source_net==net('J3',qwiic)==net('U3',expander)==signal
+   else:assert source_net==net('U2',pad)==radio
+   if pad==13:
+    assert markers==['R'] and (143.51,141.76,yrow) in linked and (140.06,138.31,yrow) in linked
+   else:
+    assert not markers and (143.51,138.31,yrow) in linked
   # I2C functions sit on the outer side of the rear header, opposite the GPIO numbers.
   rear={(get(t,'at')[1],get(t,'at')[2]):t[1] for t in kids(board1,'gr_text') if value(t,'layer')=='B.SilkS'}
   for gpio in (7,8):
@@ -113,7 +126,6 @@ def main():
    px,py=point(u,pads(u)[key])
    assert rear[round(px-1.59,2),py]==net('U1',key)
    assert rear[round(px+1.59,2),py]==str(gpio)
-  assert not any('SDA' in t or 'SCL' in t for t in labels.values())
   for r,col in [('J1','A'),('J2','J')]:
    assert set(pads(f[r]))=={str(i) for i in range(1,9)}
    for i in range(1,9):
@@ -136,7 +148,7 @@ def main():
  print('Six direct radio GPIOs on Rev F. GPIO17 and GPIO19 pass through only. Verified R22/R23 and J3 on GPIO7/8.')
  print('U3 TCA9537. Checked all ten pins, CE, RESET, R1–R3, C5, JP1, JP2 and J4.')
  if inline:
-  print('Verified the ten rear MCU and RADIO rows, JP1 and NSS symbols and SDA/SCL labels at GPIO7/8.')
+  print('Verified both VCC feeds, eight radio signals, the TCA9537 address and both starred I2C rows against GPIO7/8.')
   print('Confirmed 58 distinct contacts over 58 isolated spring groups. P4 B/J 5–24. J4 A33/A34. Radio A/J 42–49.')
   print('Verified all 16 direct radio pad taps and two isolated antenna lands at U2 pads 9 and 10.')
   assert net('U2',1)=='RF_VCC' and point(f['U2'],pads(f['U2'])['1'])[1] < point(f['U2'],pads(f['U2'])['9'])[1]

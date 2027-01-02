@@ -50,9 +50,14 @@ Four vias feed JP1 from Pi 5 V and three feed JP2 from 3.3 V. The selected suppl
 
 ## Appearance
 
-The RESOAuth mark sits above the radio, with the name and version left-aligned beside it. The HAT+ wordmark sits below the radio. The NSS pull-up R1 sits by J1 pin 24. The rear carries the jumper instructions, pin table, ground labels and two logos.
+The RESOAuth lion above the radio and the HAT+ mark below it share a left edge. The name and version sit beside the lion. The NSS pull-up R1 sits by J1 pin 24. The open source hardware gear sits 1.50 mm to the right of HAT+ and matches its 3.70 mm height. The rear carries the jumper instructions, pin table, ground labels and crossed-out bin.
 
-In the [rear table](docs/bare-rear.png), **PIN** gives the physical J1 pins, **GPIO** uses BCM numbering and **FUNC** identifies the signal or rail. **NA** marks power and ground. The GND row represents all eight ground contacts. **R** marks the 4.7 kΩ pull-up on NSS. GPIO8 connects directly to NSS. **SW** identifies the radio load switch circuit on both its supply and its RF EN control. GPIO5 drives the switch directly, with R2 and R3 setting the default bias.
+In the [rear table](docs/bare-rear.png), **PIN** gives the physical J1 pins, **GPIO** gives the supply voltage, BCM number or `ID ONLY`, and **FUNC** identifies the destination or signal. The first 12 rows follow the XQ and OL order, with `RF EN` in the `CE` position. **R** marks a carrier pull-up. GPIO8 connects directly to NSS with a 4.7 kΩ pull-up.
+
+- **Qwiic SDA / Qwiic SCL** use pins 3 and 5 (GPIO2 and GPIO3). The Pi provides approximately 2 kΩ pull-ups. The carrier adds none on these lines.
+- **EEPROM SDA / EEPROM SCL** use pins 27 and 28 (ID_SD and ID_SC). These pins are reserved for HAT identification. R4 and R5 pull the two lines up to 3.3 V through 3.9 kΩ each. See the [Raspberry Pi HAT+ specification](https://pip-assets.raspberrypi.com/categories/1215-raspberry-pi-hat/documents/RP-008281-DS-2-hat-plus-specification.pdf#page=5).
+
+The tee shows where **JP1** (5 V from pins 2/4) and **JP2** (3.3 V from pins 1/17) feed the input of the load switch **SW**. Only one jumper may be closed. Cut JP1 before bridging JP2. The switch output supplies radio **VCC**. GPIO5 drives the RF EN control, with R2 and R3 setting the default bias.
 
 The attached PCB extends 18.50 mm beyond the carrier on the microSD side. The HAT+ artwork is for layout review. Confirm mechanical fit, EEPROM behaviour and electrical compliance before releasing a marked board under the [Raspberry Pi wordmark guidelines](https://pip-assets.raspberrypi.com/categories/1215-raspberry-pi-hat/documents/RP-008287-DS-1-hat-plus-wordmark-guidelines.pdf).
 
@@ -82,16 +87,18 @@ The normal Pi GPIOs handle all radio signals. There is no TCA9537, no expander d
 | 5 V | NA | 2, 4 | JP1 feeds U3 by default, then U2.1 |
 | 3.3 V | NA | 1, 17 | Qwiic, ID EEPROM and pull-ups, optional JP2 input |
 | GND | NA | 6, 9, 14, 20, 25, 30, 34, 39 | Common ground |
-| SCK | 11 | 23 | U2.12 |
-| MOSI | 10 | 19 | U2.15 |
-| MISO | 9 | 21 | U2.16 |
+| IRQ | 13 | 33 | U2.18 |
 | SPI0 CE0 / NSS | 8 | 24 | U2.13 |
 | BUSY | 27 | 13 | U2.14 |
-| IRQ | 13 | 33 | U2.18 |
-| RESET | 6 | 31 | U2.17 |
+| SCK | 11 | 23 | U2.12 |
+| MISO | 9 | 21 | U2.16 |
+| MOSI | 10 | 19 | U2.15 |
+| Qwiic SDA | 2 | 3 | J2.3 |
+| Qwiic SCL | 3 | 5 | J2.4 |
 | RF_EN | 5 | 29 | U3.3, high enables the selected radio supply |
-| SDA, SCL | 2, 3 | 3, 5 | J2.3, J2.4 |
-| ID_SD, ID_SC | 0, 1 | 27, 28 | U1.5, U1.6 only, with 3.9 kΩ pull-ups |
+| RESET | 6 | 31 | U2.17 |
+| EEPROM SDA | 0 | 27 | ID_SD to U1.5, R4 3.9 kΩ pull-up |
+| EEPROM SCL | 1 | 28 | ID_SC to U1.6, R5 3.9 kΩ pull-up |
 
 The Pi’s SPI0 CE0 selects the radio on NSS. NiceRF CE is a separate internal regulator enable. TP2 exposes CE for measurement. Its CE label sits between the round test point and radio pad 5. The module pulls it high internally. Avoid connecting that pad to Pi GPIO because the pull-up voltage is unspecified. [NiceRF pin definitions, page 6](https://www.nicerf.com/pdf/lora2021f33-2g4-2w-high-power-high-speed-multi-band-lr2021-wireless-communication-module-v1.3.pdf#page=6)
 

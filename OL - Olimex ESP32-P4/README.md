@@ -56,7 +56,7 @@ Count from the USB gap towards the antenna end. Both eight-pin strips use the XQ
 
 [Front logos and rear pin table](docs/legends.png)
 
-Read the **MCU** column as ESP32-P4 GPIO numbers or TCA9537 ports marked EXP. The number at each header pad identifies that pad separately. The table follows XQ’s order. `-/-` marks the normally closed JP1 link. JP2 provides the optional host 3.3 V feed to the same radio rail. `-R-` identifies the NSS pull-up R1 to 3.3 V. The rear silkscreen marks SDA beside GPIO7 and SCL beside GPIO8 on the outside of the EXT1 header.
+The **MCU** column maps ESP32-P4 GPIO numbers and expander ports to radio functions in **FUNC**. The footer identifies the TCA9537 at I²C address `0x49`. The tee shows the two supply options for VCC. JP1 connects 5 V by default. Cut JP1 before bridging JP2 for 3.3 V. **R** marks the NSS pull-up R1 to 3.3 V. The asterisks on `SDA*` (GPIO7) and `SCL*` (GPIO8) identify the I²C bus shared by Qwiic and the expander. The EXT1 header also carries SDA and SCL labels.
 
 | Signal | Controller pin | EXT1 | Destination |
 | --- | --- | --- | --- |
@@ -134,5 +134,3 @@ Compare against the [Olimex DevKit Rev F hardware files](https://github.com/OLIM
 Adapted from [RESOWares Botaurus v0.1](https://github.com/RESOAuth/resowares-botaurus/tree/v0.1) and [Fulmar v0.1](https://github.com/RESOAuth/resowares-fulmar/tree/v0.1), © 2026 RESOAuth. Changes include DevKit sockets, a TCA9537 control circuit, routing, board outline, legends and project documentation. [CC BY-SA 4.0](LICENSE). The RESOAuth mark and crossed bin derive from Fulmar. The [open hardware gear](https://oshwa.org/resources/open-source-hardware-logo/) is by Macklin Chaffee. No certification is implied. Standard parts and their adaptations credit the [KiCad library contributors](https://www.kicad.org/libraries/license/) under CC BY-SA 4.0 with the library exception. Names and marks belong to their owners.
 
 Run `make previews` from the repository root for the board views. The [breadboard and plug models](docs/fit/) illustrate fit. Run `python3 verification/draw_pinout.py .` from this project with PyMuPDF to regenerate the diagram from the checked CSV.
-
-Run `python3 docs/fit/overview.py` with Pillow to assemble the three views and crop the two legends.

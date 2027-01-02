@@ -62,7 +62,7 @@ The [bare board](../docs/SMA-Overview.png) has no antenna band labels or radio o
 
 [Read the rear](../docs/renders/headers.png) with USB up. The XIAO number sits closest to the socket on each side. The MCU and RADIO columns use `-/-` for the jumper feed, `-R-` for NSS and solid lines for the other eight links. The last two rows show the expander ports. Check the [PCBWay positive text guidance](https://www.pcbway.com/helpcenter/design_instruction/How_to_make_my_silkscreen_clear_and_beautiful_on_PCB__.html) against the final CAM process. The minimum text stroke is 0.15 mm. Measured header legend gaps are 0.153 to 0.246 mm from mask openings or the nominal spacer edge.
 
-The [rear logos](../docs/renders/headers.png) are filled silkscreen polygons. The crossed-out bin sits to the right of the rear title, opposite the OSHW mark.
+The [front OSHW gear](../docs/renders/bare-modules.png) sits above the lion. The [crossed-out bin](../docs/renders/headers.png) sits to the right of the rear title. Both are filled silkscreen polygons.
 
 ## U3 and black solder mask
 

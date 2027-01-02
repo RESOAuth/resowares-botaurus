@@ -15,12 +15,12 @@ KiCad 10.0.9 passed the following checks on the Botaurus-XQ v0.1 design. Run `ma
 | MCU clearance | All other front SMT lands clear a centred 19.2 × 21 mm area from the USB edge. R2 to R5, C5 and U3 are between Y 21 and 28.38 mm from that edge. |
 | U3 | All ten pad coordinates, orientation, port nets and 0.50 mm pitch checked. C5.1 is within 2.6 mm of VCC. |
 | Silkscreen | 32 rear pin legends measured against adjacent mask or spacer edges, with gaps from 0.153 to 0.237 mm |
-| Artwork | The 7.02 mm RESOAuth lion sits above the front title. The rear OSHW and WEEE marks are both 7.02 mm high with matching inner margins. The right edges of RESOWares, Botaurus-XQ and v0.1 align at X 38.268 mm. Botaurus-XQ has equal 1.732 mm gaps to the 4K7 and 100K markings and the board edge. The three horizontal rear rules are centred on X 20 mm. The plots also confirm the stacked rear name, pin 1 triangle and blank 24 × 10 mm rear silkscreen area. |
+| Artwork | The 7.02 mm RESOAuth lion sits above the front title. The front OSHW gear matches the lion’s width. The gaps above and below the lion are both 1.215 mm. The 7.02 mm WEEE mark remains beside the rear title. The right edges of RESOWares, Botaurus-XQ and v0.1 align at X 38.268 mm. Botaurus-XQ has equal 1.732 mm gaps to the 4K7 and 100K markings and the board edge. The three horizontal rear rules are centred on X 20 mm. The plots also confirm the stacked rear name, pin 1 triangle and blank 24 × 10 mm rear silkscreen area. |
 | Passives | Six vertical values identify C4, R2, R3, C5, R4 and R5. The right edge of the 0.1uF label aligns with the right copper edge of C4. The gap to the solder mask opening is 0.22 mm. C1 and C2 are outlined spares. C3 is fitted. |
 | Radio ground | 15 × 15 mm front mask opening over solid GND. The square has no paste apertures or vias. |
-| Module labels | The XIAO and QT Py lettering is centred between USB and the battery opening. NiceRF and the model share the radio centreline. The MCU and radio pin names are on the rear only. |
+| Module labels | The XIAO and QT Py lettering is centred between USB and the battery opening. “NiceRF” and “LoRa Module” share the radio centreline. The MCU and radio pin names are on the rear only. |
 | Rear spacing | The plotted legend has 2.854 mm of space above the name and below the instructions, measured from the RX/TX row and the upper table rule. |
-| Rear map | 32 pad labels, ten rows including EXP P0 and EXP P1, JP1/2 and R1 markers, eight dashes |
+| Rear map | 32 pad labels and 12 rows covering both VCC feeds, the NSS pull-up, the two starred I²C signals and the EXP P0/P1 links. Rows are spaced 1.52 mm apart. The plotted gap is 0.72 mm at each end of a full line. |
 | Population | BOM, values and mounting sides checked. All 50 openings are accounted for. The ten factory-fitted parts use 32. The other 18 match the radio edge pads for pre-tinning. U2 is absent from the factory placement list. |
 
 The [offline copper viewer](../docs/routing/Copper.html) uses the saved KiCad copper fills and tracks. The review process independently replots all four copper layers and checks the packed Gerbers against the PCB.

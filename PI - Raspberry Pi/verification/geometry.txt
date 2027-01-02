@@ -8,7 +8,7 @@ SDA 65.61 mm total, 63.91 mm on L4, 1.70 mm on L1.
 SCL 62.61 mm total, 60.91 mm on L4, 1.70 mm on L1.
 J2 faces right at 36.7 mm from the top. Both Qwiic lines pass below the RESET and IRQ vias.
 Checked RESOWares Botaurus-PI v0.1
-SHA256 7024319312aa31c5ef8940391c0d434a64ef28a7cd733680d0f0d13386d26d5e
+SHA256 495b25824d08720acc4facf866b9199d6e4ba775a8cfaa1ae6dd94c0c6a5a4b5
 J1 pin 1 on inner row at (26.87, 4.77) from the attached board upper left. Checked all 40 holes and assigned nets.
 Four M2.5 centres with 58 x 49 mm spacing. Antenna end at left.
 Checked radio, switch, ID, Qwiic and isolated CE test pad assignments.
@@ -30,7 +30,7 @@ CE        4.30 mm excluding pull-up branch, vias 0
 All seven radio paths and both rear Qwiic tracks have ground coverage outside their own launches.
 ID, WP, the NSS pull-up and the short front Qwiic runs reference 3V3. RF_EN crosses the split on L1.
 Bias resistors, separate ID bus, antenna isolation and front rotations checked.
-Rear PIN / GPIO / FUNC table checked against J1, NSS pull-up and switched power circuit.
+All 14 rear rows checked against J1, Qwiic J2, the ID EEPROM, pull-ups and JP1/JP2 before the VCC switch.
 Ground via centred between U2.1 and U2.2. Direct L1 ground from C3 to U2.2 and the via.
 RF_EN on BCM5, header pin 29. One via. No overlap with the L2 Pi supply or either L1 power route.
 Direct U1.8 supply bypass and WP probe net checked.

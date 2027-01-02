@@ -106,10 +106,6 @@
       0.694
     ],
     "logo_dimensions_mm": {
-      "OSHW": [
-        7.85,
-        7.02
-      ],
       "WEEE": [
         5.66,
         7.02
@@ -117,6 +113,10 @@
       "RESOAuth": [
         5.47,
         7.02
+      ],
+      "OSHW": [
+        5.47,
+        4.89
       ]
     },
     "factory_silk_area_mm": [
@@ -129,9 +129,16 @@
   },
   "rear_map": {
     "pad_labels": 32,
-    "connection_rows": 10,
-    "JP1/2": "-/-",
-    "NSS": "-R-"
+    "connection_rows": 12,
+    "VCC": {
+      "JP1": "5V",
+      "JP2": "3V3"
+    },
+    "pullups": [
+      "NSS",
+      "SDA*",
+      "SCL*"
+    ]
   },
   "mounting": {
     "npth_mm": 3.3,
@@ -215,5 +222,5 @@
     "QT_Py_ESP32_S3": 17,
     "pullup_ohms": 100000
   },
-  "pcb_sha256": "e682fece016b2bc65c2754fb13a42d901dfdeb8443d6df08e5dc896db74d6cb6"
+  "pcb_sha256": "6472aca0f0a22e3603051e5ac9825f7b9deac76141f04730e567caab062c1c93"
 }

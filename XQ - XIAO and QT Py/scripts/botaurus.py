@@ -135,7 +135,7 @@ def check_legend(fab):
     # Measure the printed strokes, including the descender in "Py", against the MCU centre and the legend area above the radio window.
     usb_bottom = bounds(front, 20, 2, 1.5, .8)[3]
     for y, a, b, halfwidth, gap in [((usb_bottom+12.49)/2, 6.3, 8.47, 3, .56),
-                                     (40.13, 39.2, 41.25, 5, .70)]:
+                                     (40.13, 38.95, 41.40, 5, 1.13)]:
         upper = bounds(front, 20, a, halfwidth, 1.08)
         lower = bounds(front, 20, b, halfwidth, 1.08)
         require(all(abs((row[0]+row[2])/2-20) < .01 for row in (upper, lower))
@@ -157,22 +157,15 @@ def check_legend(fab):
         for region in re.findall(r"G36\*(.*?)G37\*", silk, re.S):
             yield [(int(x)/1e6, 88.5-int(y)/1e6)
                    for x,y in re.findall(r"X(\d+)Y(\d+)D0[12]\*", region)]
-    points = [(40-x, y) for contour in fills("gbo") for x,y in contour]
     marks = {}
-    # The rear OSHW and WEEE marks have equal height and matching inner margins.
-    weee = [[(40-x, y) for x,y in contour] for contour in fills("gbo")
-            if contour and all(5 < x < 12 and 22 < y < 31 for x,y in contour)]
+    # Only the crossed-out bin and its bar remain on the rear.
+    weee = [[(40-x, y) for x,y in contour] for contour in fills("gbo")]
     require(len(weee) == 6 and any(min(y for x,y in part) > 29 and len(part) == 5 for part in weee),
             "Check all six WEEE shapes including the bar")
-    for name, cx in [("OSHW", 7.676), ("WEEE", 31.23)]:
-        selected = [(x,y) for x,y in points if abs(x-cx) < 4.5 and 22 < y < 31]
-        require(selected, f"Missing {name} rear artwork")
-        xs, ys = zip(*selected)
-        require(abs((min(xs)+max(xs))/2-cx) < .01 and abs(min(ys)-22.95) < .01
-                and abs(max(ys)-29.97) < .01, f"Check {name} logo alignment")
-        inner = max(xs) if cx < 20 else min(xs)
-        require(abs(abs(inner-20)-8.4) < .01, "Check spacing to rear text")
-        marks[name] = [round(max(xs)-min(xs), 2), round(max(ys)-min(ys), 2)]
+    wx, wy = zip(*(p for part in weee for p in part))
+    require(abs((min(wx)+max(wx))/2-31.23) < .01 and abs(min(wy)-22.95) < .01
+            and abs(max(wy)-29.97) < .01 and abs(min(wx)-28.4) < .01, "Check rear WEEE alignment")
+    marks["WEEE"] = [round(max(wx)-min(wx), 2), round(max(wy)-min(wy), 2)]
     polygons = list(fills("gto"))
     lion = [c for c in polygons if c and all(33 < x < 40 and 14 < y < 22 for x,y in c)]
     require(len(lion) == 3, "Check all three front RESOAuth shapes")
@@ -182,8 +175,13 @@ def check_legend(fab):
     require(abs(min(xs)-33.428)<.01 and abs(max(xs)-38.898)<.01 and abs(min(ys)-14.43)<.01
             and abs(max(ys)-21.45)<.01, "Check the lion above the front title")
     marks["RESOAuth"] = [round(max(xs)-min(xs), 2), round(max(ys)-min(ys), 2)]
+    gear = [c for c in polygons if c and all(33 < x < 40 and 8 < y < 14 for x,y in c)]
+    require(len(gear) == 1, "Check the front OSHW gear above the lion")
+    gx, gy = zip(*gear[0])
+    require(abs(min(gx)-min(xs)) < .001 and abs(max(gx)-max(xs)) < .001, "Align the gear with both edges of the lion")
+    marks["OSHW"] = [round(max(gx)-min(gx), 2), round(max(gy)-min(gy), 2)]
     # The triangle points towards U3.1 on the lower left of the expander.
-    marker = {(round(x,4), round(y,4)) for contour in polygons if contour not in lion for x,y in contour}
+    marker = {(round(x,4), round(y,4)) for contour in polygons if contour not in lion + gear for x,y in contour}
     require(marker == {(17.63, 26.6225), (17.63, 27.3775), (18.33, 27.0)},
             "Check the pin 1 triangle beside the expander")
     # Measure the printed stroke edges of R4/R5, accounting for glyph side bearings.
@@ -193,6 +191,8 @@ def check_legend(fab):
     left = max(upper[2], lower[2])
     centre = (left + 40) / 2
     brand = bounds(front, centre, 23.55, 6.4, 1.2)
+    require(abs(min(ys)-max(gy) - (brand[1]-max(ys))) < .001,
+            "Match the gaps from gear to lion and lion to RESOWares")
     product = bounds(front, centre, 26.05, 6.4, 1.2)
     version = bounds(front, centre, 28.25, 6.4, .8)
     margins = [[round(p[0]-left, 4), round(40-p[2], 4)] for p in (brand,product,version)]
@@ -200,7 +200,7 @@ def check_legend(fab):
             all(abs(row[2]-product[2])<.005 for row in (brand,version)) and
             abs(product[1]-brand[3]-.73)<.005 and abs(version[1]-product[3]-.623)<.005,
             "Check stacked front title beside EXP")
-    for y in (31.98, 34.78, 55.56):
+    for y in (31.98, 34.78, 53.91):
         x0, y0, x1, y1 = bounds(rear, 20, y, 8, .18)
         require(abs(x0-12.67)<.005 and abs(x1-27.33)<.005 and abs(y1-y0-.16)<.005,
                 "Check rear table width and alignment")
@@ -210,9 +210,9 @@ def check_legend(fab):
                 "Check alignment of 100K and Qwiic")
     # Centre the plotted rear EXP label, including the side bearings. Measure
     # both ink gaps at the bottom rule with the same table stroke width.
-    above = bounds(rear, 20, 54.36, 7.4, .86)
-    rule = bounds(rear, 20, 55.56, 7.4, .18)
-    exp = bounds(rear, 20, 56.888, 7.4, .85)
+    above = bounds(rear, 20, 52.71, 7.4, .86)
+    rule = bounds(rear, 20, 53.91, 7.4, .18)
+    exp = bounds(rear, 20, 55.238, 7.4, .85)
     require(abs((exp[0]+exp[2])/2-20)<.001 and abs(rule[1]-above[3]-(exp[1]-rule[3]))<.001,
             "Centre the rear EXP label with equal gaps across the rule")
     for y in (22.14,24.62):
@@ -231,11 +231,24 @@ def check_legend(fab):
             "Remove rear header outline strokes")
     # Rear rectangle X=8..32, Y=58..68 from the USB edge is reserved for the factory.
     require(not any(a<32 and b<68 and c>8 and d>58 for a,b,c,d,_ in rear)
-            and not any(8<x<32 and 58<y<68 for x,y in points), "Keep the factory legend area clear")
-    for i in (1, 2, 4, 5, 6, 7, 8, 9):
-        y = 36.0 + 2.04*i
-        a, b, c, d = bounds(rear, 20, y, 2.05, .25)
-        require(abs(c-a-3.88)<.01 and abs(d-b-.18)<.01, f"Check direct link on row {i+1}")
+            and not any(8<x<32 and 58<y<68 for part in weee for x,y in part), "Keep the factory legend area clear")
+    # Measured on the rear Gerber looking through the board, including the
+    # 0.09 mm end caps. Both sides of each signal row have 0.72 mm of space.
+    r_links = [(16.95,18.88), (20.40,22.33)]
+    links = {0: [(16.95,18.80), (21.28,22.33)], 1: [(17.785,18.80), (21.28,22.33)],
+             3: r_links, 8: r_links, 9: r_links}
+    for i in range(12):
+        y = 35.99 + 1.52*i
+        ink = sorted((round(a,3),round(c,3)) for a,b,c,d,w in rear if 16.9 < a and c < 22.4
+                     and abs(w-.18)<.001 and abs(b-y+.09)<.001 and abs(d-y-.09)<.001)
+        require(ink == links.get(i, [(16.95,22.33)]), f"Check aligned link on row {i+1}")
+        mcu = bounds(rear, 25.05, y, 2.2, .7)
+        require(abs(mcu[0]-22.33-.72)<.002, f"Check MCU alignment on row {i+1}")
+        if i!=1:
+            func = bounds(rear, 14.18, y, 2.38, .7)
+            require(abs(16.95-func[2]-.72)<.002, f"Check FUNC alignment on row {i+1}")
+    require(any(tuple(round(v,3) for v in p)==(17.785,35.90,17.965,37.60,.18) for p in rear),
+            "Check JP2 joins the JP1 stroke before VCC")
     # The exposed pad radius is 0.85 mm plus 0.051 mm mask expansion.
     # A rear header body extends 1.27 mm from the post centre.
     gaps = []
@@ -270,8 +283,9 @@ def check_rear_map(board, pads):
     require(not re.search(r'\(gr_text\s+"EXT(?: P[01])?"',design), "Check the EXP legend")
     expect(20, 22.14, "RESOWares")
     expect(19.941, 24.62, "Botaurus-XQ")
-    expect(19.982, 56.888, "EXP TCA9537 0x49")
-    require(not any(y > 55.56 and name not in ("GND", "EXP TCA9537 0x49") for _,y,name in labels),
+    expect(19.982, 55.238, "EXP TCA9537 0x49")
+    expect(20.018, 56.98, "*FOR I²C Qwiic AND EXP")
+    require(not any(y > 56.98 and name != "GND" for _,y,name in labels),
             "Keep the space below the expander address free for factory markings")
     front = [(round(float(x)-102.7, 3), round(float(y)-65, 3), name)
              for name,x,y in re.findall(
@@ -282,7 +296,7 @@ def check_rear_map(board, pads):
                       (1.514,24.214,"C1"),(1.514,28.014,"C2"),(1.514,31.814,"C3"),(8.255,25.889,"0.1uF"),
                       (33.119,23.62,"RESOWares"),(32.213,26.12,"Botaurus-XQ"),(37.116,28.27,"v0.1")]:
         require((x,y,title) in front, f"Check front label {title}")
-    for name in ("XIAO", "QT Py", "NiceRF", "LoRa2021F33-2G4"):
+    for name in ("XIAO", "QT Py", "NiceRF", "LoRa Module"):
         require(sum(t == name for _, _, t in front) == 1, f"Check module label {name}")
     pin_names = set("D0 D1 D2 D3 D4 D5 D6 P2 5V G 3V 10 D9 D8 D7 P3 IRQ RST MISO MOSI BUSY NSS SCK GND VCC CE".split())
     require(pin_names.isdisjoint(name for _,_,name in front), "Keep header pin labels on the rear")
@@ -318,25 +332,43 @@ def check_rear_map(board, pads):
             expect(x, y+2.54*i, name)
     expect(30.09,20.32,"P2")
     expect(9.91,20.32,"P3")
-    expect(15.28,33.43,"MCU")
-    expect(24.72,33.43,"RADIO")
-    rows = [("JP1/2","U1.14",1), ("GND","U1.13",2), ("D0","U1.1",18), ("D1","U1.2",13),
-            ("D3","U1.4",14), ("D8","U1.9",12), ("D9","U1.10",16), ("D10","U1.11",15),
+    # Anchors vary slightly by glyph bearing. The Gerber check above
+    # measures the visible edges. Verify each complete row in reading order.
+    def table_row(y):
+        return [name for x,h,name in sorted(labels) if 12<x<28 and h==y]
+
+    require(table_row(33.43)==["MCU","FUNC"], "Check rear headings")
+    require(pads["U1.13"][0]==pads["U2.2"][0]=="GND", "Check radio and host ground")
+    feeds = [("5V","U1.14","JP1"), ("3V3","U1.12","JP2")]
+    for i,(source,host,jumper) in enumerate(feeds):
+        expected = [source,jumper] + (["VCC"] if i==0 else [])
+        require(table_row(round(35.99+1.52*i,2))==expected, f"Check {jumper} legend")
+        require(pads[host][0]==pads[jumper+".1"][0] and pads[jumper+".2"][0]==pads["U2.1"][0],
+                f"Check {source} feed via {jumper}")
+    bus = {"D4":("SDA","J5.3","U3.9","R2"), "D5":("SCL","J5.4","U3.8","R3")}
+    rows = [("D0","U1.1",18), ("D1","U1.2",13), ("D3","U1.4",14), ("D8","U1.9",12),
+            ("D9","U1.10",16), ("D10","U1.11",15), ("D4","U1.5",None), ("D5","U1.6",None),
             ("EXP P0","U3.1",5), ("EXP P1","U3.2",17)]
-    for i, (name, host, radio) in enumerate(rows):
-        y = round(36.0+2.04*i, 2)
-        expect(15.28,y,name)
-        expect(24.72,y,u2[radio-1])
-        a, b = pads[host][0], pads[f"U2.{radio}"][0]
-        if host == "U1.14":
-            expect(20,y,"-/-")
-            require((a,b)==(pads["JP1.1"][0],pads["JP1.2"][0]), "Check rear 5 V row")
-            continue
-        require(a == b == u2[radio-1], f"Check rear map row {i+1} against copper")
-        if a=="NSS":
-            expect(20,y,"-R-")
-            require(pads["R1.2"][0]==a and pads["R1.1"][0]=="3V3", "Check R1")
-    return {"pad_labels":32, "connection_rows":len(rows), "JP1/2":"-/-", "NSS":"-R-"}
+    for i,(name,host,radio) in enumerate(rows,start=len(feeds)):
+        expected = [name]
+        if name in bus:
+            signal,connector,expander,resistor = bus[name]
+            require(pads[connector][0]==pads[expander][0]==signal, f"Check {signal} and Qwiic")
+            expected.extend(["R",signal+"*"])
+        else:
+            signal = u2[radio-1]
+            require(pads[f"U2.{radio}"][0]==signal, f"Check radio pad {radio}")
+            resistor = "R1" if signal=="NSS" else None
+            if resistor:
+                expected.append("R")
+            expected.append(signal)
+        require(pads[host][0]==signal, f"Check {name} on {host}")
+        if resistor:
+            require(pads[resistor+".1"][0]=="3V3" and pads[resistor+".2"][0]==signal,
+                    f"Check {signal} pull-up {resistor}")
+        require(table_row(round(35.99+1.52*i,2))==expected, f"Check rear map row {i+1}")
+    return {"pad_labels":32, "connection_rows":len(rows)+len(feeds),
+            "VCC":{jumper:source for source,_,jumper in feeds}, "pullups":["NSS","SDA*","SCL*"]}
 
 
 def check_routing(board, pads, drilled):

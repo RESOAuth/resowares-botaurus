@@ -1,5 +1,5 @@
 RESOWares Botaurus-PI v0.1
-Board SHA256 7024319312aa31c5ef8940391c0d434a64ef28a7cd733680d0f0d13386d26d5e
+Board SHA256 495b25824d08720acc4facf866b9199d6e4ba775a8cfaa1ae6dd94c0c6a5a4b5
 
 Copper connectivity on the default board and two modified copies
 PI 5 V - supply separation, switch input, C6 and switched output passed.

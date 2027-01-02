@@ -235,34 +235,53 @@ rear=[t for t in kids(pcb,'gr_text') if v(t,'layer')=='B.SilkS']
 assert all(s.Symbol('mirror') in g(g(t,'effects'),'justify') for t in rear)
 def rear_labels(y):
  return [t[1] for t in sorted(rear,key=lambda t:-g(t,'at')[1]) if g(t,'at')[2]==y]
-assert rear_labels(87.89)==['PIN','GPIO','FUNC']
+assert rear_labels(88.82)==['PIN','GPIO','FUNC']
 assert rear_labels(81.44)==['JP2','JP1']
 assert [rear_labels(y) for y in (80.62,82.47,84.32)]==[['CUT JP1 (5V) TO'],['ISOLATE RADIO VCC'],['BEFORE BRIDGING JP2 (3V3)']]
 assert sum(t[1]=='GND' and g(t,'at')[1]<111 for t in rear)==4
-gpio_numbers={23:11,19:10,21:9,24:8,13:27,33:13,31:6,29:5}
+# Match the XQ and OL function order. RF EN occupies the CE row on PI.
+gpio_labels={33:'13',24:'8',13:'27',23:'11',21:'9',19:'10',3:'2',5:'3',29:'5',31:'6',
+             27:'ID ONLY',28:'ID ONLY'}
+func_labels={'PI_5V':'VCC','RF_EN':'RF EN','SDA':'Qwiic SDA','SCL':'Qwiic SCL',
+             'ID_SD':'EEPROM SDA','ID_SC':'EEPROM SCL'}
+# R marks a pull-up on this carrier. Check the populated parts on each ID line.
+for pin,pad,resistor in [(27,'U1.5','R4.2'),(28,'U1.6','R5.2')]:
+ assert pts[f'J1.{pin}'][1]==pts[pad][1]==pts[resistor][1]
+assert pts['J1.3'][1]==pts['J2.3'][1]=='/SDA'
+assert pts['J1.5'][1]==pts['J2.4'][1]=='/SCL'
 assert pts['R1.1'][1]=='/3V3' and pts['R1.2'][1]==pts['J1.24'][1]==pts['U2.13'][1]
 assert pts['U3.1'][1]==pts['JP1.2'][1]==pts['JP2.2'][1] and pts['U3.5'][1]==pts['U2.1'][1]
 assert pts['U3.3'][1]==pts['J1.29'][1] and pts['J2.2'][1]==pts['J1.1'][1]
 lines=[t for t in kids(pcb,'gr_line') if v(t,'layer')=='B.SilkS']
-for i,pins in enumerate([(2,4),(1,17),(6,9,14,20,25,30,34,39)]+[(n,) for n in gpio_numbers]):
- y=round(91.25+2.095*i,3)
+for i,pins in enumerate([(2,4),(1,17)]+[(n,) for n in gpio_labels]):
+ y=round(91.38+1.52*i,3)
  netname,={pinmap[n] for n in pins}
- func={'PI_5V':'5V','RF_EN':'RF EN'}.get(netname,netname)
- marker={'PI_5V':'SW','RF_EN':'SW','NSS':'R'}.get(netname)
- row=['GND' if netname=='GND' else '/'.join(map(str,pins)),str(gpio_numbers.get(pins[0],'NA'))]
- assert rear_labels(y)==row+([marker] if marker else [])+[func]
+ func=func_labels.get(netname,netname)
+ markers={'PI_5V':['JP1','SW'],'3V3':['JP2'],'RF_EN':['SW'],'NSS':['R'],'ID_SD':['R'],'ID_SC':['R']}.get(netname,[])
+ source=('5V','3V3')[i] if i<2 else gpio_labels[pins[0]]
+ row=['/'.join(map(str,pins)),source]
+ assert rear_labels(y)==row+markers+([] if netname=='3V3' else [func])
+ assert [t[1] for t in rear if 137<g(t,'at')[1]<139 and g(t,'at')[2]==y]==[source]
  strokes=sorted((g(t,'start')[1],g(t,'end')[1]) for t in lines if g(t,'start')[2]==g(t,'end')[2]==y)
- if marker=='SW':
-  assert strokes==[(126.8,129.25),(131.85,134.3)]
- elif marker=='R':
-  assert strokes==[(126.8,129.675),(131.425,134.3)]
+ if netname=='PI_5V':
+  assert strokes==[(126.72,127.85),(130.15,131.50),(134.18,135.42)]
+ elif netname=='3V3':
+  assert strokes==[(130.825,131.50),(134.18,135.42)]
+ elif netname=='RF_EN':
+  assert strokes==[(126.72,129.77),(132.37,135.42)]
+ elif netname in ('NSS','ID_SD','ID_SC'):
+  assert strokes==[(126.72,130.195),(131.945,135.42)]
  else:
-  assert strokes==[(126.8,134.3)]
-assert len(rear)==48 and len(lines)==17
-rules=[t for t in lines if g(t,'start')[1]==118.763 and g(t,'end')[1]==146.237]
-assert sorted(g(t,'start')[2] for t in rules)==[86.43,89.35,114.014]
+  assert strokes==[(126.72,135.42)]
+# Viewed from the back, JP2 rises to the centre of the JP1-to-SW stroke.
+tee=[(g(t,'start')[1:],g(t,'end')[1:]) for t in lines if g(t,'start')[2]!=g(t,'end')[2]]
+assert tee==[([130.825,91.38],[130.825,92.9])]
+assert len(rear)==60 and len(lines)==25
+rules=[t for t in lines if g(t,'start')[1]==115.692 and g(t,'end')[1]==148.882]
+assert sorted(g(t,'start')[2] for t in rules)==[87.37,90.27,112.34]
+assert not any('*' in t[1] for t in rear)
 assert not any(v(t,'layer')=='B.SilkS' for f in fp.values() for t in kids(f,'fp_circle'))
-print('Rear PIN / GPIO / FUNC table checked against J1, NSS pull-up and switched power circuit.')
+print('All 14 rear rows checked against J1, Qwiic J2, the ID EEPROM, pull-ups and JP1/JP2 before the VCC switch.')
 assert len({g(fp[r],'at')[2] for r in ['C4','R3','R2','R6','C5']})==1
 assert math.isclose(g(fp['R2'],'at')[1]-g(fp['R3'],'at')[1],g(fp['R6'],'at')[1]-g(fp['R2'],'at')[1])
 assert pts['R2.1'][0][1]==pts['R6.1'][0][1]
